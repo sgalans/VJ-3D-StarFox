@@ -585,10 +585,12 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 28b0124529ddc204d8d23c8220c1ffa4, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::PlayerShooting
-  laserPrefab: {fileID: 3088791008995021402, guid: 514f1504b036d0847acf172f57d3b75b, type: 3}
   firePoint: {fileID: 207144818}
   ship: {fileID: 1076154795}
+  laserPrefab: {fileID: 3088791008995021402, guid: 514f1504b036d0847acf172f57d3b75b, type: 3}
   fireRate: 0.15
+  bombPrefab: {fileID: 7199705294603224170, guid: 0fc8205e083e39942b31e4a6bcb2f79a, type: 3}
+  bombs: 3
 --- !u!1 &1370867887
 GameObject:
   m_ObjectHideFlags: 0
