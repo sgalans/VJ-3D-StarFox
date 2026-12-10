@@ -1,0 +1,106 @@
+using UnityEngine;
+using UnityEngine.InputSystem;
+
+// Controla la nau del jugador: moviment amb WASD dins d'un rectangle, apuntar amb
+// el ratolí i inclinació. La nau és filla del RailAnchor, per això treballem amb
+// la posició LOCAL (X, Y): el raïl ja s'encarrega d'avançar i de girar.
+public class PlayerShip : MonoBehaviour
+{
+    [Header("Moviment")]
+    public float moveSpeed = 15f;   // metres per segon
+    public float limitX = 10f;      // la nau no pot sortir de [-limitX, limitX]
+    public float limitY = 6f;       // ni de [-limitY, limitY]
+
+    [Header("Rotació")]
+    public float maxRoll = 40f;          // graus d'inclinació lateral en moure's de costat
+    public float rotationSmooth = 8f;    // com més gran, més ràpid gira cap a la rotació desitjada
+
+    [Header("Apuntar")]
+    public Camera cam;
+    public RectTransform reticle;        // la imatge de la retícula (UI)
+    public float aimDistance = 60f;      // metres davant de la càmera on apuntem
+
+    float roll = 0f;        // inclinació lateral actual
+    Vector3 aimPoint;       // punt del món on apunta el ratolí (el farem servir per disparar)
+
+    void Start()
+    {
+        // La retícula substitueix el cursor del sistema.
+        Cursor.visible = false;
+    }
+
+    void Update()
+    {
+        Move();
+        Aim();
+        Rotate();
+    }
+
+    void Move()
+    {
+        Keyboard keyboard = Keyboard.current;
+        if (keyboard == null)
+            return;
+
+        // Direcció segons les tecles: -1, 0 o 1 en cada eix.
+        float horizontal = 0f;
+        float vertical = 0f;
+        if (keyboard.aKey.isPressed) horizontal -= 1f;
+        if (keyboard.dKey.isPressed) horizontal += 1f;
+        if (keyboard.sKey.isPressed) vertical -= 1f;
+        if (keyboard.wKey.isPressed) vertical += 1f;
+
+        Vector3 position = transform.localPosition;
+        position.x += horizontal * moveSpeed * Time.deltaTime;
+        position.y += vertical * moveSpeed * Time.deltaTime;
+
+        // No deixem sortir la nau del rectangle permès.
+        position.x = Mathf.Clamp(position.x, -limitX, limitX);
+        position.y = Mathf.Clamp(position.y, -limitY, limitY);
+        position.z = 0f;
+        transform.localPosition = position;
+
+        // Inclinació lateral: cap a la dreta és un gir negatiu al voltant de Z.
+        // Hi anem a poc a poc perquè no faci salts en prémer o deixar anar la tecla.
+        float targetRoll = -horizontal * maxRoll;
+        roll = Mathf.Lerp(roll, targetRoll, rotationSmooth * Time.deltaTime);
+    }
+
+    void Aim()
+    {
+        Mouse mouse = Mouse.current;
+        if (mouse == null)
+            return;
+
+        // La retícula es dibuixa just on és el cursor (en píxels de pantalla).
+        Vector2 mousePosition = mouse.position.ReadValue();
+        if (reticle != null)
+            reticle.position = mousePosition;
+
+        // Llancem un raig des de la càmera que passa pel cursor.
+        // El punt on apuntem és a aimDistance metres sobre aquest raig.
+        Ray ray = cam.ScreenPointToRay(mousePosition);
+        aimPoint = ray.origin + ray.direction * aimDistance;
+    }
+
+    void Rotate()
+    {
+        // Rotació que fa que el morro miri cap al punt apuntat. Fem servir el "amunt"
+        // del raïl perquè la nau no quedi cap per avall a les corbes.
+        Vector3 direction = aimPoint - transform.position;
+        Quaternion lookRotation = Quaternion.LookRotation(direction, transform.parent.up);
+
+        // Hi afegim la inclinació lateral (gir al voltant de l'eix Z de la nau).
+        Quaternion targetRotation = lookRotation * Quaternion.Euler(0f, 0f, roll);
+
+        // Slerp: cada fotograma ens acostem una part del que falta, i així el gir és
+        // suau i frena en arribar.
+        transform.rotation = Quaternion.Slerp(transform.rotation, targetRotation, rotationSmooth * Time.deltaTime);
+    }
+
+    // Els altres scripts (els làsers) faran servir aquest punt per saber cap on disparar.
+    public Vector3 GetAimPoint()
+    {
+        return aimPoint;
+    }
+}
