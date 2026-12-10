@@ -13,8 +13,7 @@ Quan s'afegeixi un asset nou, s'hi ha d'afegir una fila.
 
 - Unity Scripting Reference (Unity 6): https://docs.unity3d.com/ScriptReference/
 - Manual d'Unity 6: https://docs.unity3d.com/Manual/
-- Transparències de teoria de VJ (FIB-UPC).
-
+- PDFs de la teoria
 ## Eines
 
 - Unity 6000.5.0f1 (URP 17.5, Input System)
