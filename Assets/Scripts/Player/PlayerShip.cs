@@ -18,7 +18,8 @@ public class PlayerShip : MonoBehaviour
     [Header("Apuntar")]
     public Camera cam;
     public RectTransform reticle;        // la imatge de la retícula (UI)
-    public float aimDistance = 60f;      // metres davant de la càmera on apuntem
+    public float aimDistance = 60f;      // metres davant de la càmera on apuntem si no hi ha res
+    public float maxAimDistance = 200f;  // fins on mirem si hi ha alguna cosa sota la retícula
 
     float roll = 0f;        // inclinació lateral actual
     Vector3 aimPoint;       // punt del món on apunta el ratolí (el farem servir per disparar)
@@ -78,9 +79,17 @@ public class PlayerShip : MonoBehaviour
             reticle.position = mousePosition;
 
         // Llancem un raig des de la càmera que passa pel cursor.
-        // El punt on apuntem és a aimDistance metres sobre aquest raig.
         Ray ray = cam.ScreenPointToRay(mousePosition);
-        aimPoint = ray.origin + ray.direction * aimDistance;
+
+        // Si el raig toca alguna cosa sòlida, apuntem just a aquell punt. Com que el
+        // làser surt de la nau i no de la càmera, si apuntéssim sempre a aimDistance
+        // només encertaríem els objectes que són just a aquella distància.
+        // Ignorem els triggers perquè el raig no topi amb la hitbox de la nostra nau.
+        RaycastHit hit;
+        if (Physics.Raycast(ray, out hit, maxAimDistance, Physics.DefaultRaycastLayers, QueryTriggerInteraction.Ignore))
+            aimPoint = hit.point;
+        else
+            aimPoint = ray.origin + ray.direction * aimDistance;
     }
 
     void Rotate()
