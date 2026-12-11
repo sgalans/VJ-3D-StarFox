@@ -21,8 +21,9 @@ public class Laser : MonoBehaviour
         float step = speed * Time.deltaTime;   // metres que avancem en aquest fotograma
 
         // Mirem si hi ha alguna cosa entre on som i on serem.
+        // Ignorem els triggers (la nau, els objectes recollibles...) perquè no són coses sòlides.
         RaycastHit hit;
-        if (Physics.Raycast(transform.position, transform.forward, out hit, step))
+        if (Physics.Raycast(transform.position, transform.forward, out hit, step, Physics.DefaultRaycastLayers, QueryTriggerInteraction.Ignore))
         {
             Hit(hit.collider);
             return;

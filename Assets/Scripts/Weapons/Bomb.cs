@@ -18,9 +18,9 @@ public class Bomb : MonoBehaviour
     {
         float step = speed * Time.deltaTime;
 
-        // Igual que el làser: un raig per no travessar res entre fotograma i fotograma.
+        // Igual que el làser: un raig per no travessar res entre fotograma i fotograma, ignorant els triggers.
         RaycastHit hit;
-        if (Physics.Raycast(transform.position, transform.forward, out hit, step))
+        if (Physics.Raycast(transform.position, transform.forward, out hit, step, Physics.DefaultRaycastLayers, QueryTriggerInteraction.Ignore))
         {
             transform.position = hit.point;
             Explode();
@@ -29,7 +29,7 @@ public class Bomb : MonoBehaviour
 
         transform.position += transform.forward * step;
         travelled += step;
-
+    
         // Si ha arribat al punt apuntat sense tocar res, explota igualment.
         if (travelled >= maxDistance)
             Explode();
