@@ -51,3 +51,9 @@ Una entrada per funcionalitat: què fa, com funciona i quines decisions s'han pr
 - **Què fa:** el làser i la bomba van exactament cap a l'objecte que hi ha sota la retícula.
 - **Com funciona:** el raig que surt de la càmera i passa pel cursor ara comprova si toca alguna cosa sòlida (fins a 200 m). Si en toca, el punt d'apuntar és el punt d'impacte. Si no, és a 60 m com abans.
 - **Decisions:** com que la càmera és més amunt i més enrere que la nau, el làser i la línia de visió de la retícula només coincidien a 60 m, i els enemics més a prop o més lluny es fallaven encara que estiguessin sota la retícula. La correcció millora molt l'encert, però l'apuntat encara no és perfecte i és possible que es revisi més endavant.
+
+## Torreta fixa
+
+- **Què fa:** segon enemic. Una torreta posada a terra que no es mou. Quan el jugador és a menys de 90 m i encara no l'ha passada, gira el cap cap a ell i li dispara quan el canó l'apunta. Té 5 punts de vida i fa mal si el jugador hi xoca.
+- **Com funciona:** `Turret` és una màquina d'estats amb dos estats (en repòs i seguint el jugador). El cap gira amb `Quaternion.RotateTowards`, que limita els graus per segon, i només dispara quan l'angle entre el canó i la direcció al jugador és menor de 10°. Els trets surten en la direcció del canó i reaprofiten `EnemyProjectile`. Per saber si la torreta ja ha quedat enrere es compara la seva posició amb la direcció del raïl.
+- **Decisions:** la velocitat de gir limitada fa que el jugador la pugui esquivar movent-se ràpid de costat, en lloc d'un enemic que encerta sempre. No dispara per l'esquena perquè el jugador no pot veure els trets que li arriben per darrere. Les torretes es col·loquen girades cap a on arriba la nau, així només han de fer un ajust petit en activar-se.
