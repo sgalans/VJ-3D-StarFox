@@ -66,9 +66,9 @@ Una entrada per funcionalitat: què fa, com funciona i quines decisions s'han pr
 
 ## Obstacles a esquivar
 
-- **Què fa:** dos obstacles indestructibles que tapen part de l'espai on es pot moure la nau. La barrera mòbil és un mur que va i ve de costat a costat, i l'hèlix és una creu que gira. Si la nau hi xoca perd 25 punts d'escut. Els làsers s'hi aturen però no els fan res.
-- **Com funciona:** `MovingObstacle` mou l'objecte al voltant de la seva posició inicial seguint una ona (`Mathf.Sin`), sobre un eix local de l'obstacle, i `RotatingObstacle` el fa girar a velocitat constant amb `transform.Rotate`. El mal el fa el mateix `DamageOnContact` que fan servir els enemics. Porten un `Rigidbody` cinemàtic perquè són col·lisionadors que es mouen.
-- **Decisions:** no tenen `Target` perquè la gràcia és esquivar-los, no destruir-los. El moviment amb sinus frena als extrems, i així el jugador pot llegir quan li toca passar. L'eix és local perquè funcionin igual en un tram girat després d'una corba. Per variar-los, la barrera té un desfasament de temps i a l'hèlix es canvia l'angle inicial o el sentit de gir.
+- **Què fa:** llibreries encantades que van i venen de costat a costat i tapen part de l'espai on es pot moure la nau. N'hi ha en set punts de la part del castell. En cinc n'hi ha dues, una a sobre de l'altra i una mica desfasades, i en els altres dos només n'hi ha una, a la part de dalt o a la de baix. Si la nau hi xoca perd 25 punts d'escut. Els làsers s'hi aturen però no els fan res.
+- **Com funciona:** `MovingObstacle` mou l'objecte al voltant de la seva posició inicial seguint una ona (`Mathf.Sin`), sobre un eix local de l'obstacle. Hi ha dos prefabs, un amb una sola llibreria i un altre amb dues que tenen un desfasament diferent. El mal el fa el mateix `DamageOnContact` que fan servir els enemics. Porten un `Rigidbody` cinemàtic perquè són col·lisionadors que es mouen.
+- **Decisions:** no tenen `Target` perquè la gràcia és esquivar-les, no destruir-les. El moviment amb sinus frena als extrems, i així el jugador pot llegir quan li toca passar. Al principi era una sola paret gran i llisa. Es va canviar per llibreries més petites perquè encaixen amb la màgia i perquè, combinant-ne dues, es poden fer passos diferents sense codi nou. També hi havia una hèlix que girava, però es va descartar perquè no encaixava amb la temàtica.
 
 ## Model de la nau: cotxe volador encantat
 
@@ -117,6 +117,12 @@ Una entrada per funcionalitat: què fa, com funciona i quines decisions s'han pr
 - **Què fa:** tres ponts d'arcs creuen el raïl al tram del bosc. Cal passar per sota dels arcs sense tocar els pilars, i si s'hi xoca es perden 20 punts d'escut. El primer està girat 30 graus, el segon té un arc just al davant i el tercer té un pilar al mig, que obliga a triar costat.
 - **Com funciona:** el prefab té una capsa de col·lisió per a cada pilar a l'abast de la nau i una altra per a la part de dalt, totes al mateix objecte que porta `DamageOnContact`. Els ponts es posen amb el `LevelSpawner`, que ara també permet triar la rotació de cada objecte.
 - **Decisions:** una sola capsa per a tot el pont hauria tapat els arcs. La part corba no té hitbox perquè, amb la mida que té el pont, queda més amunt del que pot pujar la nau. Els pilars tenen la hitbox una mica més estreta que el model perquè el joc perdoni els frecs.
+
+## Cartells publicitaris
+
+- **Què fa:** nou cartells repartits per la ciutat que cal esquivar. N'hi ha de tres tipus, que es van repetint en el mateix ordre: un avisa que cal evitar els obstacles, un altre que no et toquin els enemics, i el tercer és un cartell de "Wanted" amb el cotxe del jugador. Si s'hi xoca es perden 20 punts d'escut.
+- **Com funciona:** els tres prefabs comparteixen el model i les hitboxes, una capsa per al panell i una altra per al pal, i només canvien el material del cartell. Es posen al nivell amb el `LevelSpawner`.
+- **Decisions:** els primers surten de seguida i fan de petit tutorial sense aturar el joc. El panell queda a l'alçada de la nau i no ocupa tota l'amplada, de manera que es pot passar pels costats, per sobre o per sota. Van alternant de costat perquè el jugador s'hagi de moure, i gairebé tots són en rectes perquè es puguin llegir. Només n'hi ha a la ciutat perquè al bosc no hi encaixarien.
 
 ## Ambientació: ciutat i bosc
 

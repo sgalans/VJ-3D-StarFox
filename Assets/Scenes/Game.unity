@@ -1702,6 +1702,12 @@ MonoBehaviour:
     x: -3
     y: 0
     rotation: 0
+  - name: Cartell 1 Avoid
+    prefab: {fileID: 8813619720668523526, guid: 8e53969e362dc35468cbf8d94f9fac23, type: 3}
+    distance: 170
+    x: -4
+    y: -10
+    rotation: 0
   - name: Caixes 1
     prefab: {fileID: 5513408799354198450, guid: e7305bed6f6e2b44a8ef2cd24e4a05c9, type: 3}
     distance: 210
@@ -1714,6 +1720,12 @@ MonoBehaviour:
     x: 0
     y: 1
     rotation: 0
+  - name: Cartell 2 DontGetHit
+    prefab: {fileID: 8813619720668523526, guid: 2b983af21da34f9418683e1c71d69f4e, type: 3}
+    distance: 290
+    x: 4
+    y: -10
+    rotation: 0
   - name: Barrils gran 1
     prefab: {fileID: 6716798448451961527, guid: 02f74a6219422a545a70db4c34e53e3e, type: 3}
     distance: 380
@@ -1725,6 +1737,12 @@ MonoBehaviour:
     distance: 480
     x: -5
     y: 2
+    rotation: 0
+  - name: Cartell 3 Wanted
+    prefab: {fileID: 8813619720668523526, guid: 18dc73b9218cd4144a33bb8cf8e1a15a, type: 3}
+    distance: 530
+    x: 4
+    y: -10
     rotation: 0
   - name: Mag volador 2
     prefab: {fileID: 4376609434387106875, guid: eb4c8515831d1cc4cbd5849b88c61647, type: 3}
@@ -1744,6 +1762,12 @@ MonoBehaviour:
     x: 8
     y: -10
     rotation: 0
+  - name: Cartell 4 Avoid
+    prefab: {fileID: 8813619720668523526, guid: 8e53969e362dc35468cbf8d94f9fac23, type: 3}
+    distance: 700
+    x: -4
+    y: -10
+    rotation: 0
   - name: Barrils petit 2
     prefab: {fileID: 8114727076120407852, guid: 0589379bfd86ab34ba637ab6494c61fa, type: 3}
     distance: 760
@@ -1756,6 +1780,12 @@ MonoBehaviour:
     x: 3
     y: -1
     rotation: 0
+  - name: Cartell 5 DontGetHit
+    prefab: {fileID: 8813619720668523526, guid: 2b983af21da34f9418683e1c71d69f4e, type: 3}
+    distance: 900
+    x: 0
+    y: -10
+    rotation: 0
   - name: Barrils petit 3
     prefab: {fileID: 8114727076120407852, guid: 0589379bfd86ab34ba637ab6494c61fa, type: 3}
     distance: 963
@@ -1767,6 +1797,12 @@ MonoBehaviour:
     distance: 975
     x: 5
     y: -1
+    rotation: 0
+  - name: Cartell 6 Wanted
+    prefab: {fileID: 8813619720668523526, guid: 18dc73b9218cd4144a33bb8cf8e1a15a, type: 3}
+    distance: 1040
+    x: -4
+    y: -10
     rotation: 0
   - name: Barrils petit 4
     prefab: {fileID: 8114727076120407852, guid: 0589379bfd86ab34ba637ab6494c61fa, type: 3}
@@ -1786,6 +1822,12 @@ MonoBehaviour:
     x: -7
     y: -10
     rotation: 0
+  - name: Cartell 7 Avoid
+    prefab: {fileID: 8813619720668523526, guid: 8e53969e362dc35468cbf8d94f9fac23, type: 3}
+    distance: 1235
+    x: 4
+    y: -10
+    rotation: 0
   - name: Barrils gran 3
     prefab: {fileID: 6716798448451961527, guid: 02f74a6219422a545a70db4c34e53e3e, type: 3}
     distance: 1260
@@ -1796,6 +1838,12 @@ MonoBehaviour:
     prefab: {fileID: 3016756967054352317, guid: cb6d94621ec506e4aaf2f1339d988012, type: 3}
     distance: 1300
     x: 7
+    y: -10
+    rotation: 0
+  - name: Cartell 8 DontGetHit
+    prefab: {fileID: 8813619720668523526, guid: 2b983af21da34f9418683e1c71d69f4e, type: 3}
+    distance: 1325
+    x: -4
     y: -10
     rotation: 0
   - name: Barreja 2
@@ -1816,17 +1864,17 @@ MonoBehaviour:
     x: -3
     y: 1
     rotation: 0
+  - name: Cartell 9 Wanted
+    prefab: {fileID: 8813619720668523526, guid: 18dc73b9218cd4144a33bb8cf8e1a15a, type: 3}
+    distance: 1490
+    x: -4
+    y: -10
+    rotation: 0
   - name: Caixes 4
     prefab: {fileID: 5513408799354198450, guid: e7305bed6f6e2b44a8ef2cd24e4a05c9, type: 3}
     distance: 1530
     x: 2
     y: -1
-    rotation: 0
-  - name: Helix 1
-    prefab: {fileID: 3855804252614839097, guid: e6c5b194c5763ab4196bcf8e224ce26c, type: 3}
-    distance: 1620
-    x: 0
-    y: 0
     rotation: 0
   - name: Barrils petit 6
     prefab: {fileID: 8114727076120407852, guid: 0589379bfd86ab34ba637ab6494c61fa, type: 3}
@@ -1846,12 +1894,6 @@ MonoBehaviour:
     x: 0
     y: -10
     rotation: 30
-  - name: Barrera 2
-    prefab: {fileID: 2574815180362047272, guid: 86f275d794be69c4b944fb37c70a15c9, type: 3}
-    distance: 1790
-    x: 0
-    y: 0
-    rotation: 0
   - name: Barreja 3
     prefab: {fileID: 1807009589813474016, guid: 267726e3d89cdac4a909038a28db5772, type: 3}
     distance: 1860
@@ -2014,23 +2056,17 @@ MonoBehaviour:
     x: -3
     y: 0
     rotation: 0
-  - name: Helix 2
-    prefab: {fileID: 3855804252614839097, guid: e6c5b194c5763ab4196bcf8e224ce26c, type: 3}
-    distance: 3620
-    x: 0
-    y: 0
-    rotation: 0
-  - name: Barrera 3
+  - name: Llibreria 1 baix
     prefab: {fileID: 2574815180362047272, guid: 86f275d794be69c4b944fb37c70a15c9, type: 3}
+    distance: 3610
+    x: 0
+    y: -6
+    rotation: 0
+  - name: Llibreria 2 doble
+    prefab: {fileID: 7614356161052202982, guid: 27d4293c6b9da2741a3277d08797bd93, type: 3}
     distance: 3690
     x: 0
-    y: 0
-    rotation: 0
-  - name: Helix 3
-    prefab: {fileID: 3855804252614839097, guid: e6c5b194c5763ab4196bcf8e224ce26c, type: 3}
-    distance: 3770
-    x: 0
-    y: 0
+    y: -6
     rotation: 0
   - name: Mag dret 6
     prefab: {fileID: 3016756967054352317, guid: cb6d94621ec506e4aaf2f1339d988012, type: 3}
@@ -2044,23 +2080,17 @@ MonoBehaviour:
     x: 3
     y: 0
     rotation: 0
-  - name: Barrera 4
+  - name: Llibreria 3 dalt
     prefab: {fileID: 2574815180362047272, guid: 86f275d794be69c4b944fb37c70a15c9, type: 3}
     distance: 3950
     x: 0
     y: 0
     rotation: 0
-  - name: Barrera 5
-    prefab: {fileID: 2574815180362047272, guid: 86f275d794be69c4b944fb37c70a15c9, type: 3}
+  - name: Llibreria 4 doble
+    prefab: {fileID: 7614356161052202982, guid: 27d4293c6b9da2741a3277d08797bd93, type: 3}
     distance: 4010
     x: 0
-    y: 0
-    rotation: 0
-  - name: Helix 4
-    prefab: {fileID: 3855804252614839097, guid: e6c5b194c5763ab4196bcf8e224ce26c, type: 3}
-    distance: 4080
-    x: 0
-    y: 0
+    y: -6
     rotation: 0
   - name: Mag dret 7
     prefab: {fileID: 3016756967054352317, guid: cb6d94621ec506e4aaf2f1339d988012, type: 3}
@@ -2074,23 +2104,11 @@ MonoBehaviour:
     x: 3
     y: -1
     rotation: 0
-  - name: Helix 5
-    prefab: {fileID: 3855804252614839097, guid: e6c5b194c5763ab4196bcf8e224ce26c, type: 3}
-    distance: 4250
-    x: 0
-    y: 0
-    rotation: 0
-  - name: Barrera 6
-    prefab: {fileID: 2574815180362047272, guid: 86f275d794be69c4b944fb37c70a15c9, type: 3}
+  - name: Llibreria 5 doble
+    prefab: {fileID: 7614356161052202982, guid: 27d4293c6b9da2741a3277d08797bd93, type: 3}
     distance: 4310
     x: 0
-    y: 0
-    rotation: 0
-  - name: Helix 6
-    prefab: {fileID: 3855804252614839097, guid: e6c5b194c5763ab4196bcf8e224ce26c, type: 3}
-    distance: 4370
-    x: 0
-    y: 0
+    y: -6
     rotation: 0
   - name: Mag volador 13
     prefab: {fileID: 4376609434387106875, guid: eb4c8515831d1cc4cbd5849b88c61647, type: 3}
@@ -2098,11 +2116,11 @@ MonoBehaviour:
     x: 0
     y: 1
     rotation: 0
-  - name: Barrera 7
-    prefab: {fileID: 2574815180362047272, guid: 86f275d794be69c4b944fb37c70a15c9, type: 3}
+  - name: Llibreria 6 doble
+    prefab: {fileID: 7614356161052202982, guid: 27d4293c6b9da2741a3277d08797bd93, type: 3}
     distance: 4450
     x: 0
-    y: 0
+    y: -6
     rotation: 0
   - name: Barrils petit 10
     prefab: {fileID: 8114727076120407852, guid: 0589379bfd86ab34ba637ab6494c61fa, type: 3}
@@ -2120,12 +2138,6 @@ MonoBehaviour:
     prefab: {fileID: 4376609434387106875, guid: eb4c8515831d1cc4cbd5849b88c61647, type: 3}
     distance: 4755
     x: 5
-    y: 0
-    rotation: 0
-  - name: Helix 7
-    prefab: {fileID: 3855804252614839097, guid: e6c5b194c5763ab4196bcf8e224ce26c, type: 3}
-    distance: 4800
-    x: 0
     y: 0
     rotation: 0
   - name: Mag dret 8
@@ -2182,11 +2194,11 @@ MonoBehaviour:
     x: 6.5
     y: -1
     rotation: 0
-  - name: Barrera 8
-    prefab: {fileID: 2574815180362047272, guid: 86f275d794be69c4b944fb37c70a15c9, type: 3}
+  - name: Llibreria 7 doble
+    prefab: {fileID: 7614356161052202982, guid: 27d4293c6b9da2741a3277d08797bd93, type: 3}
     distance: 5340
     x: 0
-    y: 0
+    y: -6
     rotation: 0
   - name: Caixes 9
     prefab: {fileID: 5513408799354198450, guid: e7305bed6f6e2b44a8ef2cd24e4a05c9, type: 3}
@@ -2210,12 +2222,6 @@ MonoBehaviour:
     prefab: {fileID: 4376609434387106875, guid: eb4c8515831d1cc4cbd5849b88c61647, type: 3}
     distance: 5500
     x: 7
-    y: 0
-    rotation: 0
-  - name: Helix 8
-    prefab: {fileID: 3855804252614839097, guid: e6c5b194c5763ab4196bcf8e224ce26c, type: 3}
-    distance: 5560
-    x: 0
     y: 0
     rotation: 0
   - name: Ziga-zaga 5
