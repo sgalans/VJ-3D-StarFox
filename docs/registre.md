@@ -66,9 +66,9 @@ Una entrada per funcionalitat: què fa, com funciona i quines decisions s'han pr
 
 ## Obstacles a esquivar
 
-- **Què fa:** dos obstacles indestructibles que tapen part de l'espai on es pot moure la nau. La barrera mòbil és un mur que va i ve de costat a costat, i l'hèlix és una creu que gira. Si la nau hi xoca perd 25 punts d'escut. Els làsers s'hi aturen però no els fan res.
-- **Com funciona:** `MovingObstacle` mou l'objecte al voltant de la seva posició inicial seguint una ona (`Mathf.Sin`), sobre un eix local de l'obstacle, i `RotatingObstacle` el fa girar a velocitat constant amb `transform.Rotate`. El mal el fa el mateix `DamageOnContact` que fan servir els enemics. Porten un `Rigidbody` cinemàtic perquè són col·lisionadors que es mouen.
-- **Decisions:** no tenen `Target` perquè la gràcia és esquivar-los, no destruir-los. El moviment amb sinus frena als extrems, i així el jugador pot llegir quan li toca passar. L'eix és local perquè funcionin igual en un tram girat després d'una corba. Per variar-los, la barrera té un desfasament de temps i a l'hèlix es canvia l'angle inicial o el sentit de gir.
+- **Què fa:** llibreries encantades que van i venen de costat a costat i tapen part de l'espai on es pot moure la nau. N'hi ha en set punts de la part del castell. En cinc n'hi ha dues, una a sobre de l'altra i una mica desfasades, i en els altres dos només n'hi ha una, a la part de dalt o a la de baix. Si la nau hi xoca perd 25 punts d'escut. Els làsers s'hi aturen però no els fan res.
+- **Com funciona:** `MovingObstacle` mou l'objecte al voltant de la seva posició inicial seguint una ona (`Mathf.Sin`), sobre un eix local de l'obstacle. Hi ha dos prefabs, un amb una sola llibreria i un altre amb dues que tenen un desfasament diferent. El mal el fa el mateix `DamageOnContact` que fan servir els enemics. Porten un `Rigidbody` cinemàtic perquè són col·lisionadors que es mouen.
+- **Decisions:** no tenen `Target` perquè la gràcia és esquivar-les, no destruir-les. El moviment amb sinus frena als extrems, i així el jugador pot llegir quan li toca passar. Al principi era una sola paret gran i llisa. Es va canviar per llibreries més petites perquè encaixen amb la màgia i perquè, combinant-ne dues, es poden fer passos diferents sense codi nou. També hi havia una hèlix que girava, però es va descartar perquè no encaixava amb la temàtica.
 
 ## Model de la nau: cotxe volador encantat
 
@@ -111,3 +111,39 @@ Una entrada per funcionalitat: què fa, com funciona i quines decisions s'han pr
 - **Què fa:** un recorregut fix d'uns 6.250 m, que són uns 4 minuts i 10 segons, més el combat final. Té sis seccions: la vila (moure's i disparar), els carrers estrets (esquivar), els afores (combat en grup), les torres (obstacles seguits), l'assalt final (tot combinat) i una recta gairebé buida abans del boss.
 - **Com funciona:** `LevelSpawner` té una llista amb els enemics i obstacles del nivell. De cada un es diu el prefab, els metres de raïl on va i el desplaçament cap als costats i en alçada. En començar, demana al raïl la posició i l'orientació d'aquell punt i el crea girat cap al jugador. A la vista Scene es dibuixa una marca on va cadascun. Els edificis els crea `BuildingRow`, amb mides i densitat diferents a cada secció.
 - **Decisions:** col·locar-ho tot a mà seguint les corbes era lent i difícil de canviar, i amb la llista moure un enemic és canviar un número. El nivell presenta cada element sol abans de combinar-lo amb els altres, i alterna moments de tensió i de descans. Les corbes tenen menys perills perquè el gir ja demana atenció.
+
+## Ponts
+
+- **Què fa:** tres ponts d'arcs creuen el raïl al tram del bosc. Cal passar per sota dels arcs sense tocar els pilars, i si s'hi xoca es perden 20 punts d'escut. El primer està girat 30 graus, el segon té un arc just al davant i el tercer té un pilar al mig, que obliga a triar costat.
+- **Com funciona:** el prefab té una capsa de col·lisió per a cada pilar a l'abast de la nau i una altra per a la part de dalt, totes al mateix objecte que porta `DamageOnContact`. Els ponts es posen amb el `LevelSpawner`, que ara també permet triar la rotació de cada objecte.
+- **Decisions:** una sola capsa per a tot el pont hauria tapat els arcs. La part corba no té hitbox perquè, amb la mida que té el pont, queda més amunt del que pot pujar la nau. Els pilars tenen la hitbox una mica més estreta que el model perquè el joc perdoni els frecs.
+
+## Anells
+
+- **Què fa:** dotze anells sobre un pal repartits pel bosc en cinc grups de dos o tres. El jugador pot passar pel forat, que fa 6 m, o esquivar-los per fora. Si toca l'anell o el pal perd 20 punts d'escut.
+- **Com funciona:** la hitbox de l'anell són vuit capses iguals, cadascuna girada 45 graus més que l'anterior al voltant del centre, i el pal en té una altra. Es posen al nivell amb el `LevelSpawner` i fan mal amb `DamageOnContact`.
+- **Decisions:** van en grups perquè el jugador hagi d'encadenar moviments. Uns van en fila, separats uns 25 m i desplaçats, i demanen canviar de costat en un segon. Altres van de costat i obliguen a triar forat. L'alçada canvia enfonsant més o menys el pal a terra, i així n'hi ha prou amb un sol prefab. No n'hi ha on els enemics els travessarien.
+
+## Escales que giren
+
+- **Què fa:** quatre escales de pedra repartides pel castell que giren 90 graus sobre la seva base, s'esperen un moment i tornen. En una posició queden paral·leles al camí i en l'altra el tallen. Es poden esquivar passant per sota de la part alta o per sobre de la part baixa. Si s'hi xoca es perden 20 punts d'escut.
+- **Com funciona:** la base és un model quiet, i l'escala i la seva hitbox són filles d'un objecte buit que fa d'eix. `RotatingStairs` fa girar aquest eix amb una corrutina que es repeteix: espera, gir, espera i tornada. La hitbox és una capsa inclinada com els esglaons.
+- **Decisions:** el gir arrenca i frena a poc a poc perquè l'escala sembli pesada i el jugador vegi venir el moviment. Entre gir i gir hi ha una pausa perquè doni temps de decidir per on passar. Van alternant de costat amb el mateix prefab, canviant-ne només la rotació.
+
+## Cartells publicitaris
+
+- **Què fa:** nou cartells repartits per la ciutat que cal esquivar. N'hi ha de tres tipus, que es van repetint en el mateix ordre: un avisa que cal evitar els obstacles, un altre que no et toquin els enemics, i el tercer és un cartell de "Wanted" amb el cotxe del jugador. Si s'hi xoca es perden 20 punts d'escut.
+- **Com funciona:** els tres prefabs comparteixen el model i les hitboxes, una capsa per al panell i una altra per al pal, i només canvien el material del cartell. Es posen al nivell amb el `LevelSpawner`.
+- **Decisions:** els primers surten de seguida i fan de petit tutorial sense aturar el joc. El panell queda a l'alçada de la nau i no ocupa tota l'amplada, de manera que es pot passar pels costats, per sobre o per sota. Van alternant de costat perquè el jugador s'hagi de moure, i gairebé tots són en rectes perquè es puguin llegir. Només n'hi ha a la ciutat perquè al bosc no hi encaixarien.
+
+## Ambientació: ciutat i bosc
+
+- **Què fa:** el nivell explica un viatge. El primer quart passa per una ciutat (metres 0 a 1565) i el segon per un bosc amb arbres, roques i ponts (1575 a 3175), amb el terra verd. La resta del recorregut encara no té decoració.
+- **Com funciona:** `TreeRow` omple els dos costats d'un tros del raïl com fa `BuildingRow`, però tria a l'atzar un model d'una llista i li dona una rotació i una mida diferents. Es fa servir dues vegades, una per als arbres i una per a les roques. Té una llista de forats, que són els metres on hi ha un pont, perquè cap arbre el travessi. El terra del bosc és un segon pla amb un altre material.
+- **Decisions:** abans hi havia edificis durant tot el recorregut i les seccions s'assemblaven massa entre elles. El canvi d'escenari coincideix amb el final d'una corba, i així el jugador descobreix el bosc en sortir del gir. Els arbres no tenen col·lisió perquè són fora de l'abast de la nau.
+
+## Vista del nivell a l'editor
+
+- **Què fa:** a la vista Scene es veu el model de cada enemic i obstacle al lloc on sortirà, amb el nom i els metres de raïl, sense haver d'engegar el joc.
+- **Com funciona:** `OnDrawGizmos` del `LevelSpawner` recorre la llista i dibuixa les peces de cada prefab a la posició i la rotació que tindran. Durant la partida no es dibuixa res, i a la build tampoc.
+- **Decisions:** abans hi havia una marca igual per a tots i costava saber què era cada cosa. Es va valorar posar tots els objectes a mà a l'escena, però amb la llista es col·loquen sols a les corbes i serà més fàcil tornar-los a crear en reaparèixer a un checkpoint.

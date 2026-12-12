@@ -1,0 +1,12 @@
+newmtl PineOpen_1
+Kd 0.1216 0.3882 0.2510
+Ks 0 0 0
+d 1
+illum 1
+
+newmtl PineOpen_2
+Kd 0.3412 0.1804 0.0941
+Ks 0 0 0
+d 1
+illum 1
+

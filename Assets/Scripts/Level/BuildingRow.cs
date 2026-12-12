@@ -17,6 +17,10 @@ public class BuildingRow : MonoBehaviour
     public float toDistance = 400f;      // on acaben
     public float spacing = 14f;          // distància entre edificis d'un mateix costat
 
+    [Header("Forats sense edificis")]
+    public float[] gaps;                 // metres de raïl on hi ha un pont o una altra cosa gran
+    public float gapSize = 30f;          // metres que queden buits abans i després de cada forat
+
     [Header("Mides")]
     public float minSideDistance = 15f;  // distància del centre de l'edifici al raïl
     public float maxSideDistance = 30f;
@@ -35,9 +39,23 @@ public class BuildingRow : MonoBehaviour
 
         for (float d = fromDistance; d <= toDistance; d += spacing)
         {
+            if (IsInGap(d))
+                continue;
+
             CreateBuilding(d, 1f);    // costat dret
             CreateBuilding(d, -1f);   // costat esquerre
         }
+    }
+
+    // Diu si la distància d cau a prop d'algun dels forats.
+    bool IsInGap(float d)
+    {
+        for (int i = 0; i < gaps.Length; i++)
+        {
+            if (Mathf.Abs(d - gaps[i]) < gapSize)
+                return true;
+        }
+        return false;
     }
 
     // Crea un edifici a la distància d del raïl, a la dreta (side = 1) o a l'esquerra (side = -1).
