@@ -15,6 +15,7 @@ Quan s'afegeixi un asset nou, s'hi ha d'afegir una fila.
 |---|---|---|
 | Cotxe volador (que és com el cotxe dels Weasly)  | `Assets/Models/MagicCar/CotxeVolador.fbx` i els seus materials | Modelat per nosaltres amb Blender i exportat a FBX |
 | Mag volador amb escombra (enemic que ve de cara) | `Assets/Models/EnemyFlyingMage/EnemyFlyingMage.fbx` | Modelat per nosaltres amb Blender i exportat a FBX |
+| Segon mag volador (enemic que fa ziga-zaga) | `Assets/Models/EnemyZigZagMage/EnemyZigZagMage.fbx` | Modelat per nosaltres amb Blender i exportat a FBX |
 
 ## Documentació consultada
 
