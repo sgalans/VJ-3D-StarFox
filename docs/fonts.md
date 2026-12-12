@@ -9,13 +9,21 @@ Tots els recursos externs que fa servir el projecte. Aquesta llista va a la bibl
 
 Quan s'afegeixi un asset nou, s'hi ha d'afegir una fila.
 
+## Assets propis
+
+| Asset | Fitxer(s) | Com s'ha fet |
+|---|---|---|
+| Cotxe volador (que és com el cotxe dels Weasly)  | `Assets/Models/MagicCar/EnchantedCar.fbx` i els seus materials | Modelat per nosaltres amb Blender i exportat a FBX |
+
 ## Documentació consultada
 
 - Unity Scripting Reference (Unity 6): https://docs.unity3d.com/ScriptReference/
 - Manual d'Unity 6: https://docs.unity3d.com/Manual/
 - PDFs de la teoria
+
 ## Eines
 
-- Unity 6000.5.0f1 (URP 17.5, Input System)
+- Unity 6000.5.0f1 (URP 17.5, Input System, TextMesh Pro i uGUI per a la interfície)
 - Visual Studio Code amb l'extensió Unity
 - Git i GitHub
+- Blender: modelatge dels models 3D propis
