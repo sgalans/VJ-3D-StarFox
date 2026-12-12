@@ -70,6 +70,12 @@ Una entrada per funcionalitat: què fa, com funciona i quines decisions s'han pr
 - **Com funciona:** `MovingObstacle` mou l'objecte al voltant de la seva posició inicial seguint una ona (`Mathf.Sin`), sobre un eix local de l'obstacle, i `RotatingObstacle` el fa girar a velocitat constant amb `transform.Rotate`. El mal el fa el mateix `DamageOnContact` que fan servir els enemics. Porten un `Rigidbody` cinemàtic perquè són col·lisionadors que es mouen.
 - **Decisions:** no tenen `Target` perquè la gràcia és esquivar-los, no destruir-los. El moviment amb sinus frena als extrems, i així el jugador pot llegir quan li toca passar. L'eix és local perquè funcionin igual en un tram girat després d'una corba. Per variar-los, la barrera té un desfasament de temps i a l'hèlix es canvia l'angle inicial o el sentit de gir.
 
+## Model de la nau: cotxe volador encantat
+
+- **Què fa:** la nau del jugador ara és un cotxe volador low-poly amb runes i un fanal que brillen. És el primer pas cap a la temàtica de màgia que tindrà tot el joc.
+- **Com funciona:** el model s'ha posat com a fill de `PlayerShip` en lloc de l'antic, centrat en el seu origen. Els scripts i el col·lisionador són al pare, de manera que el moviment, la inclinació, els trets i el dany funcionen igual sense tocar codi. La hitbox s'ha refet amb una sola capsa ajustada al cos del cotxe, i el punt d'on surten els trets s'ha mogut al morro.
+- **Decisions:** el model fa servir colors plans en lloc de textures, cosa que encaixa amb l'estil low-poly que volem per a tot el joc. Les parts màgiques tenen emissió perquè es vegin enceses encara que siguin a l'ombra. Es va importar només el `.fbx`, perquè el `.blend` necessita Blender instal·lat i el `.glb` no el llegeix Unity sense paquets extra.
+
 ## Edificis amb col·lisió
 
 - **Què fa:** els dos costats del raïl estan plens d'edificis de mides diferents durant tot el recorregut, també a les corbes. La majoria són decoratius, però alguns entren una mica a l'espai on es mou la nau i, si s'hi xoca, es perden 20 punts d'escut. També es poden posar edificis a mà al mig del camí perquè calgui esquivar-los.
