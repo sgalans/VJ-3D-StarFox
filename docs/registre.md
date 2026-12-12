@@ -7,7 +7,7 @@ Una entrada per funcionalitat: què fa, com funciona i quines decisions s'han pr
 ## Raïl amb rectes i corbes
 
 - **Què fa:** la càmera (i, més endavant, la nau) segueix un camí fix format per trams rectes i girs de fins a 90° a dreta i esquerra, a velocitat constant.
-- **Com funciona:** `RailPath` guarda una llista de trams (`RailSegment`): una recta té una longitud; una corba és un arc de circumferència amb un angle i un radi. Donada una distància recorreguda, calcula la posició i l'orientació en aquell punt. `RailMover` suma `velocitat · Δt` a la distància a cada fotograma i hi col·loca un objecte "anchor", del qual la càmera és filla. `RailMarkers` (provisional) posa columnes als costats per veure el moviment. El traçat es dibuixa a la vista Scene amb `OnDrawGizmos`.
+- **Com funciona:** `RailPath` guarda una llista de trams (`RailSegment`): una recta té una longitud; una corba és un arc de circumferència amb un angle i un radi. Donada una distància recorreguda, calcula la posició i l'orientació en aquell punt. `RailMover` suma `velocitat · Δt` a la distància a cada fotograma i hi col·loca un objecte "anchor", del qual la càmera és filla. El traçat es dibuixa a la vista Scene amb `OnDrawGizmos`.
 - **Decisions:** el professor valora les corbes, per això s'ha descartat el raïl recte en +Z. Unir rectes amb arcs fa que la direcció no faci salts a les unions, i com que la longitud d'un arc és radi · angle, es pot recórrer a velocitat constant. Tot es mesura en metres recorreguts sobre el raïl (no en coordenada Z), així els checkpoints i les tecles 0–3 funcionaran igual a les rectes i a les corbes. S'ha descartat definir el camí amb punts a l'escena i corbes suaus calculades amb polinomis perquè calcular-hi la velocitat constant és més complicat.
 
 ## Nau del jugador: moviment, inclinació i apuntat
@@ -99,3 +99,15 @@ Una entrada per funcionalitat: què fa, com funciona i quines decisions s'han pr
 - **Què fa:** la torreta ara és un mag encaputxat que està dret a terra, es gira cap al jugador i li llança els trets amb la vareta.
 - **Com funciona:** el gir s'ha separat en dues parts. `Head` és un punt invisible que apunta al jugador en totes direccions, i `Body`, que porta el model, només en copia el gir horitzontal. El tret surt de la punta de la vareta en la direcció on apunta `Head`.
 - **Decisions:** si tot el model seguís el jugador, el mag es tombaria enrere quan el cotxe li vola per sobre. Amb el gir separat es manté dret i continua podent disparar cap amunt. Es va valorar deixar la base de la torreta com a pedestal, però es va treure perquè el mag quedés directament a terra.
+
+## Barrils i caixes flotants
+
+- **Què fa:** barrils i caixes de fusta que floten enmig del camí i es poden destruir amb làsers o bombes. Surten en grups de 3 o de 7 peces. Si la nau hi xoca perd 10 punts d'escut.
+- **Com funciona:** cada peça és un prefab que reaprofita components que ja hi havia: `Target` per a la vida, `DamageOnContact` per al mal i `MovingObstacle`, amb l'eix vertical, per flotar. Els grups són prefabs amb diverses peces a dins i un desfasament diferent perquè no floten totes alhora.
+- **Decisions:** cada peça es destrueix per separat, i així el jugador es pot obrir pas a trets o gastar una bomba per eliminar tot el grup. Fan menys mal que els obstacles indestructibles perquè n'hi ha molts més.
+
+## Nivell complet
+
+- **Què fa:** un recorregut fix d'uns 6.250 m, que són uns 4 minuts i 10 segons, més el combat final. Té sis seccions: la vila (moure's i disparar), els carrers estrets (esquivar), els afores (combat en grup), les torres (obstacles seguits), l'assalt final (tot combinat) i una recta gairebé buida abans del boss.
+- **Com funciona:** `LevelSpawner` té una llista amb els enemics i obstacles del nivell. De cada un es diu el prefab, els metres de raïl on va i el desplaçament cap als costats i en alçada. En començar, demana al raïl la posició i l'orientació d'aquell punt i el crea girat cap al jugador. A la vista Scene es dibuixa una marca on va cadascun. Els edificis els crea `BuildingRow`, amb mides i densitat diferents a cada secció.
+- **Decisions:** col·locar-ho tot a mà seguint les corbes era lent i difícil de canviar, i amb la llista moure un enemic és canviar un número. El nivell presenta cada element sol abans de combinar-lo amb els altres, i alterna moments de tensió i de descans. Les corbes tenen menys perills perquè el gir ja demana atenció.
