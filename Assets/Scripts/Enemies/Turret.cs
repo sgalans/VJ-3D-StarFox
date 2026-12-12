@@ -1,14 +1,15 @@
 using UnityEngine;
 
-// Torreta fixa: no es mou, però quan el jugador és a l'abast gira el cap
-// cap a ell i li dispara. Gira a una velocitat limitada perquè el jugador
-// la pugui esquivar movent-se ràpid.
+// Torreta fixa, amb l'aspecte d'un mag dret: no es mou del lloc, però quan el
+// jugador és a l'abast es gira cap a ell i li dispara. Gira a una velocitat
+// limitada perquè el jugador la pugui esquivar movent-se ràpid.
 // La vida la porta el component Target i el mal per xoc el DamageOnContact.
 public class Turret : MonoBehaviour
 {
     enum State { Idle, Tracking }
 
-    public Transform head;                  // la part que gira (el canó n'és fill)
+    public Transform head;                  // punt buit que apunta al jugador en totes direccions
+    public Transform body;                  // el mag, que només gira cap als costats
     public float range = 90f;               // a quina distància comença a seguir el jugador
     public float turnSpeed = 60f;           // graus per segon
 
@@ -81,7 +82,11 @@ public class Turret : MonoBehaviour
         // una velocitat màxima i no s'enganxa al jugador a l'instant.
         head.rotation = Quaternion.RotateTowards(head.rotation, targetRotation, turnSpeed * Time.deltaTime);
 
-        // Només disparem quan el canó ja apunta prou bé cap al jugador.
+        // El cos només copia el gir horitzontal. Si també copiés la inclinació,
+        // el mag es tombaria enrere quan el jugador vola per sobre seu.
+        body.rotation = Quaternion.Euler(0f, head.eulerAngles.y, 0f);
+
+        // Només disparem quan ja apuntem prou bé cap al jugador.
         bool aimed = Quaternion.Angle(head.rotation, targetRotation) < aimTolerance;
         if (aimed && Time.time >= nextFireTime)
         {
@@ -92,8 +97,8 @@ public class Turret : MonoBehaviour
 
     void Shoot()
     {
-        // El tret surt en la direcció del canó, no directe al jugador,
-        // així si el canó encara no l'ha atrapat del tot, el tret pot fallar.
-        Instantiate(projectilePrefab, firePoint.position, firePoint.rotation);
+        // El tret surt de la punta de la vareta en la direcció on apunta head, no
+        // directe al jugador, així si encara no l'ha atrapat del tot pot fallar.
+        Instantiate(projectilePrefab, firePoint.position, head.rotation);
     }
 }

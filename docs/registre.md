@@ -70,8 +70,32 @@ Una entrada per funcionalitat: què fa, com funciona i quines decisions s'han pr
 - **Com funciona:** `MovingObstacle` mou l'objecte al voltant de la seva posició inicial seguint una ona (`Mathf.Sin`), sobre un eix local de l'obstacle, i `RotatingObstacle` el fa girar a velocitat constant amb `transform.Rotate`. El mal el fa el mateix `DamageOnContact` que fan servir els enemics. Porten un `Rigidbody` cinemàtic perquè són col·lisionadors que es mouen.
 - **Decisions:** no tenen `Target` perquè la gràcia és esquivar-los, no destruir-los. El moviment amb sinus frena als extrems, i així el jugador pot llegir quan li toca passar. L'eix és local perquè funcionin igual en un tram girat després d'una corba. Per variar-los, la barrera té un desfasament de temps i a l'hèlix es canvia l'angle inicial o el sentit de gir.
 
+## Model de la nau: cotxe volador encantat
+
+- **Què fa:** la nau del jugador ara és un cotxe volador low-poly amb runes i un fanal que brillen. És el primer pas cap a la temàtica de màgia que tindrà tot el joc.
+- **Com funciona:** el model s'ha posat com a fill de `PlayerShip` en lloc de l'antic, centrat en el seu origen. Els scripts i el col·lisionador són al pare, de manera que el moviment, la inclinació, els trets i el dany funcionen igual sense tocar codi. La hitbox s'ha refet amb una sola capsa ajustada al cos del cotxe, i el punt d'on surten els trets s'ha mogut al morro.
+- **Decisions:** el model fa servir colors plans en lloc de textures, cosa que encaixa amb l'estil low-poly que volem per a tot el joc. Les parts màgiques tenen emissió perquè es vegin enceses encara que siguin a l'ombra. Es va importar només el `.fbx`, perquè el `.blend` necessita Blender instal·lat i el `.glb` no el llegeix Unity sense paquets extra.
+
 ## Edificis amb col·lisió
 
 - **Què fa:** els dos costats del raïl estan plens d'edificis de mides diferents durant tot el recorregut, també a les corbes. La majoria són decoratius, però alguns entren una mica a l'espai on es mou la nau i, si s'hi xoca, es perden 20 punts d'escut. També es poden posar edificis a mà al mig del camí perquè calgui esquivar-los.
 - **Com funciona:** `BuildingRow` recorre un tros del raïl a intervals fixos i, a cada costat, crea un edifici a partir d'un prefab, fent servir la posició i l'orientació del raïl en aquell punt. L'amplada, l'alçada i la separació del raïl es trien a l'atzar dins d'uns límits. El prefab té la base al seu origen perquè en escalar-lo només creixi cap amunt, i porta `DamageOnContact`.
 - **Decisions:** col·locar centenars d'edificis a mà seguint les corbes hauria estat molt lent. L'atzar fa servir una llavor fixa, de manera que la ciutat surt sempre igual i el nivell continua sent un disseny fix. La distància mínima al raïl s'ha ajustat perquè només els edificis més amples envaeixin la vora de l'espai de joc i castiguin el jugador que hi va enganxat.
+
+## Model de la nau enemiga: mag volador
+
+- **Què fa:** l'enemic que ve de cara ara és un mag encaputxat que vola sobre una escombra, en lloc de la nau feta amb un cub.
+- **Com funciona:** només ha canviat el model, que és un fill del prefab `EnemyShip`. El moviment, la vida i els trets són els mateixos. La hitbox s'ha ajustat perquè cobreixi el mag i l'escombra, i el punt d'on surten els trets queda davant seu perquè es vegi d'on venen.
+- **Decisions:** segueix la temàtica de màgia i l'estil low-poly de colors plans del cotxe. La figura és més gran que la nau anterior, i això també fa que sigui més fàcil d'encertar.
+
+## Model de la nau que fa ziga-zaga: segon mag volador
+
+- **Què fa:** l'enemic que fa ziga-zaga també és ara un mag que vola amb una escombra, amb un model propi.
+- **Com funciona:** el model substitueix les peces antigues dins del prefab, sense canviar cap script. Com que és fill de l'objecte que es mou, el mag s'inclina cap als costats amb l'escombra quan fa el ziga-zaga. La hitbox i el punt d'on surten els trets tenen els mateixos valors que a l'altre mag.
+- **Decisions:** els dos mags formen part de la mateixa família visual, però cada tipus d'enemic té el seu model perquè es comporten de manera diferent.
+
+## Model de la torreta: mag dret
+
+- **Què fa:** la torreta ara és un mag encaputxat que està dret a terra, es gira cap al jugador i li llança els trets amb la vareta.
+- **Com funciona:** el gir s'ha separat en dues parts. `Head` és un punt invisible que apunta al jugador en totes direccions, i `Body`, que porta el model, només en copia el gir horitzontal. El tret surt de la punta de la vareta en la direcció on apunta `Head`.
+- **Decisions:** si tot el model seguís el jugador, el mag es tombaria enrere quan el cotxe li vola per sobre. Amb el gir separat es manté dret i continua podent disparar cap amunt. Es va valorar deixar la base de la torreta com a pedestal, però es va treure perquè el mag quedés directament a terra.
