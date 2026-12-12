@@ -17,6 +17,8 @@ Quan s'afegeixi un asset nou, s'hi ha d'afegir una fila.
 | Mag volador amb escombra (enemic que ve de cara) | `Assets/Models/EnemyFlyingMage/EnemyFlyingMage.fbx` | Modelat per nosaltres amb Blender i exportat a FBX |
 | Segon mag volador (enemic que fa ziga-zaga) | `Assets/Models/EnemyZigZagMage/EnemyZigZagMage.fbx` | Modelat per nosaltres amb Blender i exportat a FBX |
 | Mag dret amb vareta (torreta) | `Assets/Models/EnemyStandingMage/EnemyStandingMage.fbx` | Modelat per nosaltres amb Blender i exportat a FBX |
+| Barril de fusta (obstacle destructible) | `Assets/Models/TargetBarrel/Barrel.fbx` | Modelat per nosaltres amb Blender i exportat a FBX |
+| Caixa de fusta (obstacle destructible) | `Assets/Models/TargetBox/Box.fbx` | Modelat per nosaltres amb Blender i exportat a FBX |
 
 ## Documentació consultada
 
