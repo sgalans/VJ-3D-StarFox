@@ -85,7 +85,7 @@ Una entrada per funcionalitat: què fa, com funciona i quines decisions s'han pr
 ## Model de la nau enemiga: mag volador
 
 - **Què fa:** l'enemic que ve de cara ara és un mag encaputxat que vola sobre una escombra, en lloc de la nau feta amb un cub.
-- **Com funciona:** només ha canviat el model, que és un fill del prefab `EnemyShip`. El moviment, la vida i els trets són els mateixos. La hitbox s'ha ajustat perquè cobreixi el mag i l'escombra, i el punt d'on surten els trets queda davant seu, fora de la hitbox perquè els projectils no hi xoquin.
+- **Com funciona:** només ha canviat el model, que és un fill del prefab `EnemyShip`. El moviment, la vida i els trets són els mateixos. La hitbox s'ha ajustat perquè cobreixi el mag i l'escombra, i el punt d'on surten els trets queda davant seu perquè es vegi d'on venen.
 - **Decisions:** segueix la temàtica de màgia i l'estil low-poly de colors plans del cotxe. La figura és més gran que la nau anterior, i això també fa que sigui més fàcil d'encertar.
 
 ## Model de la nau que fa ziga-zaga: segon mag volador
@@ -93,3 +93,9 @@ Una entrada per funcionalitat: què fa, com funciona i quines decisions s'han pr
 - **Què fa:** l'enemic que fa ziga-zaga també és ara un mag que vola amb una escombra, amb un model propi.
 - **Com funciona:** el model substitueix les peces antigues dins del prefab, sense canviar cap script. Com que és fill de l'objecte que es mou, el mag s'inclina cap als costats amb l'escombra quan fa el ziga-zaga. La hitbox i el punt d'on surten els trets tenen els mateixos valors que a l'altre mag.
 - **Decisions:** els dos mags formen part de la mateixa família visual, però cada tipus d'enemic té el seu model perquè es comporten de manera diferent.
+
+## Model de la torreta: mag dret
+
+- **Què fa:** la torreta ara és un mag encaputxat que està dret a terra, es gira cap al jugador i li llança els trets amb la vareta.
+- **Com funciona:** el gir s'ha separat en dues parts. `Head` és un punt invisible que apunta al jugador en totes direccions, i `Body`, que porta el model, només en copia el gir horitzontal. El tret surt de la punta de la vareta en la direcció on apunta `Head`.
+- **Decisions:** si tot el model seguís el jugador, el mag es tombaria enrere quan el cotxe li vola per sobre. Amb el gir separat es manté dret i continua podent disparar cap amunt. Es va valorar deixar la base de la torreta com a pedestal, però es va treure perquè el mag quedés directament a terra.
