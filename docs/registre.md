@@ -81,3 +81,9 @@ Una entrada per funcionalitat: què fa, com funciona i quines decisions s'han pr
 - **Què fa:** els dos costats del raïl estan plens d'edificis de mides diferents durant tot el recorregut, també a les corbes. La majoria són decoratius, però alguns entren una mica a l'espai on es mou la nau i, si s'hi xoca, es perden 20 punts d'escut. També es poden posar edificis a mà al mig del camí perquè calgui esquivar-los.
 - **Com funciona:** `BuildingRow` recorre un tros del raïl a intervals fixos i, a cada costat, crea un edifici a partir d'un prefab, fent servir la posició i l'orientació del raïl en aquell punt. L'amplada, l'alçada i la separació del raïl es trien a l'atzar dins d'uns límits. El prefab té la base al seu origen perquè en escalar-lo només creixi cap amunt, i porta `DamageOnContact`.
 - **Decisions:** col·locar centenars d'edificis a mà seguint les corbes hauria estat molt lent. L'atzar fa servir una llavor fixa, de manera que la ciutat surt sempre igual i el nivell continua sent un disseny fix. La distància mínima al raïl s'ha ajustat perquè només els edificis més amples envaeixin la vora de l'espai de joc i castiguin el jugador que hi va enganxat.
+
+## Model de la nau enemiga: mag volador
+
+- **Què fa:** l'enemic que ve de cara ara és un mag encaputxat que vola sobre una escombra, en lloc de la nau feta amb un cub.
+- **Com funciona:** només ha canviat el model, que és un fill del prefab `EnemyShip`. El moviment, la vida i els trets són els mateixos. La hitbox s'ha ajustat perquè cobreixi el mag i l'escombra, i el punt d'on surten els trets queda davant seu, fora de la hitbox perquè els projectils no hi xoquin.
+- **Decisions:** segueix la temàtica de màgia i l'estil low-poly de colors plans del cotxe. La figura és més gran que la nau anterior, i això també fa que sigui més fàcil d'encertar.
