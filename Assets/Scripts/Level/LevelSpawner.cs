@@ -9,6 +9,7 @@ public class LevelObject
     public float distance;     // metres de raïl des de l'inici del nivell
     public float x;            // cap als costats: negatiu = esquerra, positiu = dreta
     public float y;            // alçada: 0 és la del raïl i -10 és el terra
+    public float rotation;     // graus de gir: 0 = de cara al jugador, com un rellotge si és positiu
 }
 
 // Crea els enemics i els obstacles del nivell a partir d'una llista.
@@ -27,10 +28,14 @@ public class LevelSpawner : MonoBehaviour
 
     void Spawn(LevelObject levelObject)
     {
-        // Mitja volta perquè miri cap al jugador, que ve en sentit contrari.
-        Quaternion rotation = railPath.GetRotation(levelObject.distance) * Quaternion.Euler(0f, 180f, 0f);
+        Instantiate(levelObject.prefab, GetWorldPosition(levelObject), GetWorldRotation(levelObject), transform);
+    }
 
-        Instantiate(levelObject.prefab, GetWorldPosition(levelObject), rotation, transform);
+    // L'orientació del raïl en aquell punt, amb mitja volta perquè l'objecte
+    // miri cap al jugador, que ve en sentit contrari, més el gir que li hem posat.
+    Quaternion GetWorldRotation(LevelObject levelObject)
+    {
+        return railPath.GetRotation(levelObject.distance) * Quaternion.Euler(0f, 180f + levelObject.rotation, 0f);
     }
 
     // Punt del raïl més el desplaçament cap al costat i cap amunt. En multiplicar
@@ -41,16 +46,45 @@ public class LevelSpawner : MonoBehaviour
         return railPath.GetPosition(levelObject.distance) + railPath.GetRotation(levelObject.distance) * offset;
     }
 
-    // Dibuixa una bola vermella on anirà cada objecte, perquè a la vista Scene
-    // es vegi el nivell sense haver de fer Play.
+    // Dibuixa cada objecte al seu lloc amb el nom i la distància, perquè a la
+    // vista Scene es vegi el nivell sense haver de fer Play.
     void OnDrawGizmos()
     {
-        if (railPath == null || objects == null)
+        // En fer Play ja hi ha els objectes de veritat, i el dibuix els taparia.
+        if (Application.isPlaying || railPath == null || objects == null)
             return;
 
         railPath.Build();
-        Gizmos.color = Color.red;
         for (int i = 0; i < objects.Length; i++)
-            Gizmos.DrawSphere(GetWorldPosition(objects[i]), 3f);
+        {
+            if (objects[i].prefab != null)
+                DrawObject(objects[i]);
+        }
+    }
+
+    void DrawObject(LevelObject levelObject)
+    {
+        Vector3 position = GetWorldPosition(levelObject);
+        Transform root = levelObject.prefab.transform;
+
+        // On aniria el prefab si el creéssim ara, amb la seva escala.
+        Matrix4x4 place = Matrix4x4.TRS(position, GetWorldRotation(levelObject), root.localScale);
+
+        // Un prefab pot tenir diverses peces (un grup de barrils, per exemple).
+        // Dibuixem cada peça on li toca respecte de l'objecte principal.
+        Gizmos.color = Color.red;
+        MeshFilter[] pieces = levelObject.prefab.GetComponentsInChildren<MeshFilter>();
+        for (int i = 0; i < pieces.Length; i++)
+        {
+            Gizmos.matrix = place * root.worldToLocalMatrix * pieces[i].transform.localToWorldMatrix;
+            Gizmos.DrawMesh(pieces[i].sharedMesh);
+        }
+        Gizmos.matrix = Matrix4x4.identity;
+
+        // Handles només existeix dins de l'editor, sense l'#if la build fallaria.
+#if UNITY_EDITOR
+        string label = levelObject.name + " (" + levelObject.distance + " m)";
+        UnityEditor.Handles.Label(position + Vector3.up * 5f, label);
+#endif
     }
 }

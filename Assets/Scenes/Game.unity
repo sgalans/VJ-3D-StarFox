@@ -1146,6 +1146,119 @@ Transform:
   m_Children: []
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!1 &1500000060
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 1500000064}
+  - component: {fileID: 1500000063}
+  - component: {fileID: 1500000062}
+  - component: {fileID: 1500000061}
+  m_Layer: 0
+  m_Name: TerraBosc
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!64 &1500000061
+MeshCollider:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1500000060}
+  m_Material: {fileID: 0}
+  m_IncludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_ExcludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_LayerOverridePriority: 0
+  m_IsTrigger: 0
+  m_ProvidesContacts: 0
+  m_Enabled: 1
+  serializedVersion: 5
+  m_Convex: 0
+  m_CookingOptions: 30
+  m_Mesh: {fileID: 10209, guid: 0000000000000000e000000000000000, type: 0}
+--- !u!23 &1500000062
+MeshRenderer:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1500000060}
+  m_Enabled: 1
+  m_CastShadows: 1
+  m_ReceiveShadows: 1
+  m_DynamicOccludee: 1
+  m_StaticShadowCaster: 0
+  m_MotionVectors: 1
+  m_LightProbeUsage: 1
+  m_ReflectionProbeUsage: 1
+  m_RayTracingMode: 2
+  m_RayTraceProcedural: 0
+  m_RayTracingAccelStructBuildFlagsOverride: 0
+  m_RayTracingAccelStructBuildFlags: 1
+  m_SmallMeshCulling: 1
+  m_ForceMeshLod: -1
+  m_MeshLodSelectionBias: 0
+  m_RenderingLayerMask: 1
+  m_RendererPriority: 0
+  m_Materials:
+  - {fileID: 2100000, guid: 37b58661bcfa49b9998503bdf48f55ec, type: 2}
+  m_StaticBatchInfo:
+    firstSubMesh: 0
+    subMeshCount: 0
+  m_StaticBatchRoot: {fileID: 0}
+  m_ProbeAnchor: {fileID: 0}
+  m_LightProbeVolumeOverride: {fileID: 0}
+  m_ScaleInLightmap: 1
+  m_ReceiveGI: 1
+  m_PreserveUVs: 0
+  m_IgnoreNormalsForChartDetection: 0
+  m_ImportantGI: 0
+  m_StitchLightmapSeams: 1
+  m_SelectedEditorRenderState: 3
+  m_MinimumChartSize: 4
+  m_AutoUVMaxDistance: 0.5
+  m_AutoUVMaxAngle: 89
+  m_LightmapParameters: {fileID: 0}
+  m_GlobalIlluminationMeshLod: 0
+  m_SortingLayerID: 0
+  m_SortingLayer: 0
+  m_SortingOrder: 0
+  m_MaskInteraction: 0
+  m_AdditionalVertexStreams: {fileID: 0}
+--- !u!33 &1500000063
+MeshFilter:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1500000060}
+  m_Mesh: {fileID: 10209, guid: 0000000000000000e000000000000000, type: 0}
+--- !u!4 &1500000064
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1500000060}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 1400, y: -9.9, z: 4100}
+  m_LocalScale: {x: 600, y: 1, z: 600}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 0}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1 &1425206880
 GameObject:
   m_ObjectHideFlags: 0
@@ -1178,8 +1291,6 @@ Transform:
   - {fileID: 1500000011}
   - {fileID: 1500000021}
   - {fileID: 1500000031}
-  - {fileID: 1500000041}
-  - {fileID: 1500000051}
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1 &1500000010
@@ -1231,6 +1342,8 @@ MonoBehaviour:
   fromDistance: 0
   toDistance: 1050
   spacing: 18
+  gaps: []
+  gapSize: 30
   minSideDistance: 17
   maxSideDistance: 32
   minWidth: 6
@@ -1286,8 +1399,10 @@ MonoBehaviour:
   railPath: {fileID: 1033158892}
   buildingPrefab: {fileID: 1631982629751689083, guid: 41bc9368ec72f73459067385b7903108, type: 3}
   fromDistance: 1064
-  toDistance: 2100
+  toDistance: 1550
   spacing: 13
+  gaps: []
+  gapSize: 30
   minSideDistance: 15
   maxSideDistance: 20
   minWidth: 7
@@ -1306,8 +1421,9 @@ GameObject:
   m_Component:
   - component: {fileID: 1500000031}
   - component: {fileID: 1500000032}
+  - component: {fileID: 1500000033}
   m_Layer: 0
-  m_Name: Seccio3_Afores
+  m_Name: Seccio3_Bosc
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -1337,136 +1453,59 @@ MonoBehaviour:
   m_GameObject: {fileID: 1500000030}
   m_Enabled: 1
   m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: ca69a1c41753dc54386f2c77be4decb2, type: 3}
+  m_Script: {fileID: 11500000, guid: 653815dd1d0f404d818389c15df0c666, type: 3}
   m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::BuildingRow
+  m_EditorClassIdentifier: Assembly-CSharp::TreeRow
   railPath: {fileID: 1033158892}
-  buildingPrefab: {fileID: 1631982629751689083, guid: 41bc9368ec72f73459067385b7903108, type: 3}
-  fromDistance: 2115
-  toDistance: 3410
-  spacing: 45
-  minSideDistance: 25
+  prefabs:
+  - {fileID: 919132149155446097, guid: b22c626a3f32ac241a816e3c119aef85, type: 3}
+  - {fileID: 919132149155446097, guid: b0cf755a037d1424fbdbbda5a5ac7fc9, type: 3}
+  - {fileID: 919132149155446097, guid: ef5e739d25cd07d44925bcb2367f384a, type: 3}
+  - {fileID: 919132149155446097, guid: 175f5fdf071e77d4f946ebe748fd02ca, type: 3}
+  fromDistance: 1575
+  toDistance: 3175
+  spacing: 8
+  gaps:
+  - 1750
+  - 2452
+  - 2790
+  gapSize: 30
+  minSideDistance: 17
   maxSideDistance: 50
-  minWidth: 6
-  maxWidth: 12
-  minHeight: 6
-  maxHeight: 14
+  minScale: 2
+  maxScale: 3
   groundHeight: -10
-  seed: 3
---- !u!1 &1500000040
-GameObject:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  serializedVersion: 6
-  m_Component:
-  - component: {fileID: 1500000041}
-  - component: {fileID: 1500000042}
-  m_Layer: 0
-  m_Name: Seccio4_Torres
-  m_TagString: Untagged
-  m_Icon: {fileID: 0}
-  m_NavMeshLayer: 0
-  m_StaticEditorFlags: 0
-  m_IsActive: 1
---- !u!4 &1500000041
-Transform:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 1500000040}
-  serializedVersion: 2
-  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: 0, y: 0, z: 0}
-  m_LocalScale: {x: 1, y: 1, z: 1}
-  m_ConstrainProportionsScale: 0
-  m_Children: []
-  m_Father: {fileID: 1425206882}
-  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
---- !u!114 &1500000042
+  seed: 1
+--- !u!114 &1500000033
 MonoBehaviour:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 1500000040}
+  m_GameObject: {fileID: 1500000030}
   m_Enabled: 1
   m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: ca69a1c41753dc54386f2c77be4decb2, type: 3}
+  m_Script: {fileID: 11500000, guid: 653815dd1d0f404d818389c15df0c666, type: 3}
   m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::BuildingRow
+  m_EditorClassIdentifier: Assembly-CSharp::TreeRow
   railPath: {fileID: 1033158892}
-  buildingPrefab: {fileID: 1631982629751689083, guid: 41bc9368ec72f73459067385b7903108, type: 3}
-  fromDistance: 3425
-  toDistance: 4510
-  spacing: 24
+  prefabs:
+  - {fileID: 919132149155446097, guid: ab0848797261fb94bb4d5f9ff8883833, type: 3}
+  - {fileID: 919132149155446097, guid: 1c745284baa18c74dbfd84eda47f9bf5, type: 3}
+  fromDistance: 1575
+  toDistance: 3175
+  spacing: 30
+  gaps:
+  - 1750
+  - 2452
+  - 2790
+  gapSize: 30
   minSideDistance: 16
-  maxSideDistance: 32
-  minWidth: 5
-  maxWidth: 8
-  minHeight: 30
-  maxHeight: 55
+  maxSideDistance: 40
+  minScale: 4
+  maxScale: 8
   groundHeight: -10
-  seed: 4
---- !u!1 &1500000050
-GameObject:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  serializedVersion: 6
-  m_Component:
-  - component: {fileID: 1500000051}
-  - component: {fileID: 1500000052}
-  m_Layer: 0
-  m_Name: Seccio5_Assalt
-  m_TagString: Untagged
-  m_Icon: {fileID: 0}
-  m_NavMeshLayer: 0
-  m_StaticEditorFlags: 0
-  m_IsActive: 1
---- !u!4 &1500000051
-Transform:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 1500000050}
-  serializedVersion: 2
-  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: 0, y: 0, z: 0}
-  m_LocalScale: {x: 1, y: 1, z: 1}
-  m_ConstrainProportionsScale: 0
-  m_Children: []
-  m_Father: {fileID: 1425206882}
-  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
---- !u!114 &1500000052
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 1500000050}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: ca69a1c41753dc54386f2c77be4decb2, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::BuildingRow
-  railPath: {fileID: 1033158892}
-  buildingPrefab: {fileID: 1631982629751689083, guid: 41bc9368ec72f73459067385b7903108, type: 3}
-  fromDistance: 4521
-  toDistance: 5650
-  spacing: 14
-  minSideDistance: 15
-  maxSideDistance: 28
-  minWidth: 6
-  maxWidth: 12
-  minHeight: 15
-  maxHeight: 40
-  groundHeight: -10
-  seed: 5
+  seed: 2
 --- !u!1 &1508591603
 GameObject:
   m_ObjectHideFlags: 0
@@ -1662,441 +1701,541 @@ MonoBehaviour:
     distance: 130
     x: -3
     y: 0
+    rotation: 0
   - name: Caixes 1
     prefab: {fileID: 5513408799354198450, guid: e7305bed6f6e2b44a8ef2cd24e4a05c9, type: 3}
     distance: 210
     x: 4
     y: -2
+    rotation: 0
   - name: Mag volador 1
     prefab: {fileID: 4376609434387106875, guid: eb4c8515831d1cc4cbd5849b88c61647, type: 3}
     distance: 250
     x: 0
     y: 1
+    rotation: 0
   - name: Barrils gran 1
     prefab: {fileID: 6716798448451961527, guid: 02f74a6219422a545a70db4c34e53e3e, type: 3}
     distance: 380
     x: 0
     y: -1
+    rotation: 0
   - name: Caixes 2
     prefab: {fileID: 5513408799354198450, guid: e7305bed6f6e2b44a8ef2cd24e4a05c9, type: 3}
     distance: 480
     x: -5
     y: 2
+    rotation: 0
   - name: Mag volador 2
     prefab: {fileID: 4376609434387106875, guid: eb4c8515831d1cc4cbd5849b88c61647, type: 3}
     distance: 560
     x: -5
     y: 2
+    rotation: 0
   - name: Barreja 1
     prefab: {fileID: 1807009589813474016, guid: 267726e3d89cdac4a909038a28db5772, type: 3}
     distance: 620
     x: 4
     y: -2
+    rotation: 0
   - name: Mag dret 1
     prefab: {fileID: 3016756967054352317, guid: cb6d94621ec506e4aaf2f1339d988012, type: 3}
     distance: 680
     x: 8
     y: -10
+    rotation: 0
   - name: Barrils petit 2
     prefab: {fileID: 8114727076120407852, guid: 0589379bfd86ab34ba637ab6494c61fa, type: 3}
     distance: 760
     x: -4
     y: 1
+    rotation: 0
   - name: Barrils gran 2
     prefab: {fileID: 6716798448451961527, guid: 02f74a6219422a545a70db4c34e53e3e, type: 3}
     distance: 830
     x: 3
     y: -1
-  - name: Barrera 1
-    prefab: {fileID: 2574815180362047272, guid: 86f275d794be69c4b944fb37c70a15c9, type: 3}
-    distance: 900
-    x: 0
-    y: 0
+    rotation: 0
   - name: Barrils petit 3
     prefab: {fileID: 8114727076120407852, guid: 0589379bfd86ab34ba637ab6494c61fa, type: 3}
-    distance: 970
-    x: -2
+    distance: 963
+    x: -5
     y: 2
+    rotation: 0
   - name: Mag volador 3
     prefab: {fileID: 4376609434387106875, guid: eb4c8515831d1cc4cbd5849b88c61647, type: 3}
-    distance: 1030
+    distance: 975
     x: 5
-    y: 0
+    y: -1
+    rotation: 0
   - name: Barrils petit 4
     prefab: {fileID: 8114727076120407852, guid: 0589379bfd86ab34ba637ab6494c61fa, type: 3}
     distance: 1120
     x: 3
     y: 0
+    rotation: 0
   - name: Caixes 3
     prefab: {fileID: 5513408799354198450, guid: e7305bed6f6e2b44a8ef2cd24e4a05c9, type: 3}
     distance: 1180
     x: 4
     y: -2
+    rotation: 0
   - name: Mag dret 2
     prefab: {fileID: 3016756967054352317, guid: cb6d94621ec506e4aaf2f1339d988012, type: 3}
     distance: 1210
     x: -7
     y: -10
+    rotation: 0
   - name: Barrils gran 3
     prefab: {fileID: 6716798448451961527, guid: 02f74a6219422a545a70db4c34e53e3e, type: 3}
     distance: 1260
     x: -4
     y: 0
+    rotation: 0
   - name: Mag dret 3
     prefab: {fileID: 3016756967054352317, guid: cb6d94621ec506e4aaf2f1339d988012, type: 3}
     distance: 1300
     x: 7
     y: -10
+    rotation: 0
   - name: Barreja 2
     prefab: {fileID: 1807009589813474016, guid: 267726e3d89cdac4a909038a28db5772, type: 3}
     distance: 1350
     x: 4
     y: -1
+    rotation: 0
   - name: Mag volador 4
     prefab: {fileID: 4376609434387106875, guid: eb4c8515831d1cc4cbd5849b88c61647, type: 3}
     distance: 1400
     x: 0
     y: 2
+    rotation: 0
   - name: Barrils petit 5
     prefab: {fileID: 8114727076120407852, guid: 0589379bfd86ab34ba637ab6494c61fa, type: 3}
     distance: 1450
     x: -3
     y: 1
+    rotation: 0
   - name: Caixes 4
     prefab: {fileID: 5513408799354198450, guid: e7305bed6f6e2b44a8ef2cd24e4a05c9, type: 3}
     distance: 1530
     x: 2
     y: -1
+    rotation: 0
   - name: Helix 1
     prefab: {fileID: 3855804252614839097, guid: e6c5b194c5763ab4196bcf8e224ce26c, type: 3}
     distance: 1620
     x: 0
     y: 0
+    rotation: 0
   - name: Barrils petit 6
     prefab: {fileID: 8114727076120407852, guid: 0589379bfd86ab34ba637ab6494c61fa, type: 3}
     distance: 1680
     x: 5
     y: 2
+    rotation: 0
   - name: Mag dret 4
     prefab: {fileID: 3016756967054352317, guid: cb6d94621ec506e4aaf2f1339d988012, type: 3}
     distance: 1710
     x: -7
     y: -10
+    rotation: 0
+  - name: Pont 1
+    prefab: {fileID: 6454087359762926500, guid: 978540e556035a6449b96d7edf43981d, type: 3}
+    distance: 1750
+    x: 0
+    y: -10
+    rotation: 30
   - name: Barrera 2
     prefab: {fileID: 2574815180362047272, guid: 86f275d794be69c4b944fb37c70a15c9, type: 3}
     distance: 1790
     x: 0
     y: 0
+    rotation: 0
   - name: Barreja 3
     prefab: {fileID: 1807009589813474016, guid: 267726e3d89cdac4a909038a28db5772, type: 3}
     distance: 1860
     x: -3
     y: 0
+    rotation: 0
   - name: Ziga-zaga 1
     prefab: {fileID: 3590639189602884792, guid: f7d7fa0cc52146443b22ff3089326fea, type: 3}
     distance: 1980
     x: 0
     y: 2
+    rotation: 0
   - name: Barrils petit 7
     prefab: {fileID: 8114727076120407852, guid: 0589379bfd86ab34ba637ab6494c61fa, type: 3}
     distance: 2180
     x: -5
     y: 0
+    rotation: 0
   - name: Caixes 5
     prefab: {fileID: 5513408799354198450, guid: e7305bed6f6e2b44a8ef2cd24e4a05c9, type: 3}
     distance: 2250
     x: 5
     y: 1
+    rotation: 0
   - name: Barreja 4
     prefab: {fileID: 1807009589813474016, guid: 267726e3d89cdac4a909038a28db5772, type: 3}
     distance: 2320
     x: -6.5
     y: -1
+    rotation: 0
   - name: Barreja 5
     prefab: {fileID: 1807009589813474016, guid: 267726e3d89cdac4a909038a28db5772, type: 3}
     distance: 2320
     x: 0
     y: -1
+    rotation: 0
   - name: Barreja 6
     prefab: {fileID: 1807009589813474016, guid: 267726e3d89cdac4a909038a28db5772, type: 3}
     distance: 2320
     x: 6.5
     y: -1
+    rotation: 0
   - name: Mag volador 5
     prefab: {fileID: 4376609434387106875, guid: eb4c8515831d1cc4cbd5849b88c61647, type: 3}
     distance: 2400
     x: -6
     y: 2
+    rotation: 0
   - name: Mag volador 6
     prefab: {fileID: 4376609434387106875, guid: eb4c8515831d1cc4cbd5849b88c61647, type: 3}
     distance: 2415
     x: 6
     y: 2
+    rotation: 0
+  - name: Pont 2
+    prefab: {fileID: 6454087359762926500, guid: 978540e556035a6449b96d7edf43981d, type: 3}
+    distance: 2452
+    x: 5.7
+    y: -10
+    rotation: 0
   - name: Mag volador 7
     prefab: {fileID: 4376609434387106875, guid: eb4c8515831d1cc4cbd5849b88c61647, type: 3}
     distance: 2480
     x: 0
     y: -2
+    rotation: 0
   - name: Barrils gran 4
     prefab: {fileID: 6716798448451961527, guid: 02f74a6219422a545a70db4c34e53e3e, type: 3}
     distance: 2520
     x: -6
     y: 0
+    rotation: 0
   - name: Ziga-zaga 2
     prefab: {fileID: 3590639189602884792, guid: f7d7fa0cc52146443b22ff3089326fea, type: 3}
     distance: 2590
     x: 0
     y: 2
+    rotation: 0
   - name: Caixes 6
     prefab: {fileID: 5513408799354198450, guid: e7305bed6f6e2b44a8ef2cd24e4a05c9, type: 3}
     distance: 2760
     x: -6
     y: 1
+    rotation: 0
+  - name: Pont 3
+    prefab: {fileID: 6454087359762926500, guid: 978540e556035a6449b96d7edf43981d, type: 3}
+    distance: 2790
+    x: 0
+    y: -10
+    rotation: 0
   - name: Mag volador 8
     prefab: {fileID: 4376609434387106875, guid: eb4c8515831d1cc4cbd5849b88c61647, type: 3}
     distance: 2860
     x: -7
     y: 0
+    rotation: 0
   - name: Mag volador 9
     prefab: {fileID: 4376609434387106875, guid: eb4c8515831d1cc4cbd5849b88c61647, type: 3}
     distance: 2870
     x: 0
     y: 4
+    rotation: 0
   - name: Mag volador 10
     prefab: {fileID: 4376609434387106875, guid: eb4c8515831d1cc4cbd5849b88c61647, type: 3}
     distance: 2880
     x: 7
     y: 0
+    rotation: 0
   - name: Barrils gran 5
     prefab: {fileID: 6716798448451961527, guid: 02f74a6219422a545a70db4c34e53e3e, type: 3}
     distance: 2930
     x: 6
     y: -1
+    rotation: 0
   - name: Mag dret 5
     prefab: {fileID: 3016756967054352317, guid: cb6d94621ec506e4aaf2f1339d988012, type: 3}
     distance: 2960
     x: 8
     y: -10
+    rotation: 0
   - name: Barreja 7
     prefab: {fileID: 1807009589813474016, guid: 267726e3d89cdac4a909038a28db5772, type: 3}
     distance: 3040
     x: -5
     y: 0
+    rotation: 0
   - name: Barrils petit 8
     prefab: {fileID: 8114727076120407852, guid: 0589379bfd86ab34ba637ab6494c61fa, type: 3}
     distance: 3120
     x: 5
     y: 2
+    rotation: 0
   - name: Caixes 7
     prefab: {fileID: 5513408799354198450, guid: e7305bed6f6e2b44a8ef2cd24e4a05c9, type: 3}
     distance: 3180
     x: -6
     y: -1
+    rotation: 0
   - name: Ziga-zaga 3
     prefab: {fileID: 3590639189602884792, guid: f7d7fa0cc52146443b22ff3089326fea, type: 3}
     distance: 3260
     x: 0
     y: 2
+    rotation: 0
   - name: Mag volador 11
     prefab: {fileID: 4376609434387106875, guid: eb4c8515831d1cc4cbd5849b88c61647, type: 3}
     distance: 3390
     x: -5
     y: 1
+    rotation: 0
   - name: Mag volador 12
     prefab: {fileID: 4376609434387106875, guid: eb4c8515831d1cc4cbd5849b88c61647, type: 3}
     distance: 3410
     x: 5
     y: 3
+    rotation: 0
   - name: Barrils petit 9
     prefab: {fileID: 8114727076120407852, guid: 0589379bfd86ab34ba637ab6494c61fa, type: 3}
     distance: 3540
     x: -3
     y: 0
+    rotation: 0
   - name: Helix 2
     prefab: {fileID: 3855804252614839097, guid: e6c5b194c5763ab4196bcf8e224ce26c, type: 3}
     distance: 3620
     x: 0
     y: 0
+    rotation: 0
   - name: Barrera 3
     prefab: {fileID: 2574815180362047272, guid: 86f275d794be69c4b944fb37c70a15c9, type: 3}
     distance: 3690
     x: 0
     y: 0
+    rotation: 0
   - name: Helix 3
     prefab: {fileID: 3855804252614839097, guid: e6c5b194c5763ab4196bcf8e224ce26c, type: 3}
     distance: 3770
     x: 0
     y: 0
+    rotation: 0
   - name: Mag dret 6
     prefab: {fileID: 3016756967054352317, guid: cb6d94621ec506e4aaf2f1339d988012, type: 3}
     distance: 3820
     x: 7
     y: -10
+    rotation: 0
   - name: Caixes 8
     prefab: {fileID: 5513408799354198450, guid: e7305bed6f6e2b44a8ef2cd24e4a05c9, type: 3}
     distance: 3880
     x: 3
     y: 0
+    rotation: 0
   - name: Barrera 4
     prefab: {fileID: 2574815180362047272, guid: 86f275d794be69c4b944fb37c70a15c9, type: 3}
     distance: 3950
     x: 0
     y: 0
+    rotation: 0
   - name: Barrera 5
     prefab: {fileID: 2574815180362047272, guid: 86f275d794be69c4b944fb37c70a15c9, type: 3}
     distance: 4010
     x: 0
     y: 0
+    rotation: 0
   - name: Helix 4
     prefab: {fileID: 3855804252614839097, guid: e6c5b194c5763ab4196bcf8e224ce26c, type: 3}
     distance: 4080
     x: 0
     y: 0
+    rotation: 0
   - name: Mag dret 7
     prefab: {fileID: 3016756967054352317, guid: cb6d94621ec506e4aaf2f1339d988012, type: 3}
     distance: 4130
     x: -7
     y: -10
+    rotation: 0
   - name: Barreja 8
     prefab: {fileID: 1807009589813474016, guid: 267726e3d89cdac4a909038a28db5772, type: 3}
     distance: 4180
     x: 3
     y: -1
+    rotation: 0
   - name: Helix 5
     prefab: {fileID: 3855804252614839097, guid: e6c5b194c5763ab4196bcf8e224ce26c, type: 3}
     distance: 4250
     x: 0
     y: 0
+    rotation: 0
   - name: Barrera 6
     prefab: {fileID: 2574815180362047272, guid: 86f275d794be69c4b944fb37c70a15c9, type: 3}
     distance: 4310
     x: 0
     y: 0
+    rotation: 0
   - name: Helix 6
     prefab: {fileID: 3855804252614839097, guid: e6c5b194c5763ab4196bcf8e224ce26c, type: 3}
     distance: 4370
     x: 0
     y: 0
+    rotation: 0
   - name: Mag volador 13
     prefab: {fileID: 4376609434387106875, guid: eb4c8515831d1cc4cbd5849b88c61647, type: 3}
     distance: 4430
     x: 0
     y: 1
+    rotation: 0
   - name: Barrera 7
     prefab: {fileID: 2574815180362047272, guid: 86f275d794be69c4b944fb37c70a15c9, type: 3}
     distance: 4450
     x: 0
     y: 0
+    rotation: 0
   - name: Barrils petit 10
     prefab: {fileID: 8114727076120407852, guid: 0589379bfd86ab34ba637ab6494c61fa, type: 3}
     distance: 4600
     x: -4
     y: 0
+    rotation: 0
   - name: Mag volador 14
     prefab: {fileID: 4376609434387106875, guid: eb4c8515831d1cc4cbd5849b88c61647, type: 3}
     distance: 4740
     x: -5
     y: 2
+    rotation: 0
   - name: Mag volador 15
     prefab: {fileID: 4376609434387106875, guid: eb4c8515831d1cc4cbd5849b88c61647, type: 3}
     distance: 4755
     x: 5
     y: 0
+    rotation: 0
   - name: Helix 7
     prefab: {fileID: 3855804252614839097, guid: e6c5b194c5763ab4196bcf8e224ce26c, type: 3}
     distance: 4800
     x: 0
     y: 0
+    rotation: 0
   - name: Mag dret 8
     prefab: {fileID: 3016756967054352317, guid: cb6d94621ec506e4aaf2f1339d988012, type: 3}
     distance: 4860
     x: 7
     y: -10
+    rotation: 0
   - name: Barrils gran 6
     prefab: {fileID: 6716798448451961527, guid: 02f74a6219422a545a70db4c34e53e3e, type: 3}
     distance: 4900
     x: -4
     y: 0
+    rotation: 0
   - name: Ziga-zaga 4
     prefab: {fileID: 3590639189602884792, guid: f7d7fa0cc52146443b22ff3089326fea, type: 3}
     distance: 5000
     x: 0
     y: 2
+    rotation: 0
   - name: Mag volador 16
     prefab: {fileID: 4376609434387106875, guid: eb4c8515831d1cc4cbd5849b88c61647, type: 3}
     distance: 5090
     x: -6
     y: 0
+    rotation: 0
   - name: Mag volador 17
     prefab: {fileID: 4376609434387106875, guid: eb4c8515831d1cc4cbd5849b88c61647, type: 3}
     distance: 5110
     x: 6
     y: 2
+    rotation: 0
   - name: Mag dret 9
     prefab: {fileID: 3016756967054352317, guid: cb6d94621ec506e4aaf2f1339d988012, type: 3}
     distance: 5200
     x: -7
     y: -10
+    rotation: 0
   - name: Barreja 9
     prefab: {fileID: 1807009589813474016, guid: 267726e3d89cdac4a909038a28db5772, type: 3}
     distance: 5240
     x: -6.5
     y: -1
+    rotation: 0
   - name: Barreja 10
     prefab: {fileID: 1807009589813474016, guid: 267726e3d89cdac4a909038a28db5772, type: 3}
     distance: 5240
     x: 0
     y: -1
+    rotation: 0
   - name: Barreja 11
     prefab: {fileID: 1807009589813474016, guid: 267726e3d89cdac4a909038a28db5772, type: 3}
     distance: 5240
     x: 6.5
     y: -1
+    rotation: 0
   - name: Barrera 8
     prefab: {fileID: 2574815180362047272, guid: 86f275d794be69c4b944fb37c70a15c9, type: 3}
     distance: 5340
     x: 0
     y: 0
+    rotation: 0
   - name: Caixes 9
     prefab: {fileID: 5513408799354198450, guid: e7305bed6f6e2b44a8ef2cd24e4a05c9, type: 3}
     distance: 5420
     x: -4
     y: 1
+    rotation: 0
   - name: Mag volador 18
     prefab: {fileID: 4376609434387106875, guid: eb4c8515831d1cc4cbd5849b88c61647, type: 3}
     distance: 5480
     x: -7
     y: 0
+    rotation: 0
   - name: Mag volador 19
     prefab: {fileID: 4376609434387106875, guid: eb4c8515831d1cc4cbd5849b88c61647, type: 3}
     distance: 5490
     x: 0
     y: 4
+    rotation: 0
   - name: Mag volador 20
     prefab: {fileID: 4376609434387106875, guid: eb4c8515831d1cc4cbd5849b88c61647, type: 3}
     distance: 5500
     x: 7
     y: 0
+    rotation: 0
   - name: Helix 8
     prefab: {fileID: 3855804252614839097, guid: e6c5b194c5763ab4196bcf8e224ce26c, type: 3}
     distance: 5560
     x: 0
     y: 0
+    rotation: 0
   - name: Ziga-zaga 5
     prefab: {fileID: 3590639189602884792, guid: f7d7fa0cc52146443b22ff3089326fea, type: 3}
     distance: 5650
     x: 0
     y: 2
+    rotation: 0
   - name: Mag volador 21
     prefab: {fileID: 4376609434387106875, guid: eb4c8515831d1cc4cbd5849b88c61647, type: 3}
     distance: 5960
     x: -6
     y: 1
+    rotation: 0
   - name: Mag volador 22
     prefab: {fileID: 4376609434387106875, guid: eb4c8515831d1cc4cbd5849b88c61647, type: 3}
     distance: 5980
     x: 6
     y: 1
+    rotation: 0
 --- !u!1 &1768708460
 GameObject:
   m_ObjectHideFlags: 0
@@ -2689,6 +2828,7 @@ SceneRoots:
   - {fileID: 1033158894}
   - {fileID: 2090726677}
   - {fileID: 1370867891}
+  - {fileID: 1500000064}
   - {fileID: 1862542489}
   - {fileID: 1768708463}
   - {fileID: 137395689}

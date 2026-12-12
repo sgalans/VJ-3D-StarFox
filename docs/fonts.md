@@ -6,6 +6,7 @@ Tots els recursos externs que fa servir el projecte. Aquesta llista va a la bibl
 
 | Asset | Fitxer(s) | Origen (URL) | Llicència |
 |---|---|---|---|
+| Arbres i roques: sis models extrets de la demo gratuïta de "986 Models - Low Poly Trees & Forest Survival", de CarrotTrain, i convertits a OBJ | `Assets/Models/TreesAndRocks/` | https://carrottrain.itch.io/986-models-low-poly-trees-forest-survival | Ús lliure en projectes personals i comercials, sense atribució. Prohibit redistribuir els models (`LICENSE.txt`) |
 
 Quan s'afegeixi un asset nou, s'hi ha d'afegir una fila.
 
