@@ -2266,6 +2266,78 @@ MonoBehaviour:
     x: 6
     y: 1
     rotation: 0
+  - name: Anell 1
+    prefab: {fileID: 84043934132417139, guid: 5ad24d6042681ab45b5596378250c6ee, type: 3}
+    distance: 1600
+    x: -4
+    y: -14
+    rotation: 0
+  - name: Anell 2
+    prefab: {fileID: 84043934132417139, guid: 5ad24d6042681ab45b5596378250c6ee, type: 3}
+    distance: 1625
+    x: 3
+    y: -12
+    rotation: 0
+  - name: Anell 3
+    prefab: {fileID: 84043934132417139, guid: 5ad24d6042681ab45b5596378250c6ee, type: 3}
+    distance: 1650
+    x: -2
+    y: -16
+    rotation: 0
+  - name: Anell 4
+    prefab: {fileID: 84043934132417139, guid: 5ad24d6042681ab45b5596378250c6ee, type: 3}
+    distance: 1800
+    x: -3.7
+    y: -13.5
+    rotation: 0
+  - name: Anell 5
+    prefab: {fileID: 84043934132417139, guid: 5ad24d6042681ab45b5596378250c6ee, type: 3}
+    distance: 1800
+    x: 3.7
+    y: -13.5
+    rotation: 0
+  - name: Anell 6
+    prefab: {fileID: 84043934132417139, guid: 5ad24d6042681ab45b5596378250c6ee, type: 3}
+    distance: 2205
+    x: 4
+    y: -13
+    rotation: 0
+  - name: Anell 7
+    prefab: {fileID: 84043934132417139, guid: 5ad24d6042681ab45b5596378250c6ee, type: 3}
+    distance: 2230
+    x: -3
+    y: -16
+    rotation: 0
+  - name: Anell 8
+    prefab: {fileID: 84043934132417139, guid: 5ad24d6042681ab45b5596378250c6ee, type: 3}
+    distance: 2895
+    x: 4
+    y: -16
+    rotation: 0
+  - name: Anell 9
+    prefab: {fileID: 84043934132417139, guid: 5ad24d6042681ab45b5596378250c6ee, type: 3}
+    distance: 2918
+    x: -3
+    y: -13
+    rotation: 0
+  - name: Anell 10
+    prefab: {fileID: 84043934132417139, guid: 5ad24d6042681ab45b5596378250c6ee, type: 3}
+    distance: 3070
+    x: -3.7
+    y: -15
+    rotation: 0
+  - name: Anell 11
+    prefab: {fileID: 84043934132417139, guid: 5ad24d6042681ab45b5596378250c6ee, type: 3}
+    distance: 3070
+    x: 3.7
+    y: -15
+    rotation: 0
+  - name: Anell 12
+    prefab: {fileID: 84043934132417139, guid: 5ad24d6042681ab45b5596378250c6ee, type: 3}
+    distance: 3098
+    x: 0
+    y: -12
+    rotation: 0
 --- !u!1 &1768708460
 GameObject:
   m_ObjectHideFlags: 0

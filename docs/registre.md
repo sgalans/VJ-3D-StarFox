@@ -118,6 +118,12 @@ Una entrada per funcionalitat: què fa, com funciona i quines decisions s'han pr
 - **Com funciona:** el prefab té una capsa de col·lisió per a cada pilar a l'abast de la nau i una altra per a la part de dalt, totes al mateix objecte que porta `DamageOnContact`. Els ponts es posen amb el `LevelSpawner`, que ara també permet triar la rotació de cada objecte.
 - **Decisions:** una sola capsa per a tot el pont hauria tapat els arcs. La part corba no té hitbox perquè, amb la mida que té el pont, queda més amunt del que pot pujar la nau. Els pilars tenen la hitbox una mica més estreta que el model perquè el joc perdoni els frecs.
 
+## Anells
+
+- **Què fa:** dotze anells sobre un pal repartits pel bosc en cinc grups de dos o tres. El jugador pot passar pel forat, que fa 6 m, o esquivar-los per fora. Si toca l'anell o el pal perd 20 punts d'escut.
+- **Com funciona:** la hitbox de l'anell són vuit capses iguals, cadascuna girada 45 graus més que l'anterior al voltant del centre, i el pal en té una altra. Es posen al nivell amb el `LevelSpawner` i fan mal amb `DamageOnContact`.
+- **Decisions:** van en grups perquè el jugador hagi d'encadenar moviments. Uns van en fila, separats uns 25 m i desplaçats, i demanen canviar de costat en un segon. Altres van de costat i obliguen a triar forat. L'alçada canvia enfonsant més o menys el pal a terra, i així n'hi ha prou amb un sol prefab. No n'hi ha on els enemics els travessarien.
+
 ## Escales que giren
 
 - **Què fa:** quatre escales de pedra repartides pel castell que giren 90 graus sobre la seva base, s'esperen un moment i tornen. En una posició queden paral·leles al camí i en l'altra el tallen. Es poden esquivar passant per sota de la part alta o per sobre de la part baixa. Si s'hi xoca es perden 20 punts d'escut.
