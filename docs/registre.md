@@ -118,6 +118,12 @@ Una entrada per funcionalitat: què fa, com funciona i quines decisions s'han pr
 - **Com funciona:** el prefab té una capsa de col·lisió per a cada pilar a l'abast de la nau i una altra per a la part de dalt, totes al mateix objecte que porta `DamageOnContact`. Els ponts es posen amb el `LevelSpawner`, que ara també permet triar la rotació de cada objecte.
 - **Decisions:** una sola capsa per a tot el pont hauria tapat els arcs. La part corba no té hitbox perquè, amb la mida que té el pont, queda més amunt del que pot pujar la nau. Els pilars tenen la hitbox una mica més estreta que el model perquè el joc perdoni els frecs.
 
+## Escales que giren
+
+- **Què fa:** quatre escales de pedra repartides pel castell que giren 90 graus sobre la seva base, s'esperen un moment i tornen. En una posició queden paral·leles al camí i en l'altra el tallen. Es poden esquivar passant per sota de la part alta o per sobre de la part baixa. Si s'hi xoca es perden 20 punts d'escut.
+- **Com funciona:** la base és un model quiet, i l'escala i la seva hitbox són filles d'un objecte buit que fa d'eix. `RotatingStairs` fa girar aquest eix amb una corrutina que es repeteix: espera, gir, espera i tornada. La hitbox és una capsa inclinada com els esglaons.
+- **Decisions:** el gir arrenca i frena a poc a poc perquè l'escala sembli pesada i el jugador vegi venir el moviment. Entre gir i gir hi ha una pausa perquè doni temps de decidir per on passar. Van alternant de costat amb el mateix prefab, canviant-ne només la rotació.
+
 ## Cartells publicitaris
 
 - **Què fa:** nou cartells repartits per la ciutat que cal esquivar. N'hi ha de tres tipus, que es van repetint en el mateix ordre: un avisa que cal evitar els obstacles, un altre que no et toquin els enemics, i el tercer és un cartell de "Wanted" amb el cotxe del jugador. Si s'hi xoca es perden 20 punts d'escut.
