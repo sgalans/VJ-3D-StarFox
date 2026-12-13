@@ -15,17 +15,19 @@ public class MovingObstacle : MonoBehaviour
 
     void Start()
     {
-        startPosition = transform.position;
+        // Fem servir la posició respecte del pare i no la del món. Així, si el pare es mou
+        // (com el boss amb els orbes), l'obstacle va amb ell i no es queda enrere.
+        startPosition = transform.localPosition;
 
-        // Passem l'eix a coordenades del món segons la rotació de l'obstacle.
-        // Així, si el girem perquè quedi travessat en una corba, es mou en la direcció correcta.
-        moveDirection = transform.TransformDirection(localAxis.normalized);
+        // Girem l'eix segons la rotació de l'obstacle. Així, si el posem travessat
+        // en una corba, es mou en la direcció correcta.
+        moveDirection = transform.localRotation * localAxis.normalized;
     }
 
     void Update()
     {
         // El sinus va de -1 a 1 i torna, suau als extrems: l'obstacle frena abans de girar.
         float offset = Mathf.Sin((Time.time + timeOffset) * speed) * distance;
-        transform.position = startPosition + moveDirection * offset;
+        transform.localPosition = startPosition + moveDirection * offset;
     }
 }
