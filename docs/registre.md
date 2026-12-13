@@ -130,6 +130,18 @@ Una entrada per funcionalitat: què fa, com funciona i quines decisions s'han pr
 - **Com funciona:** la base és un model quiet, i l'escala i la seva hitbox són filles d'un objecte buit que fa d'eix. `RotatingStairs` fa girar aquest eix amb una corrutina que es repeteix: espera, gir, espera i tornada. La hitbox és una capsa inclinada com els esglaons.
 - **Decisions:** el gir arrenca i frena a poc a poc perquè l'escala sembli pesada i el jugador vegi venir el moviment. Entre gir i gir hi ha una pausa perquè doni temps de decidir per on passar. Van alternant de costat amb el mateix prefab, canviant-ne només la rotació.
 
+## Boss final
+
+- **Què fa:** un mag encaputxat amb dos mazos que cal derrotar al final del nivell. Primer fuig per la recta final mentre dispara, i la nau l'atrapa en uns 8 segons. Després el combat té quatre passos: es destrueix un orbe, després un segon orbe amb ràfegues més llargues, i llavors s'encenen els ulls, que són l'últim punt feble. Amb els dos ulls ataca amb un mazo cada vegada, i quan en perd un ataca amb tots dos seguits. Cada cop de mazo treu 25 punts d'escut.
+- **Com funciona:** tot el combat és una corrutina que es llegeix de dalt a baix i espera que es destrueixi cada punt feble abans de passar al següent. Els orbes i els ulls reaprofiten `Target` per a la vida, i els mazos `DamageOnContact` per al mal. El cop és un arc al voltant del boss: el mazo s'aixeca, es posa a l'alçada on era la nau i escombra d'un costat a l'altre.
+- **Decisions:** els punts febles surten d'un en un perquè la dificultat pugi a poc a poc. Són daurats i brillen, com les runes dels barrils, perquè s'entengui que s'hi ha de disparar. Els trets van cap on és la nau en aquell moment i el mazo s'aixeca abans de picar, així tot es pot esquivar si el jugador es mou a temps. La primera versió era un mag fet de núvols amb només dues fases, i es va descartar perquè era massa fàcil i no encaixava amb l'estil de la resta de models.
+
+## Pont del combat final
+
+- **Què fa:** la recta final passa per sobre d'un pont amb baranes i llanternes, damunt d'un abisme i amb illes flotants als costats. Durant el combat sembla que la nau continua volant pel pont, que no s'acaba mai.
+- **Com funciona:** el pont són 22 trossos iguals de 40 m en fila. Mentre la nau avança pel raïl estan quiets. Quan s'atura davant del boss, `EndlessBridge` mou el pont i les illes cap a la nau a la mateixa velocitat que portava, i les peces que queden darrere de la càmera tornen al fons.
+- **Decisions:** un raïl més llarg hauria donat un combat amb temps límit, i un raïl en cercle no deixaria veure el boss de cara. Movent el decorat, el combat pot durar el que calgui. La primera prova tenia arbres i edificis als costats, i es va canviar pel pont perquè el final fos diferent de la resta del nivell. Les llanternes donen la sensació de velocitat perquè passen a prop i a un ritme constant, i no tenen col·lisió perquè són fora de l'abast de la nau.
+
 ## Cartells publicitaris
 
 - **Què fa:** nou cartells repartits per la ciutat que cal esquivar. N'hi ha de tres tipus, que es van repetint en el mateix ordre: un avisa que cal evitar els obstacles, un altre que no et toquin els enemics, i el tercer és un cartell de "Wanted" amb el cotxe del jugador. Si s'hi xoca es perden 20 punts d'escut.

@@ -11,11 +11,13 @@ public class RailMover : MonoBehaviour
     public RailPath path;
     public float speed = 25f;     // metres per segon
     public bool moving = true;
+    public float startDistance = 0f;   // metres on comença la nau, per provar un tros del nivell (al joc final, 0)
 
     float distance = 0f;          // metres recorreguts sobre el raïl
 
     void Start()
     {
+        distance = startDistance;
         ApplyPosition();
     }
 

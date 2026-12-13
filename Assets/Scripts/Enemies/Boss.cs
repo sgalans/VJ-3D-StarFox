@@ -1,0 +1,343 @@
+using System.Collections;
+using UnityEngine;
+
+// Boss final: un mag encaputxat que espera a la recta final i controla dos mazos.
+// El combat és sempre igual i el porta Fight():
+//   1. Persecució: fuig disparant, més a poc a poc que la nau, fins que l'atrapem.
+//   2. Surt un orbe i cal destruir-lo.
+//   3. Surt el segon orbe, i les ràfegues són més llargues.
+//   4. S'encenen els ulls i també ataca amb un mazo.
+//   5. Quan perd un ull, ataca amb els dos mazos seguits.
+// La vida la porten els orbes i els ulls, cadascun amb el seu component Target.
+// El mal dels mazos el fa el seu component DamageOnContact.
+public class Boss : MonoBehaviour
+{
+    [Header("Persecució")]
+    public float chaseDistance = 120f;   // metres de la nau a partir dels quals comença a fugir
+    public float chaseSpeed = 15f;       // més lent que el raïl (25), perquè la nau l'atrapi
+    public float fightDistance = 35f;    // metres davant del boss on s'atura la nau
+
+    [Header("Punts febles")]
+    public Target[] orbs;                // surten d'un en un
+    public Target[] eyes;                // surten tots dos alhora
+    public float pauseTime = 2f;         // segons de descans entre fases
+    public float appearTime = 0.8f;      // segons que triga a créixer un orbe o un ull
+
+    [Header("Ràfegues")]
+    public GameObject projectilePrefab;
+    public Transform firePoint;
+    public float shotInterval = 0.25f;   // segons entre els trets d'una ràfega
+    public float attackWait = 1.2f;      // segons entre atac i atac
+    public int firstShots = 4;           // trets per ràfega fins al primer orbe
+    public int secondShots = 6;          // trets per ràfega a partir del segon
+
+    [Header("Cop de mazo")]
+    public Transform leftMace;
+    public Transform rightMace;
+    public float moveTime = 0.6f;        // segons per aixecar el mazo, per preparar-lo i per tornar
+    public float swingTime = 0.9f;       // segons que dura el cop
+    public float swingAngle = 45f;       // graus cap al costat on comença i acaba el cop
+    public float secondMaceDelay = 0.9f; // segons entre el cop d'un mazo i el de l'altre
+
+    [Header("Mort")]
+    public float deathTime = 2.5f;
+
+    Transform player;
+    RailMover railMover;
+    Vector3 startPosition;
+    bool fighting = false;
+    int phase = 0;               // 0: primer orbe, 1: segon orbe, 2: ulls
+    bool resting = false;        // true durant el descans entre fases, quan no ataca
+    bool rightMaceTurn = true;   // a quin mazo li toca picar
+
+    void Start()
+    {
+        startPosition = transform.position;
+
+        // Els punts febles comencen amagats, perquè encara no s'hi pugui disparar.
+        HideAll(orbs);
+        HideAll(eyes);
+
+        // Com els altres enemics, busquem el jugador per l'etiqueta. El raïl és el seu pare.
+        GameObject playerObject = GameObject.FindWithTag("Player");
+        if (playerObject != null)
+        {
+            player = playerObject.transform;
+            railMover = player.GetComponentInParent<RailMover>();
+        }
+    }
+
+    void Update()
+    {
+        if (player == null)
+            return;
+
+        // Encara no ha arribat, o ha mort i ha tornat enrere: l'esperem al lloc inicial.
+        if (DistanceToPlayer() > chaseDistance)
+        {
+            transform.position = startPosition;
+            return;
+        }
+
+        if (!fighting)
+        {
+            fighting = true;
+            StartCoroutine(Fight());
+        }
+
+        // Quan la nau ens atrapa, parem el raïl. Si no, fugim cap enrere, sempre de cara
+        // a la nau. Si el raïl està parat perquè el jugador ha mort, no ens movem.
+        if (PlayerIsClose())
+            railMover.moving = false;
+        else if (railMover.moving)
+            transform.position -= transform.forward * chaseSpeed * Time.deltaTime;
+    }
+
+    void HideAll(Target[] targets)
+    {
+        for (int i = 0; i < targets.Length; i++)
+            targets[i].gameObject.SetActive(false);
+    }
+
+    // Mesurem des del raïl i no des de la nau, perquè moure's cap als costats no compti.
+    float DistanceToPlayer()
+    {
+        return Vector3.Distance(transform.position, railMover.transform.position);
+    }
+
+    bool PlayerIsClose()
+    {
+        return DistanceToPlayer() <= fightDistance;
+    }
+
+    // No ataquem mentre descansem, ni si el jugador ha mort (la nau està desactivada).
+    bool CanAttack()
+    {
+        return !resting && player.gameObject.activeInHierarchy && DistanceToPlayer() <= chaseDistance;
+    }
+
+    // Quan un Target es queda sense vida es destrueix, i llavors a la llista val null.
+    int CountEyes()
+    {
+        int count = 0;
+        for (int i = 0; i < eyes.Length; i++)
+        {
+            if (eyes[i] != null)
+                count++;
+        }
+        return count;
+    }
+
+    // ---------- Fases ----------
+
+    // Porta l'ordre del combat. Els atacs van a part, a Attacks(), i segons la fase
+    // en què som disparen més o menys.
+    IEnumerator Fight()
+    {
+        StartCoroutine(Attacks());
+
+        // Persecució: dispara mentre fuig, i esperem que la nau l'atrapi.
+        while (!PlayerIsClose())
+            yield return null;   // esperem al fotograma següent i ho tornem a mirar
+
+        // Primer orbe: esperem fins que el jugador el destrueixi.
+        yield return StartCoroutine(Appear(orbs[0].transform));
+        while (orbs[0] != null)
+            yield return null;
+
+        resting = true;
+        yield return new WaitForSeconds(pauseTime);
+        resting = false;
+
+        // Segon orbe, amb ràfegues més llargues.
+        phase = 1;
+        yield return StartCoroutine(Appear(orbs[1].transform));
+        while (orbs[1] != null)
+            yield return null;
+
+        resting = true;
+        yield return new WaitForSeconds(pauseTime);
+
+        // S'encenen els dos ulls alhora, per això el primer no l'esperem.
+        StartCoroutine(Appear(eyes[0].transform));
+        yield return StartCoroutine(Appear(eyes[1].transform));
+        resting = false;
+
+        phase = 2;
+        while (CountEyes() > 0)
+            yield return null;
+
+        // Aturem els atacs a mitges, perquè el boss no faci mal un cop derrotat.
+        StopAllCoroutines();
+        StartCoroutine(Die());
+    }
+
+    // Fa créixer un orbe o un ull des de zero, perquè no aparegui de cop.
+    IEnumerator Appear(Transform part)
+    {
+        part.localScale = Vector3.zero;
+        part.gameObject.SetActive(true);
+
+        float time = 0f;
+        while (time < appearTime)
+        {
+            time += Time.deltaTime;
+            // El jugador el pot destruir mentre encara creix.
+            if (part == null)
+                yield break;
+
+            part.localScale = Vector3.one * Mathf.SmoothStep(0f, 1f, time / appearTime);
+            yield return null;
+        }
+    }
+
+    // ---------- Atacs ----------
+
+    // Es va repetint durant tot el combat, i el que fa depèn de la fase.
+    IEnumerator Attacks()
+    {
+        while (true)
+        {
+            yield return new WaitForSeconds(attackWait);
+
+            if (phase == 0)
+            {
+                yield return StartCoroutine(Burst(firstShots));
+            }
+            else if (phase == 1)
+            {
+                yield return StartCoroutine(Burst(secondShots));
+            }
+            else
+            {
+                yield return StartCoroutine(Burst(secondShots));
+                yield return new WaitForSeconds(attackWait);
+                yield return StartCoroutine(MaceAttack());
+            }
+        }
+    }
+
+    // Pica amb un mazo o, si al boss només li queda un ull, amb els dos seguits.
+    IEnumerator MaceAttack()
+    {
+        Transform firstMace = leftMace;
+        Transform secondMace = rightMace;
+        if (rightMaceTurn)
+        {
+            firstMace = rightMace;
+            secondMace = leftMace;
+        }
+        rightMaceTurn = !rightMaceTurn;   // el pròxim cop comença l'altre
+
+        if (CountEyes() == 1)
+        {
+            // No esperem que el primer acabi, el segon surt quan encara s'està movent.
+            StartCoroutine(Swing(firstMace));
+            yield return new WaitForSeconds(secondMaceDelay);
+            yield return StartCoroutine(Swing(secondMace));
+        }
+        else
+        {
+            yield return StartCoroutine(Swing(firstMace));
+        }
+    }
+
+    IEnumerator Burst(int shots)
+    {
+        for (int i = 0; i < shots; i++)
+        {
+            // Cada tret va cap on és la nau en aquell moment, així movent-se s'esquiva.
+            if (CanAttack())
+            {
+                Quaternion aim = Quaternion.LookRotation(player.position - firePoint.position);
+                Instantiate(projectilePrefab, firePoint.position, aim);
+            }
+            yield return new WaitForSeconds(shotInterval);
+        }
+    }
+
+    // Cop de mazo: s'aixeca, es posa al costat de la nau, fa un arc al voltant del boss
+    // i torna al seu lloc.
+    IEnumerator Swing(Transform mace)
+    {
+        // Durant la persecució els mazos no hi arriben.
+        if (!CanAttack() || !PlayerIsClose())
+            yield break;   // surt de la corrutina sense fer el cop
+
+        Vector3 rest = mace.localPosition;
+        Quaternion restRotation = mace.localRotation;
+
+        float side = 1f;       // mazo de la dreta
+        if (rest.x < 0f)
+            side = -1f;        // mazo de l'esquerra
+
+        // 1. S'aixeca. És l'avís perquè el jugador es prepari.
+        Vector3 raised = rest + new Vector3(side * 4f, 8f, 0f);
+        yield return StartCoroutine(MoveMace(mace, raised, restRotation));
+
+        // 2. Es posa a l'alçada on és la nau ara, però girat cap al costat. A partir d'aquí
+        // ja no canvia d'alçada, i el jugador té temps d'apartar-se.
+        Vector3 ship = transform.InverseTransformPoint(player.position);
+        Quaternion turn = Quaternion.Euler(0f, side * swingAngle, 0f);
+        Vector3 start = turn * new Vector3(0f, ship.y, ship.z);
+
+        // El mazo queda estirat: la cara que pica (Z) mira cap on es mourà, i el cap (Y)
+        // mira enfora, amb el mànec cap al boss.
+        Vector3 hitDirection = turn * new Vector3(-side, 0f, 0f);
+        Vector3 headDirection = turn * Vector3.forward;
+        yield return StartCoroutine(MoveMace(mace, start, Quaternion.LookRotation(hitDirection, headDirection)));
+
+        // 3. Pica: gira al voltant del boss fins a l'altre costat.
+        float speed = 2f * swingAngle / swingTime;   // graus per segon
+        float time = 0f;
+        while (time < swingTime)
+        {
+            time += Time.deltaTime;
+            mace.RotateAround(transform.position, Vector3.up, -side * speed * Time.deltaTime);
+            yield return null;
+        }
+
+        // 4. Torna al seu lloc.
+        yield return StartCoroutine(MoveMace(mace, rest, restRotation));
+    }
+
+    // Porta el mazo des d'on és fins a la posició i la rotació indicades, arrencant
+    // i frenant a poc a poc.
+    IEnumerator MoveMace(Transform mace, Vector3 target, Quaternion targetRotation)
+    {
+        Vector3 from = mace.localPosition;
+        Quaternion fromRotation = mace.localRotation;
+        float time = 0f;
+        while (time < moveTime)
+        {
+            time += Time.deltaTime;
+            float t = Mathf.SmoothStep(0f, 1f, time / moveTime);
+            mace.localPosition = Vector3.Lerp(from, target, t);
+            mace.localRotation = Quaternion.Slerp(fromRotation, targetRotation, t);
+            yield return null;
+        }
+    }
+
+    // ---------- Mort ----------
+
+    // Provisional: s'encongeix fins a desaparèixer. Més endavant s'hi posarà l'explosió i el so.
+    IEnumerator Die()
+    {
+        // Sense col·lisionadors, els mazos no poden fer mal mentre desapareix.
+        Collider[] colliders = GetComponentsInChildren<Collider>();
+        for (int i = 0; i < colliders.Length; i++)
+            colliders[i].enabled = false;
+
+        float time = 0f;
+        while (time < deathTime)
+        {
+            time += Time.deltaTime;
+            transform.localScale = Vector3.one * Mathf.SmoothStep(1f, 0f, time / deathTime);
+            yield return null;
+        }
+
+        // Aquí s'avisarà el GameManager de la victòria.
+        Debug.Log("Boss derrotat");
+        Destroy(gameObject);
+    }
+}
