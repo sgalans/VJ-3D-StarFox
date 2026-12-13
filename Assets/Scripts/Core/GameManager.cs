@@ -1,13 +1,14 @@
 using System.Collections;
+using TMPro;
 using UnityEngine;
 using UnityEngine.SceneManagement;
 using UnityEngine.UI;
 
-// Porta l'estat de la partida: si s'està jugant, si la nau s'acaba de destruir
-// o si és game over. També guarda les vides i fa les transicions (fos a negre).
+// Porta l'estat de la partida: si s'està jugant, si la nau s'acaba de destruir,
+// si és game over o si s'ha guanyat. També guarda les vides i fa les transicions (fos a negre).
 public class GameManager : MonoBehaviour
 {
-    public enum GameState { Playing, Dying, GameOver }
+    public enum GameState { Playing, Dying, GameOver, Victory }
 
     [Header("Partida")]
     public int lives = 3;
@@ -28,8 +29,11 @@ public class GameManager : MonoBehaviour
     [Header("Temps")]
     public float deathDelay = 1f;        // segons entre que la nau es destrueix i el fos
     public float fadeTime = 1f;          // durada de cada fos
+    public float victoryDelay = 3f;      // segons entre derrotar el boss i el panell de victòria
 
     GameState state = GameState.Playing;
+    GameObject victoryPanel;             // còpia del panell de game over amb un altre títol
+    bool restarting = false;             // perquè dos clics seguits no recarreguin l'escena dues vegades
     float checkpointDistance = 0f;       // l'últim checkpoint per on ha passat la nau
     CheckpointBanner checkpointBanner;   // el cartell que avisa que hem passat un checkpoint
 
@@ -44,6 +48,7 @@ public class GameManager : MonoBehaviour
         checkpointBanner = CheckpointBanner.Create(fadeTransform.parent, fadeTransform.GetSiblingIndex());
 
         gameOverPanel.SetActive(false);
+        victoryPanel = CreateVictoryPanel();
 
         // En començar la partida, la pantalla passa de negre a visible.
         StartCoroutine(Fade(1f, 0f));
@@ -86,6 +91,11 @@ public class GameManager : MonoBehaviour
         Debug.Log("Vida perduda. Vides: " + lives);   // provisional, fins que fem el HUD
 
         yield return new WaitForSeconds(deathDelay);
+
+        // Si mentre la nau esclatava el boss ha mort (per exemple, per una bomba que
+        // ja volava), la partida està guanyada: no reapareixem ni fem game over.
+        if (state == GameState.Victory)
+            yield break;
 
         if (lives > 0)
         {
@@ -175,9 +185,63 @@ public class GameManager : MonoBehaviour
         Cursor.visible = true;
     }
 
-    // La crida el botó "Tornar a començar" del panell de game over (OnClick a l'Inspector).
+    // El Boss la crida quan comença a morir. A partir d'aquí la nau ja no pot perdre
+    // vides, i quan el boss ha acabat de desaparèixer surt el panell de victòria.
+    public void Victory()
+    {
+        if (state == GameState.Victory || state == GameState.GameOver)
+            return;
+
+        state = GameState.Victory;
+        ClearProjectiles();
+        StartCoroutine(VictorySequence());
+    }
+
+    IEnumerator VictorySequence()
+    {
+        yield return new WaitForSeconds(victoryDelay);
+
+        victoryPanel.SetActive(true);
+
+        // Com al game over: fora retícula i cursor visible per poder clicar el botó.
+        // També traiem les armes, perquè el clic al botó no dispari un làser.
+        reticle.SetActive(false);
+        Cursor.visible = true;
+        PlayerShooting shooting = ship.GetComponentInChildren<PlayerShooting>(true);
+        if (shooting != null)
+            shooting.enabled = false;
+    }
+
+    // El panell de victòria és una còpia del de game over, amb el mateix fons i el mateix
+    // botó "Play again" (que ja crida RestartGame), però amb un altre títol. Així no cal
+    // tocar l'escena i els dos panells sempre tenen el mateix estil.
+    GameObject CreateVictoryPanel()
+    {
+        GameObject panel = Instantiate(gameOverPanel, gameOverPanel.transform.parent);
+        panel.name = "VictoryPanel";
+
+        // Busquem el text del títol i el canviem. El del botó el deixem igual.
+        TextMeshProUGUI[] texts = panel.GetComponentsInChildren<TextMeshProUGUI>(true);
+        for (int i = 0; i < texts.Length; i++)
+        {
+            if (texts[i].text == "GAME OVER")
+            {
+                texts[i].text = "VICTORY";
+                texts[i].color = new Color(1f, 0.85f, 0.3f);   // daurat, com el cartell de checkpoint
+            }
+        }
+
+        panel.SetActive(false);
+        return panel;
+    }
+
+    // La crida el botó "Play again" dels panells de game over i de victòria (OnClick a l'Inspector).
     public void RestartGame()
     {
+        if (restarting)
+            return;
+
+        restarting = true;
         StartCoroutine(RestartSequence());
     }
 
@@ -185,7 +249,9 @@ public class GameManager : MonoBehaviour
     {
         yield return StartCoroutine(Fade(0f, 1f));
 
-        // Tornar a carregar l'escena ho deixa tot com al principi.
+        // Tornar a carregar l'escena ho deixa tot com al principi. La nau també torna
+        // als 0 m, encara que el RailMover tingui un startDistance per fer proves.
+        RailMover.restartFromBeginning = true;
         SceneManager.LoadScene(SceneManager.GetActiveScene().name);
     }
 
