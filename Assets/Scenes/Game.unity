@@ -164,10 +164,15 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::GameManager
   lives: 3
-  respawnDistance: 0
+  checkpoints:
+  - 0
+  - 2110
+  - 4521
+  - 5661
   railMover: {fileID: 2090726676}
   ship: {fileID: 1076154793}
   playerHealth: {fileID: 1076154798}
+  levelSpawner: {fileID: 0}
   fadeImage: {fileID: 1508591606}
   gameOverPanel: {fileID: 1987315917}
   reticle: {fileID: 1889767416}

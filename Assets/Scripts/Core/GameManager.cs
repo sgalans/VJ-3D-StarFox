@@ -11,12 +11,16 @@ public class GameManager : MonoBehaviour
 
     [Header("Partida")]
     public int lives = 3;
-    public float respawnDistance = 0f;   // metres del raïl on reapareix la nau (més endavant, l'últim checkpoint)
+
+    // Metres del raïl on hi ha cada checkpoint. En perdre una vida es reapareix
+    // a l'últim per on ha passat la nau. Són els mateixos punts que les tecles 0–3.
+    public float[] checkpoints = { 0f, 2110f, 4521f, 5661f };
 
     [Header("Referències")]
     public RailMover railMover;
     public GameObject ship;              // el PlayerShip
     public PlayerHealth playerHealth;
+    public LevelSpawner levelSpawner;
     public Image fadeImage;              // imatge negra que tapa tota la pantalla
     public GameObject gameOverPanel;
     public GameObject reticle;
@@ -26,13 +30,38 @@ public class GameManager : MonoBehaviour
     public float fadeTime = 1f;          // durada de cada fos
 
     GameState state = GameState.Playing;
+    float checkpointDistance = 0f;       // l'últim checkpoint per on ha passat la nau
+    CheckpointBanner checkpointBanner;   // el cartell que avisa que hem passat un checkpoint
 
     void Start()
     {
+        // Si no l'hem arrossegat a l'Inspector, el busquem a l'escena.
+        if (levelSpawner == null)
+            levelSpawner = FindAnyObjectByType<LevelSpawner>();
+
+        // El cartell va al Canvas del fos, just per sota de la imatge negra.
+        Transform fadeTransform = fadeImage.transform;
+        checkpointBanner = CheckpointBanner.Create(fadeTransform.parent, fadeTransform.GetSiblingIndex());
+
         gameOverPanel.SetActive(false);
 
         // En començar la partida, la pantalla passa de negre a visible.
         StartCoroutine(Fade(1f, 0f));
+    }
+
+    void Update()
+    {
+        // Quan la nau passa per un checkpoint, aquest passa a ser el lloc on reapareixerà.
+        // Només anem endavant: un checkpoint que ja hem passat no el perdem.
+        float distance = railMover.GetDistance();
+        for (int i = 0; i < checkpoints.Length; i++)
+        {
+            if (distance >= checkpoints[i] && checkpoints[i] > checkpointDistance)
+            {
+                checkpointDistance = checkpoints[i];
+                checkpointBanner.Show();
+            }
+        }
     }
 
     // PlayerHealth la crida quan l'escut arriba a 0.
@@ -61,7 +90,7 @@ public class GameManager : MonoBehaviour
         if (lives > 0)
         {
             yield return StartCoroutine(Fade(0f, 1f));
-            Respawn();
+            ResetLevel(checkpointDistance);
             yield return StartCoroutine(Fade(1f, 0f));
             state = GameState.Playing;
         }
@@ -71,16 +100,69 @@ public class GameManager : MonoBehaviour
         }
     }
 
-    // Torna a posar la nau al raïl, al centre i amb l'escut ple.
-    void Respawn()
+    // Porta la partida a un punt del raïl amb un fos a negre, i el nivell es torna
+    // a crear a partir d'allà. La faran servir les tecles de depuració 0–3.
+    public void ResetToDistance(float distance)
     {
-        railMover.SetDistance(respawnDistance);
+        // Si ja hi ha un fos en marxa (una mort o un altre salt) o és game over, no fem res.
+        if (state != GameState.Playing)
+            return;
+
+        StartCoroutine(ResetSequence(distance));
+    }
+
+    IEnumerator ResetSequence(float distance)
+    {
+        // Mentre dura el fos fem servir l'estat Dying, perquè la nau no pugui
+        // morir ni es pugui començar un altre salt alhora.
+        state = GameState.Dying;
+        railMover.moving = false;
+
+        yield return StartCoroutine(Fade(0f, 1f));
+        ResetLevel(distance);
+        yield return StartCoroutine(Fade(1f, 0f));
+        state = GameState.Playing;
+    }
+
+    // Deixa la partida com si la nau acabés d'arribar a aquest punt del raïl: la nau
+    // al centre i amb l'escut ple, sense trets pel mig i amb el nivell tornat a crear
+    // d'aquí endavant. Es fa amb la pantalla en negre perquè no es vegi el canvi.
+    void ResetLevel(float distance)
+    {
+        railMover.SetDistance(distance);
         railMover.moving = true;
 
         ship.transform.localPosition = Vector3.zero;
         ship.transform.localRotation = Quaternion.identity;
         ship.SetActive(true);
         playerHealth.ResetShield();
+
+        ClearProjectiles();
+        levelSpawner.SpawnFrom(distance);
+
+        // Si hem saltat enrere, el checkpoint també torna enrere: és l'últim que hi ha
+        // abans d'on som. Si hem saltat endavant, Update ja l'avançarà.
+        checkpointDistance = 0f;
+        for (int i = 0; i < checkpoints.Length; i++)
+        {
+            if (checkpoints[i] <= distance && checkpoints[i] > checkpointDistance)
+                checkpointDistance = checkpoints[i];
+        }
+    }
+
+    // Esborra tots els trets que encara volen, els nostres i els dels enemics,
+    // perquè en reaparèixer no ens toqui un tret que venia d'abans.
+    void ClearProjectiles()
+    {
+        DestroyAll(FindObjectsByType<Laser>(FindObjectsSortMode.None));
+        DestroyAll(FindObjectsByType<Bomb>(FindObjectsSortMode.None));
+        DestroyAll(FindObjectsByType<EnemyProjectile>(FindObjectsSortMode.None));
+    }
+
+    void DestroyAll(MonoBehaviour[] objects)
+    {
+        for (int i = 0; i < objects.Length; i++)
+            Destroy(objects[i].gameObject);
     }
 
     void ShowGameOver()
@@ -132,6 +214,11 @@ public class GameManager : MonoBehaviour
     public int GetLives()
     {
         return lives;
+    }
+
+    public float GetCheckpoint()
+    {
+        return checkpointDistance;
     }
 
     public GameState GetState()

@@ -22,8 +22,25 @@ public class LevelSpawner : MonoBehaviour
 
     void Start()
     {
+        SpawnFrom(0f);
+    }
+
+    // Esborra tot el que hi ha al nivell i torna a crear els objectes que són a partir
+    // d'una distància. El GameManager la crida en reaparèixer a un checkpoint, així
+    // tornen els enemics que ja havíem destruït i els que han fugit es tornen a posar al lloc.
+    // Els que queden darrere no els creem: no es veurien, i les naus enemigues
+    // es posarien a perseguir-nos per l'esquena.
+    public void SpawnFrom(float distance)
+    {
+        // Els objectes creats són fills d'aquest. Destroy els esborra al final del fotograma.
+        for (int i = transform.childCount - 1; i >= 0; i--)
+            Destroy(transform.GetChild(i).gameObject);
+
         for (int i = 0; i < objects.Length; i++)
-            Spawn(objects[i]);
+        {
+            if (objects[i].distance >= distance)
+                Spawn(objects[i]);
+        }
     }
 
     void Spawn(LevelObject levelObject)
