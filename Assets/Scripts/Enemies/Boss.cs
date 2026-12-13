@@ -323,6 +323,12 @@ public class Boss : MonoBehaviour
     // Provisional: s'encongeix fins a desaparèixer. Més endavant s'hi posarà l'explosió i el so.
     IEnumerator Die()
     {
+        // Avisem el GameManager de seguida, perquè la nau ja no pugui perdre vides
+        // mentre el boss desapareix. Ell s'espera a mostrar el panell de victòria.
+        GameManager gameManager = FindAnyObjectByType<GameManager>();
+        if (gameManager != null)
+            gameManager.Victory();
+
         // Sense col·lisionadors, els mazos no poden fer mal mentre desapareix.
         Collider[] colliders = GetComponentsInChildren<Collider>();
         for (int i = 0; i < colliders.Length; i++)
@@ -336,8 +342,6 @@ public class Boss : MonoBehaviour
             yield return null;
         }
 
-        // Aquí s'avisarà el GameManager de la victòria.
-        Debug.Log("Boss derrotat");
         Destroy(gameObject);
     }
 }

@@ -13,11 +13,21 @@ public class RailMover : MonoBehaviour
     public bool moving = true;
     public float startDistance = 0f;   // metres on comença la nau, per provar un tros del nivell (al joc final, 0)
 
+    // El GameManager la posa a true abans de recarregar l'escena amb "Play again",
+    // perquè la partida nova comenci a l'inici encara que estiguem provant amb un
+    // startDistance diferent de 0. És static perquè sobreviu a la recàrrega de l'escena.
+    public static bool restartFromBeginning = false;
+
     float distance = 0f;          // metres recorreguts sobre el raïl
 
     void Start()
     {
-        distance = startDistance;
+        if (restartFromBeginning)
+            distance = 0f;
+        else
+            distance = startDistance;
+
+        restartFromBeginning = false;
         ApplyPosition();
     }
 
