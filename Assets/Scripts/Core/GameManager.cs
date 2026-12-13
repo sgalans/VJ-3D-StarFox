@@ -1,6 +1,7 @@
 using System.Collections;
 using TMPro;
 using UnityEngine;
+using UnityEngine.InputSystem;
 using UnityEngine.SceneManagement;
 using UnityEngine.UI;
 
@@ -56,6 +57,8 @@ public class GameManager : MonoBehaviour
 
     void Update()
     {
+        DebugJumpKeys();
+
         // Quan la nau passa per un checkpoint, aquest passa a ser el lloc on reapareixerà.
         // Només anem endavant: un checkpoint que ja hem passat no el perdem.
         float distance = railMover.GetDistance();
@@ -65,6 +68,29 @@ public class GameManager : MonoBehaviour
             {
                 checkpointDistance = checkpoints[i];
                 checkpointBanner.Show();
+            }
+        }
+    }
+
+    // Tecles de depuració: 0, 1, 2 i 3 porten la nau al checkpoint corresponent
+    // (0 = inici del nivell, 3 = just abans del boss). Funcionen amb els números de
+    // dalt del teclat i amb els del teclat numèric. ResetToDistance ja s'encarrega
+    // de no fer res si hi ha un fos en marxa, si és game over o si s'ha guanyat.
+    void DebugJumpKeys()
+    {
+        Keyboard keyboard = Keyboard.current;
+        if (keyboard == null)
+            return;
+
+        Key[] digitKeys = { Key.Digit0, Key.Digit1, Key.Digit2, Key.Digit3 };
+        Key[] numpadKeys = { Key.Numpad0, Key.Numpad1, Key.Numpad2, Key.Numpad3 };
+
+        for (int i = 0; i < digitKeys.Length && i < checkpoints.Length; i++)
+        {
+            if (keyboard[digitKeys[i]].wasPressedThisFrame || keyboard[numpadKeys[i]].wasPressedThisFrame)
+            {
+                ResetToDistance(checkpoints[i]);
+                return;
             }
         }
     }
@@ -111,7 +137,7 @@ public class GameManager : MonoBehaviour
     }
 
     // Porta la partida a un punt del raïl amb un fos a negre, i el nivell es torna
-    // a crear a partir d'allà. La faran servir les tecles de depuració 0–3.
+    // a crear a partir d'allà. La fan servir les tecles de depuració 0–3 (DebugJumpKeys).
     public void ResetToDistance(float distance)
     {
         // Si ja hi ha un fos en marxa (una mort o un altre salt) o és game over, no fem res.
