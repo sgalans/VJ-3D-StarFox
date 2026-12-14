@@ -1,15 +1,14 @@
 using TMPro;
 using UnityEngine;
-using UnityEngine.EventSystems;
 using UnityEngine.InputSystem;
 using UnityEngine.UI;
 
-// Menú principal: el títol del joc i els botons Play, Controls i Quit, per sobre del
+// Menú principal: el títol del joc i els botons Play, Controls, Credits i Quit, per sobre del
 // nivell. De fons es veu l'inici del nivell amb el cotxe surant i la càmera que es
 // balanceja a poc a poc al seu voltant.
 // No és a l'escena: el crea el GameManager en començar la partida, dins del mateix
 // Canvas que la imatge del fos, igual que el HUD i el cartell de checkpoint.
-// Els botons són còpies del botó "Play again" del game over, perquè tinguin el mateix estil.
+// Els textos i els botons es creen amb les funcions de MenuUI, compartides amb el menú de pausa.
 public class MainMenu : MonoBehaviour
 {
     public float swayAngle = 35f;        // graus que la càmera es mou cap a cada costat
@@ -17,13 +16,13 @@ public class MainMenu : MonoBehaviour
     public float bobHeight = 0.25f;      // metres que el cotxe puja i baixa
     public float bobSpeed = 1.5f;
 
-    static readonly Color gold = new Color(1f, 0.85f, 0.3f);   // daurat, com el cartell de checkpoint
-
     GameManager gameManager;
-    GameObject mainButtons;              // Play, Controls i Quit
+    GameObject mainButtons;              // Play, Controls, Credits i Quit
     GameObject controlsPanel;            // la llista de tecles, amb el botó Back
+    GameObject creditsPanel;             // els crèdits, amb el botó Back
     GameObject playButton;
-    GameObject backButton;
+    GameObject controlsBackButton;
+    GameObject creditsBackButton;
     RectTransform title;
 
     // Fons: la càmera i el cotxe es mouen mentre el menú és obert.
@@ -39,10 +38,8 @@ public class MainMenu : MonoBehaviour
     public static MainMenu Create(Transform parent, int siblingIndex, GameManager gameManager,
                                   Button buttonTemplate, Transform ship)
     {
-        GameObject root = new GameObject("MainMenu", typeof(RectTransform));
-        root.transform.SetParent(parent, false);
+        GameObject root = MenuUI.CreateGroup("MainMenu", parent);
         root.transform.SetSiblingIndex(siblingIndex);
-        Stretch(root.GetComponent<RectTransform>());
 
         MainMenu menu = root.AddComponent<MainMenu>();
         menu.gameManager = gameManager;
@@ -54,33 +51,28 @@ public class MainMenu : MonoBehaviour
 
     void Build(Button buttonTemplate)
     {
-        // Un vel fosc per sobre del nivell, perquè el text es llegeixi bé.
-        GameObject veil = new GameObject("Veil", typeof(RectTransform));
-        veil.transform.SetParent(transform, false);
-        Stretch(veil.GetComponent<RectTransform>());
-        Image veilImage = veil.AddComponent<Image>();
-        veilImage.color = new Color(0f, 0f, 0f, 0.35f);
-        veilImage.raycastTarget = false;
+        MenuUI.CreateVeil(transform, 0.35f);
 
         // Títol: el nom del joc de la configuració del projecte, amb una ombra a sota.
         // L'ombra va primer perquè Unity dibuixa els germans en ordre i el text quedi a sobre.
-        title = CreateText("Title", transform, "", 110f, gold, new Vector2(0f, 200f),
+        title = MenuUI.CreateText("Title", transform, "", 110f, MenuUI.Gold, new Vector2(0f, 200f),
                            new Vector2(1200f, 160f)).rectTransform;
         Vector2 titleSize = new Vector2(1200f, 160f);
-        CreateText("Shadow", title, Application.productName, 110f, new Color(0f, 0f, 0f, 0.7f),
+        MenuUI.CreateText("Shadow", title, Application.productName, 110f, new Color(0f, 0f, 0f, 0.7f),
                    new Vector2(5f, -5f), titleSize).fontStyle = FontStyles.Bold;
-        CreateText("Text", title, Application.productName, 110f, gold,
+        MenuUI.CreateText("Text", title, Application.productName, 110f, MenuUI.Gold,
                    Vector2.zero, titleSize).fontStyle = FontStyles.Bold;
 
         // Botons del menú, en columna sota el títol.
-        mainButtons = CreateGroup("Buttons");
-        playButton = CreateButton(buttonTemplate, mainButtons.transform, "Play", new Vector2(0f, -10f), Play);
-        CreateButton(buttonTemplate, mainButtons.transform, "Controls", new Vector2(0f, -90f), ShowControls);
-        CreateButton(buttonTemplate, mainButtons.transform, "Quit", new Vector2(0f, -170f), Quit);
+        mainButtons = MenuUI.CreateGroup("Buttons", transform);
+        playButton = MenuUI.CreateButton(buttonTemplate, mainButtons.transform, "Play", new Vector2(0f, -10f), Play);
+        MenuUI.CreateButton(buttonTemplate, mainButtons.transform, "Controls", new Vector2(0f, -85f), ShowControls);
+        MenuUI.CreateButton(buttonTemplate, mainButtons.transform, "Credits", new Vector2(0f, -160f), ShowCredits);
+        MenuUI.CreateButton(buttonTemplate, mainButtons.transform, "Quit", new Vector2(0f, -235f), Quit);
 
         // Panell de controls, amagat fins que es prem el botó.
-        controlsPanel = CreateGroup("Controls");
-        CreateText("Heading", controlsPanel.transform, "CONTROLS", 48f, gold,
+        controlsPanel = MenuUI.CreateGroup("Controls", transform);
+        MenuUI.CreateText("Heading", controlsPanel.transform, "CONTROLS", 48f, MenuUI.Gold,
                    new Vector2(0f, 80f), new Vector2(800f, 70f)).fontStyle = FontStyles.Bold;
 
         string[] keys = { "W A S D", "Mouse", "Left click", "Right click", "Space" };
@@ -88,19 +80,28 @@ public class MainMenu : MonoBehaviour
         for (int i = 0; i < keys.Length; i++)
         {
             float y = 20f - i * 40f;
-            TextMeshProUGUI key = CreateText("Key", controlsPanel.transform, keys[i], 30f, Color.white,
+            TextMeshProUGUI key = MenuUI.CreateText("Key", controlsPanel.transform, keys[i], 30f, Color.white,
                                              new Vector2(-170f, y), new Vector2(300f, 40f));
             key.alignment = TextAlignmentOptions.Right;
             key.fontStyle = FontStyles.Bold;
-            TextMeshProUGUI action = CreateText("Action", controlsPanel.transform, actions[i], 30f,
+            TextMeshProUGUI action = MenuUI.CreateText("Action", controlsPanel.transform, actions[i], 30f,
                                                 new Color(1f, 1f, 1f, 0.8f), new Vector2(230f, y),
                                                 new Vector2(460f, 40f));
             action.alignment = TextAlignmentOptions.Left;
         }
-        backButton = CreateButton(buttonTemplate, controlsPanel.transform, "Back", new Vector2(0f, -230f), HideControls);
+        controlsBackButton = MenuUI.CreateButton(buttonTemplate, controlsPanel.transform, "Back",
+                                                 new Vector2(0f, -230f), HidePanels);
         controlsPanel.SetActive(false);
 
-        Select(playButton);
+        // Panell de crèdits. De moment només té el títol: el contingut és una altra tasca.
+        creditsPanel = MenuUI.CreateGroup("Credits", transform);
+        MenuUI.CreateText("Heading", creditsPanel.transform, "CREDITS", 48f, MenuUI.Gold,
+                   new Vector2(0f, 80f), new Vector2(800f, 70f)).fontStyle = FontStyles.Bold;
+        creditsBackButton = MenuUI.CreateButton(buttonTemplate, creditsPanel.transform, "Back",
+                                                new Vector2(0f, -230f), HidePanels);
+        creditsPanel.SetActive(false);
+
+        MenuUI.Select(playButton);
     }
 
     // La càmera deixa de seguir la nau mentre el menú és obert: la mou aquest script.
@@ -124,10 +125,10 @@ public class MainMenu : MonoBehaviour
         // El títol batega una mica perquè la pantalla no sembli aturada.
         title.localScale = Vector3.one * (1f + 0.03f * Mathf.Sin(Time.time * 2f));
 
-        // Esc al panell de controls torna als botons.
+        // Esc al panell de controls o al de crèdits torna als botons.
         Keyboard keyboard = Keyboard.current;
-        if (keyboard != null && keyboard.escapeKey.wasPressedThisFrame && controlsPanel.activeSelf)
-            HideControls();
+        if (keyboard != null && keyboard.escapeKey.wasPressedThisFrame && !mainButtons.activeSelf)
+            HidePanels();
     }
 
     // LateUpdate perquè el raïl ja hagi col·locat la càmera en aquest fotograma.
@@ -178,16 +179,29 @@ public class MainMenu : MonoBehaviour
 
     void ShowControls()
     {
-        mainButtons.SetActive(false);
-        controlsPanel.SetActive(true);
-        Select(backButton);
+        ShowPanel(controlsPanel, controlsBackButton);
     }
 
-    void HideControls()
+    void ShowCredits()
+    {
+        ShowPanel(creditsPanel, creditsBackButton);
+    }
+
+    // Amaga els botons i mostra un dels panells, amb el seu botó Back seleccionat.
+    void ShowPanel(GameObject panel, GameObject back)
+    {
+        mainButtons.SetActive(false);
+        panel.SetActive(true);
+        MenuUI.Select(back);
+    }
+
+    // Tanca el panell obert i torna als botons.
+    void HidePanels()
     {
         controlsPanel.SetActive(false);
+        creditsPanel.SetActive(false);
         mainButtons.SetActive(true);
-        Select(playButton);
+        MenuUI.Select(playButton);
     }
 
     void Quit()
@@ -198,73 +212,5 @@ public class MainMenu : MonoBehaviour
 #else
         Application.Quit();
 #endif
-    }
-
-    // Deixa un botó seleccionat perquè el menú també es pugui fer servir amb les fletxes i Enter.
-    void Select(GameObject button)
-    {
-        if (EventSystem.current != null)
-            EventSystem.current.SetSelectedGameObject(button);
-    }
-
-    // Grup buit que ocupa tota la pantalla, per poder amagar diversos elements alhora.
-    GameObject CreateGroup(string name)
-    {
-        GameObject group = new GameObject(name, typeof(RectTransform));
-        group.transform.SetParent(transform, false);
-        Stretch(group.GetComponent<RectTransform>());
-        return group;
-    }
-
-    // Copia el botó de mostra, li canvia el text i fa que cridi "action" en lloc del que cridava.
-    GameObject CreateButton(Button template, Transform parent, string label, Vector2 position,
-                            UnityEngine.Events.UnityAction action)
-    {
-        Button button = Instantiate(template, parent);
-        button.name = label + "Button";
-
-        // Un esdeveniment nou treu també la crida a RestartGame posada a l'Inspector.
-        button.onClick = new Button.ButtonClickedEvent();
-        button.onClick.AddListener(action);
-
-        RectTransform rect = button.GetComponent<RectTransform>();
-        rect.anchorMin = new Vector2(0.5f, 0.5f);
-        rect.anchorMax = new Vector2(0.5f, 0.5f);
-        rect.anchoredPosition = position;
-
-        TextMeshProUGUI text = button.GetComponentInChildren<TextMeshProUGUI>(true);
-        if (text != null)
-            text.text = label;
-
-        return button.gameObject;
-    }
-
-    TextMeshProUGUI CreateText(string name, Transform parent, string content, float size, Color color,
-                               Vector2 position, Vector2 boxSize)
-    {
-        GameObject obj = new GameObject(name, typeof(RectTransform));
-        obj.transform.SetParent(parent, false);
-
-        RectTransform rect = obj.GetComponent<RectTransform>();
-        rect.anchorMin = new Vector2(0.5f, 0.5f);
-        rect.anchorMax = new Vector2(0.5f, 0.5f);
-        rect.anchoredPosition = position;
-        rect.sizeDelta = boxSize;
-
-        TextMeshProUGUI text = obj.AddComponent<TextMeshProUGUI>();
-        text.text = content;
-        text.fontSize = size;
-        text.color = color;
-        text.alignment = TextAlignmentOptions.Center;
-        text.raycastTarget = false;   // que no tapi els clics als botons
-        return text;
-    }
-
-    static void Stretch(RectTransform rect)
-    {
-        rect.anchorMin = Vector2.zero;
-        rect.anchorMax = Vector2.one;
-        rect.offsetMin = Vector2.zero;
-        rect.offsetMax = Vector2.zero;
     }
 }

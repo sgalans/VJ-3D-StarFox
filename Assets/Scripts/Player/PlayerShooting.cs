@@ -32,6 +32,10 @@ public class PlayerShooting : MonoBehaviour
 
     void Update()
     {
+        // En pausa (timeScale 0) no fem cas del teclat ni del ratolí.
+        if (Time.timeScale == 0f)
+            return;
+
         Mouse mouse = Mouse.current;
         if (mouse == null)
             return;
