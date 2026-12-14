@@ -37,7 +37,6 @@ public class PlayerHealth : MonoBehaviour
 
         shield -= amount;
         invulnerableUntil = Time.time + invulnerableTime;
-        Debug.Log("Escut: " + shield);   // provisional, fins que fem el HUD
 
         if (shield <= 0)
         {

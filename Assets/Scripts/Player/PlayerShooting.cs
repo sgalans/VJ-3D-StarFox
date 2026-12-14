@@ -119,6 +119,11 @@ public class PlayerShooting : MonoBehaviour
         bomb.maxDistance = Vector3.Distance(firePoint.position, ship.GetAimPoint());
 
         bombs--;
-        Debug.Log("Bombes restants: " + bombs);   // provisional, fins que fem el HUD
+    }
+
+    // Per al HUD.
+    public int GetBombs()
+    {
+        return bombs;
     }
 }

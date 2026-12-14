@@ -48,6 +48,10 @@ public class GameManager : MonoBehaviour
         Transform fadeTransform = fadeImage.transform;
         checkpointBanner = CheckpointBanner.Create(fadeTransform.parent, fadeTransform.GetSiblingIndex());
 
+        // El HUD també, per sota del fos. Les bombes les porta PlayerShooting, que és a la nau.
+        PlayerShooting shooting = ship.GetComponentInChildren<PlayerShooting>(true);
+        HUD.Create(fadeTransform.parent, fadeTransform.GetSiblingIndex(), this, playerHealth, shooting);
+
         gameOverPanel.SetActive(false);
         victoryPanel = CreateVictoryPanel();
 
@@ -115,7 +119,6 @@ public class GameManager : MonoBehaviour
         ship.GetComponent<PlayerShooting>().ResetWeapons();   // en morir es perden les millores
         railMover.moving = false;
         lives--;
-        Debug.Log("Vida perduda. Vides: " + lives);   // provisional, fins que fem el HUD
 
         yield return new WaitForSeconds(deathDelay);
 
