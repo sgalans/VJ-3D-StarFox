@@ -9,6 +9,8 @@ Tots els recursos externs que fa servir el projecte. Aquesta llista va a la bibl
 | Arbres i roques: sis models extrets de la demo gratuïta de "986 Models - Low Poly Trees & Forest Survival", de CarrotTrain, i convertits a OBJ | `Assets/Models/TreesAndRocks/` | https://carrottrain.itch.io/986-models-low-poly-trees-forest-survival | Ús lliure en projectes personals i comercials, sense atribució. Prohibit redistribuir els models (`LICENSE.txt`) |
 | Dos mazos del boss, un de bola i un de martell: "3D Maces", de TridentGame | `Assets/Maces/` | https://assetstore.unity.com/packages/3d/props/3d-maces-249089 | Standard Unity Asset Store EULA: es pot fer servir dins del joc, però no redistribuir els models per separat |
 | Llanterna negra del pont final: model "Lantern_1" del paquet "Animated Candles Lanterns", de PolyKebap (sense l'script ni el shader que portava) | `Assets/PolyKebap/` | https://assetstore.unity.com/packages/3d/props/animated-candles-lanterns-358032 | Standard Unity Asset Store EULA: es pot fer servir dins del joc, però no redistribuir els models per separat |
+| Cristall del Laser upgrade: model "Ruby" del paquet "Simple Gems and Items Ultimate Animated Customizable Pack", de BenjaTheMaker (només el model, amb un material nostre) | `Assets/BTM_Assets/` | https://assetstore.unity.com/packages/3d/props/simple-gems-and-items-ultimate-animated-customizable-pack-73764 | Standard Unity Asset Store EULA: es pot fer servir dins del joc, però no redistribuir els models per separat |
+| Cotxe del jugador: model "car_blue" del paquet "Low Poly Free Vehicles Pack", de Palmov Island (model, material i textura, sense els col·lisionadors) | `Assets/Palmov Island/` | https://assetstore.unity.com/packages/3d/vehicles/low-poly-free-vehicles-pack-228368 | Standard Unity Asset Store EULA: es pot fer servir dins del joc, però no redistribuir els models per separat |
 
 Quan s'afegeixi un asset nou, s'hi ha d'afegir una fila.
 
@@ -16,7 +18,6 @@ Quan s'afegeixi un asset nou, s'hi ha d'afegir una fila.
 
 | Asset | Fitxer(s) | Com s'ha fet |
 |---|---|---|
-| Cotxe volador (que és com el cotxe dels Weasly)  | `Assets/Models/MagicCar/CotxeVolador.fbx` i els seus materials | Modelat per nosaltres amb Blender i exportat a FBX |
 | Mag volador amb escombra (enemic que ve de cara) | `Assets/Models/EnemyFlyingMage/EnemyFlyingMage.fbx` | Modelat per nosaltres amb Blender i exportat a FBX |
 | Segon mag volador (enemic que fa ziga-zaga) | `Assets/Models/EnemyZigZagMage/EnemyZigZagMage.fbx` | Modelat per nosaltres amb Blender i exportat a FBX |
 | Mag dret amb vareta (torreta) | `Assets/Models/EnemyStandingMage/EnemyStandingMage.fbx` | Modelat per nosaltres amb Blender i exportat a FBX |

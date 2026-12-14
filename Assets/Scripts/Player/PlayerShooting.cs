@@ -3,14 +3,21 @@ using UnityEngine.InputSystem;
 
 // Armes de la nau. Clic esquerre: làsers (mantenint el botó premut, en dispara un
 // cada fireRate segons). Clic dret: bombes, mentre en quedin.
-// Tots els trets surten del morro de la nau cap al punt apuntat.
+// Els làsers surten dels fars i les bombes del morro, sempre cap al punt apuntat.
+// El làser té tres nivells, que pugen amb l'ítem Laser upgrade:
+//   0. Un tret, que surt una vegada de cada far.
+//   1. Dos trets alhora, un per far.
+//   2. Dos trets alhora i més potents.
 public class PlayerShooting : MonoBehaviour
 {
-    public Transform firePoint;      // punt buit al morro de la nau, d'on surten els trets
+    public Transform firePoint;      // punt buit al morro de la nau, d'on surten les bombes
     public PlayerShip ship;          // per saber cap on apunta
 
     [Header("Làsers")]
     public GameObject laserPrefab;
+    public GameObject strongLaserPrefab;   // el del nivell 2
+    public Transform leftHeadlight;
+    public Transform rightHeadlight;
     public float fireRate = 0.15f;   // segons entre tret i tret
 
     [Header("Bombes")]
@@ -18,6 +25,8 @@ public class PlayerShooting : MonoBehaviour
     public int bombs = 3;            // bombes que queden
 
     float nextFireTime = 0f;         // moment a partir del qual es pot tornar a disparar
+    int laserLevel = 0;
+    bool leftTurn = true;            // al nivell 0, de quin far surt el pròxim tret
 
     void Update()
     {
@@ -39,22 +48,59 @@ public class PlayerShooting : MonoBehaviour
         }
     }
 
-    // Rotació que mira des del morro cap al punt on apunta el ratolí.
-    Quaternion GetAimRotation()
+    // Rotació que mira des d'un punt de la nau cap al punt on apunta el ratolí.
+    Quaternion GetAimRotation(Vector3 from)
     {
-        Vector3 direction = ship.GetAimPoint() - firePoint.position;
+        Vector3 direction = ship.GetAimPoint() - from;
         return Quaternion.LookRotation(direction);
     }
 
     void FireLaser()
     {
+        if (laserLevel == 0)
+        {
+            // Un sol tret, alternant els fars.
+            if (leftTurn)
+                FireFrom(leftHeadlight, laserPrefab);
+            else
+                FireFrom(rightHeadlight, laserPrefab);
+            leftTurn = !leftTurn;
+        }
+        else if (laserLevel == 1)
+        {
+            FireFrom(leftHeadlight, laserPrefab);
+            FireFrom(rightHeadlight, laserPrefab);
+        }
+        else
+        {
+            FireFrom(leftHeadlight, strongLaserPrefab);
+            FireFrom(rightHeadlight, strongLaserPrefab);
+        }
+    }
+
+    void FireFrom(Transform headlight, GameObject prefab)
+    {
         // No el fem fill de la nau: un cop disparat, ha d'anar recte pel seu compte.
-        Instantiate(laserPrefab, firePoint.position, GetAimRotation());
+        Instantiate(prefab, headlight.position, GetAimRotation(headlight.position));
+    }
+
+    // La crida l'ítem Laser upgrade. Si ja és al màxim, no passa res.
+    public void UpgradeLaser()
+    {
+        if (laserLevel < 2)
+            laserLevel++;
+        Debug.Log("Nivell del làser: " + laserLevel);   // provisional, fins que fem el HUD
+    }
+
+    // La crida el GameManager quan la nau és destruïda, que és quan es perden les millores.
+    public void ResetLaser()
+    {
+        laserLevel = 0;
     }
 
     void FireBomb()
     {
-        GameObject bombObject = Instantiate(bombPrefab, firePoint.position, GetAimRotation());
+        GameObject bombObject = Instantiate(bombPrefab, firePoint.position, GetAimRotation(firePoint.position));
 
         // La bomba explota en arribar al punt apuntat, per això li diem a quina distància és.
         Bomb bomb = bombObject.GetComponent<Bomb>();
