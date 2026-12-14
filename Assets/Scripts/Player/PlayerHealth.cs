@@ -46,6 +46,13 @@ public class PlayerHealth : MonoBehaviour
         }
     }
 
+    // La crida el Supply Ring en recollir-lo. L'escut no pot passar del màxim.
+    public void AddShield(int amount)
+    {
+        shield = Mathf.Min(shield + amount, maxShield);
+        Debug.Log("Escut: " + shield);   // provisional, fins que fem el HUD
+    }
+
     // El GameManager la crida quan la nau reapareix després de perdre una vida.
     // Uns segons d'invulnerabilitat perquè no es mori just en tornar.
     public void ResetShield()

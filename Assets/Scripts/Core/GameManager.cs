@@ -112,6 +112,7 @@ public class GameManager : MonoBehaviour
         // La nau desapareix i el raïl s'atura.
         // Més endavant aquí hi posarem l'explosió i el so.
         ship.SetActive(false);
+        ship.GetComponent<PlayerShooting>().ResetWeapons();   // en morir es perden les millores
         railMover.moving = false;
         lives--;
         Debug.Log("Vida perduda. Vides: " + lives);   // provisional, fins que fem el HUD
@@ -188,11 +189,13 @@ public class GameManager : MonoBehaviour
 
     // Esborra tots els trets que encara volen, els nostres i els dels enemics,
     // perquè en reaparèixer no ens toqui un tret que venia d'abans.
+    // També els ítems que no hem recollit, perquè els enemics els tornaran a deixar.
     void ClearProjectiles()
     {
         DestroyAll(FindObjectsByType<Laser>(FindObjectsSortMode.None));
         DestroyAll(FindObjectsByType<Bomb>(FindObjectsSortMode.None));
         DestroyAll(FindObjectsByType<EnemyProjectile>(FindObjectsSortMode.None));
+        DestroyAll(FindObjectsByType<Pickup>(FindObjectsSortMode.None));
     }
 
     void DestroyAll(MonoBehaviour[] objects)
