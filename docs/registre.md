@@ -154,6 +154,12 @@ Una entrada per funcionalitat: què fa, com funciona i quines decisions s'han pr
 - **Com funciona:** `BombPickup` hereta de `Pickup`, com els altres ítems, i només avisa `PlayerShooting` perquè sumi una bomba. En perdre una vida, el `GameManager` li demana que reiniciï les armes: el làser torna al primer nivell i les bombes tornen a ser 3.
 - **Decisions:** l'ítem és una bomba literal encara que els trets siguin màgics, perquè ha de dir a primera vista què dona. Amb un màxim tan baix, no val la pena guardar-les totes per al boss i el jugador les fa servir durant el nivell. Abans les bombes no es recuperaven en morir, i es podia arribar al boss sense cap. També es va provar de conservar les que sobressin de 3, però es va descartar perquè morir reiniciés totes les armes igual. Surten abans dels grups d'enemics més grans.
 
+## Barrel roll
+
+- **Què fa:** amb la tecla Espai el cotxe fa una volta sencera sobre si mateix en 0.5 segons, cap al costat on es mou, o cap a la dreta si no es mou de costat. Mentre gira no rep mal de res, es mou un 50 % més ràpid de costat i els trets enemics que el toquen reboten. Després cal esperar 3 segons per tornar-lo a fer.
+- **Com funciona:** `BarrelRoll` fa el gir amb una corrutina, que comença de pressa i frena al final, i demana a `PlayerHealth` que la nau sigui invulnerable durant aquest temps. `PlayerShip` i `EnemyProjectile` li pregunten si està girant, per aplicar l'impuls lateral i el rebot. Un tret que ha rebotat ja no pot tornar a fer mal a la nau.
+- **Decisions:** només gira el model del cotxe i no tota la nau, i així es pot continuar apuntant i disparant durant la volta. Es fa amb una sola tecla perquè prement dues vegades A o D es podria activar sense voler en corregir la posició. Al joc original el "cool down" és d'un segon, però ens sembla molt poc temps d'espera. Amb 3 segons el jugador ha de tenir més cura de quan utilitzar-lo.
+
 ## Boss final
 
 - **Què fa:** un mag encaputxat amb dos mazos que cal derrotar al final del nivell. Primer fuig per la recta final mentre dispara, i la nau l'atrapa en uns 8 segons. Després el combat té quatre passos: es destrueix un orbe, després un segon orbe amb ràfegues més llargues, i llavors s'encenen els ulls, que són l'últim punt feble. Amb els dos ulls ataca amb un mazo cada vegada, i quan en perd un ataca amb tots dos seguits. Cada cop de mazo treu 25 punts d'escut.
