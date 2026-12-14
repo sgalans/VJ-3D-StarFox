@@ -21,11 +21,14 @@ public class PlayerShip : MonoBehaviour
     public float aimDistance = 60f;      // metres davant de la càmera on apuntem si no hi ha res
     public float maxAimDistance = 200f;  // fins on mirem si hi ha alguna cosa sota la retícula
 
+    BarrelRoll barrelRoll;
     float roll = 0f;        // inclinació lateral actual
     Vector3 aimPoint;       // punt del món on apunta el ratolí (el farem servir per disparar)
 
     void Start()
     {
+        barrelRoll = GetComponent<BarrelRoll>();
+
         // La retícula substitueix el cursor del sistema.
         Cursor.visible = false;
     }
@@ -51,8 +54,13 @@ public class PlayerShip : MonoBehaviour
         if (keyboard.sKey.isPressed) vertical -= 1f;
         if (keyboard.wKey.isPressed) vertical += 1f;
 
+        // Durant el barrel roll anem més ràpid de costat, i així també serveix per esquivar.
+        float sideSpeed = moveSpeed;
+        if (barrelRoll.IsRolling())
+            sideSpeed *= barrelRoll.sideBoost;
+
         Vector3 position = transform.localPosition;
-        position.x += horizontal * moveSpeed * Time.deltaTime;
+        position.x += horizontal * sideSpeed * Time.deltaTime;
         position.y += vertical * moveSpeed * Time.deltaTime;
 
         // No deixem sortir la nau del rectangle permès.

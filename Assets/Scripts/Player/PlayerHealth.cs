@@ -46,6 +46,13 @@ public class PlayerHealth : MonoBehaviour
         }
     }
 
+    // La crida el barrel roll perquè la nau no rebi mal mentre gira. Amb Max no escurcem
+    // mai una invulnerabilitat més llarga, com la de quan la nau reapareix.
+    public void MakeInvulnerable(float seconds)
+    {
+        invulnerableUntil = Mathf.Max(invulnerableUntil, Time.time + seconds);
+    }
+
     // La crida el Supply Ring en recollir-lo. L'escut no pot passar del màxim.
     public void AddShield(int amount)
     {
