@@ -2,22 +2,33 @@ using TMPro;
 using UnityEngine;
 using UnityEngine.UI;
 
-// HUD de la partida: barra d'escut, vides i bombes, a la cantonada de dalt a l'esquerra.
+// HUD de la partida, a la cantonada de dalt a l'esquerra: una icona d'escut amb la barra
+// al costat i, a sota, la icona de vides i la de bombes, cadascuna amb el seu número.
 // No és a l'escena: el crea el GameManager en començar la partida, dins del mateix
 // Canvas que la imatge del fos, igual que el cartell de checkpoint.
+// Les icones són a Assets/Resources/HUD (shield, life i bomb) i es carreguen per codi.
 // Cada fotograma llegeix els valors de PlayerHealth, GameManager i PlayerShooting.
 public class HUD : MonoBehaviour
 {
     public float barSpeed = 3f;          // com de ràpid la barra arriba al valor nou (per segon)
     public float trailDelay = 0.4f;      // segons que la part perduda es queda quieta abans de buidar-se
     public float trailSpeed = 0.6f;      // com de ràpid es buida la part perduda (fracció per segon)
-    public float flashTime = 0.3f;       // durada del parpelleig d'un número quan canvia
+    public float flashTime = 0.3f;       // durada del parpelleig d'una icona quan canvia
+
+    // Mides en píxels de pantalla.
+    const float margin = 20f;            // distància a les vores de la pantalla
+    const float iconSize = 24f;
+    const float barWidth = 150f;
+    const float barHeight = 10f;
+    const float rowGap = 8f;             // espai entre la fila de l'escut i la de vides i bombes
+    const float numberSize = 20f;        // mida de la lletra dels números
 
     // Colors de la barra segons quant escut queda.
     static readonly Color fullColor = new Color(0.3f, 0.85f, 1f);    // blau clar, com un escut màgic
     static readonly Color lowColor = new Color(1f, 0.25f, 0.2f);     // vermell quan queda poc
     static readonly Color trailColor = new Color(1f, 1f, 1f, 0.85f); // blanc: el mal que acabem de rebre
     static readonly Color gold = new Color(1f, 0.85f, 0.3f);         // daurat, com el cartell de checkpoint
+    static readonly Color emptyColor = new Color(0.6f, 0.6f, 0.6f, 0.6f); // gris: no en queda cap
 
     GameManager gameManager;
     PlayerHealth playerHealth;
@@ -26,7 +37,9 @@ public class HUD : MonoBehaviour
     RectTransform barFill;               // part de la barra que mostra l'escut que queda
     RectTransform barTrail;              // part blanca darrere que mostra l'escut que s'acaba de perdre
     Image barFillImage;
-    TextMeshProUGUI shieldText;
+    Image shieldIcon;
+    Image livesIcon;
+    Image bombsIcon;
     TextMeshProUGUI livesText;
     TextMeshProUGUI bombsText;
 
@@ -62,15 +75,16 @@ public class HUD : MonoBehaviour
         return hud;
     }
 
-    // Munta tots els elements del HUD a la cantonada de dalt a l'esquerra.
     void Build()
     {
-        // Rètol "SHIELD" a sobre de la barra.
-        CreateText("ShieldLabel", "SHIELD", new Vector2(30f, -20f), new Vector2(200f, 30f),
-                   22, Color.white, TextAlignmentOptions.Left);
+        // Fila de dalt: icona de l'escut i, al costat, la barra centrada amb la icona.
+        float row1 = -margin;
+        shieldIcon = CreateIcon("ShieldIcon", "HUD/shield", new Vector2(margin, row1));
 
-        // Barra: un fons fosc, a sobre la part blanca (el mal recent) i a sobre de tot l'escut que queda.
-        RectTransform barBack = CreateRect("ShieldBar", transform, new Vector2(30f, -50f), new Vector2(260f, 22f));
+        float barX = margin + iconSize + 6f;
+        float barY = row1 - (iconSize - barHeight) / 2f;
+        RectTransform barBack = CreateRect("ShieldBar", transform, new Vector2(barX, barY),
+                                           new Vector2(barWidth, barHeight));
         CreateImage(barBack.gameObject, new Color(0f, 0f, 0f, 0.6f));
 
         barTrail = CreateBarPart("Trail", barBack);
@@ -79,21 +93,14 @@ public class HUD : MonoBehaviour
         barFill = CreateBarPart("Fill", barBack);
         barFillImage = CreateImage(barFill.gameObject, fullColor);
 
-        // Número de l'escut a dins de la barra, a la dreta.
-        shieldText = CreateText("ShieldValue", "", Vector2.zero, Vector2.zero, 18, Color.white,
-                                TextAlignmentOptions.Right);
-        RectTransform shieldRect = shieldText.rectTransform;
-        shieldRect.SetParent(barBack, false);
-        shieldRect.anchorMin = Vector2.zero;
-        shieldRect.anchorMax = Vector2.one;
-        shieldRect.offsetMin = new Vector2(0f, 0f);
-        shieldRect.offsetMax = new Vector2(-8f, 0f);
+        // Fila de sota: icona de vides amb el número i icona de bombes amb el número.
+        float row2 = row1 - iconSize - rowGap;
+        livesIcon = CreateIcon("LivesIcon", "HUD/life", new Vector2(margin, row2));
+        livesText = CreateNumber("LivesValue", new Vector2(margin + iconSize + 4f, row2));
 
-        // Vides i bombes, una al costat de l'altra, a sota de la barra.
-        livesText = CreateText("Lives", "", new Vector2(30f, -82f), new Vector2(130f, 34f),
-                               24, Color.white, TextAlignmentOptions.Left);
-        bombsText = CreateText("Bombs", "", new Vector2(170f, -82f), new Vector2(130f, 34f),
-                               24, Color.white, TextAlignmentOptions.Left);
+        float bombsX = margin + 80f;
+        bombsIcon = CreateIcon("BombsIcon", "HUD/bomb", new Vector2(bombsX, row2));
+        bombsText = CreateNumber("BombsValue", new Vector2(bombsX + iconSize + 4f, row2));
     }
 
     void Update()
@@ -113,8 +120,7 @@ public class HUD : MonoBehaviour
 
     void UpdateShield()
     {
-        int shield = playerHealth.GetShield();
-        float target = Mathf.Clamp01((float)shield / playerHealth.maxShield);
+        float target = Mathf.Clamp01((float)playerHealth.GetShield() / playerHealth.maxShield);
 
         // Si hem perdut escut, la part blanca es queda un moment on era abans,
         // perquè es vegi quant mal ha fet el cop.
@@ -134,12 +140,12 @@ public class HUD : MonoBehaviour
 
         // El color passa de blau a vermell a mesura que l'escut baixa. Per sota del 25 %
         // la barra parpelleja per avisar que el pròxim cop pot costar una vida.
+        // La icona de l'escut fa servir el mateix color que la barra.
         Color color = Color.Lerp(lowColor, fullColor, shownShield);
         if (shownShield < 0.25f && shownShield > 0f)
             color = Color.Lerp(color, Color.white, Mathf.PingPong(Time.time * 4f, 1f) * 0.5f);
         barFillImage.color = color;
-
-        shieldText.text = shield.ToString();
+        shieldIcon.color = color;
     }
 
     void UpdateLives()
@@ -151,9 +157,10 @@ public class HUD : MonoBehaviour
             if (lastLives >= 0)
                 livesFlashUntil = Time.time + flashTime;
             lastLives = lives;
-            livesText.text = "LIVES x" + lives;
+            livesText.text = "x" + lives;
         }
-        livesText.color = FlashColor(livesFlashUntil, lives == 1 ? lowColor : Color.white);
+        // Vermell quan només queda una vida.
+        SetColor(livesIcon, livesText, FlashColor(livesFlashUntil, lives == 1 ? lowColor : Color.white));
     }
 
     void UpdateBombs()
@@ -164,18 +171,24 @@ public class HUD : MonoBehaviour
             if (lastBombs >= 0)
                 bombsFlashUntil = Time.time + flashTime;
             lastBombs = bombs;
-            bombsText.text = "BOMBS x" + bombs;
+            bombsText.text = "x" + bombs;
         }
-        // Sense bombes el text es torna gris, perquè es vegi que el clic dret no farà res.
-        bombsText.color = FlashColor(bombsFlashUntil, bombs == 0 ? new Color(0.6f, 0.6f, 0.6f) : Color.white);
+        // Gris sense bombes, perquè es vegi que el clic dret no farà res.
+        SetColor(bombsIcon, bombsText, FlashColor(bombsFlashUntil, bombs == 0 ? emptyColor : Color.white));
     }
 
-    // Mentre dura el parpelleig el número és daurat, i després torna al seu color.
+    // Mentre dura el parpelleig la icona és daurada, i després torna al seu color.
     Color FlashColor(float flashUntil, Color normal)
     {
         if (Time.time < flashUntil)
             return gold;
         return normal;
+    }
+
+    void SetColor(Image icon, TextMeshProUGUI text, Color color)
+    {
+        icon.color = color;
+        text.color = color;
     }
 
     // Les parts de la barra s'estiren des de l'esquerra: l'amplada és la fracció d'escut.
@@ -185,6 +198,45 @@ public class HUD : MonoBehaviour
     }
 
     // --- Funcions per crear els elements de la UI per codi ---
+
+    // Carrega una icona de Resources. Si la imatge no s'ha importat com a Sprite, la
+    // convertim nosaltres. Si no hi és, retorna null i es veu un quadrat del color de la icona.
+    static Sprite LoadIcon(string path)
+    {
+        Sprite sprite = Resources.Load<Sprite>(path);
+        if (sprite != null)
+            return sprite;
+
+        Texture2D texture = Resources.Load<Texture2D>(path);
+        if (texture == null)
+        {
+            Debug.LogWarning("HUD: no s'ha trobat la icona Resources/" + path);
+            return null;
+        }
+        return Sprite.Create(texture, new Rect(0f, 0f, texture.width, texture.height), new Vector2(0.5f, 0.5f));
+    }
+
+    Image CreateIcon(string name, string path, Vector2 position)
+    {
+        RectTransform rect = CreateRect(name, transform, position, new Vector2(iconSize, iconSize));
+        Image image = CreateImage(rect.gameObject, Color.white);
+        image.sprite = LoadIcon(path);
+        image.preserveAspect = true;   // si la icona no és quadrada, no es deforma
+        return image;
+    }
+
+    // Número al costat d'una icona, centrat verticalment amb ella.
+    TextMeshProUGUI CreateNumber(string name, Vector2 position)
+    {
+        RectTransform rect = CreateRect(name, transform, position, new Vector2(50f, iconSize));
+        TextMeshProUGUI text = rect.gameObject.AddComponent<TextMeshProUGUI>();
+        text.fontSize = numberSize;
+        text.fontStyle = FontStyles.Bold;
+        text.alignment = TextAlignmentOptions.MidlineLeft;
+        text.textWrappingMode = TextWrappingModes.NoWrap;   // sempre en una sola línia
+        text.raycastTarget = false;
+        return text;
+    }
 
     // Un rectangle enganxat a la cantonada de dalt a l'esquerra del pare.
     RectTransform CreateRect(string name, Transform parent, Vector2 position, Vector2 size)
@@ -222,20 +274,5 @@ public class HUD : MonoBehaviour
         image.color = color;
         image.raycastTarget = false;   // que no tapi els clics als botons
         return image;
-    }
-
-    TextMeshProUGUI CreateText(string name, string content, Vector2 position, Vector2 size,
-                               float fontSize, Color color, TextAlignmentOptions alignment)
-    {
-        RectTransform rect = CreateRect(name, transform, position, size);
-        TextMeshProUGUI text = rect.gameObject.AddComponent<TextMeshProUGUI>();
-        text.text = content;
-        text.fontSize = fontSize;
-        text.fontStyle = FontStyles.Bold;
-        text.alignment = alignment;
-        text.color = color;
-        text.textWrappingMode = TextWrappingModes.NoWrap;   // sempre en una sola línia
-        text.raycastTarget = false;
-        return text;
     }
 }
