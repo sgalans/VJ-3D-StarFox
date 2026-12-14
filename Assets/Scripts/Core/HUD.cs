@@ -78,7 +78,7 @@ public class HUD : MonoBehaviour
 
     void Build()
     {
-        models = HUDModels.Create(playerHealth != null ? playerHealth.gameObject : null);
+        models = HUDModels.Create();
 
         // Fila de dalt: icona de l'escut i, al costat, la barra centrada amb la icona.
         float row1 = -margin;
