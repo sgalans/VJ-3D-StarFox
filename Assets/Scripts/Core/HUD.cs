@@ -2,11 +2,11 @@ using TMPro;
 using UnityEngine;
 using UnityEngine.UI;
 
-// HUD de la partida, a la cantonada de dalt a l'esquerra: una icona d'escut amb la barra
-// al costat i, a sota, la icona de vides i la de bombes, cadascuna amb el seu número.
+// HUD de la partida, a la cantonada de dalt a l'esquerra: un escut amb la barra al costat
+// i, a sota, la vida i la bomba, cadascuna amb el seu número. Les icones són models 3D
+// que giren endavant i enrere (els dibuixa HUDModels).
 // No és a l'escena: el crea el GameManager en començar la partida, dins del mateix
 // Canvas que la imatge del fos, igual que el cartell de checkpoint.
-// Les icones són a Assets/Resources/HUD (shield, life i bomb) i es carreguen per codi.
 // Cada fotograma llegeix els valors de PlayerHealth, GameManager i PlayerShooting.
 public class HUD : MonoBehaviour
 {
@@ -17,7 +17,7 @@ public class HUD : MonoBehaviour
 
     // Mides en píxels de pantalla.
     const float margin = 20f;            // distància a les vores de la pantalla
-    const float iconSize = 24f;
+    const float iconSize = 32f;
     const float barWidth = 150f;
     const float barHeight = 10f;
     const float rowGap = 8f;             // espai entre la fila de l'escut i la de vides i bombes
@@ -37,9 +37,10 @@ public class HUD : MonoBehaviour
     RectTransform barFill;               // part de la barra que mostra l'escut que queda
     RectTransform barTrail;              // part blanca darrere que mostra l'escut que s'acaba de perdre
     Image barFillImage;
-    Image shieldIcon;
-    Image livesIcon;
-    Image bombsIcon;
+    HUDModels models;
+    RawImage shieldIcon;
+    RawImage livesIcon;
+    RawImage bombsIcon;
     TextMeshProUGUI livesText;
     TextMeshProUGUI bombsText;
 
@@ -77,9 +78,11 @@ public class HUD : MonoBehaviour
 
     void Build()
     {
+        models = HUDModels.Create();
+
         // Fila de dalt: icona de l'escut i, al costat, la barra centrada amb la icona.
         float row1 = -margin;
-        shieldIcon = CreateIcon("ShieldIcon", "HUD/shield", new Vector2(margin, row1));
+        shieldIcon = CreateIcon("ShieldIcon", HUDModels.Shield, new Vector2(margin, row1));
 
         float barX = margin + iconSize + 6f;
         float barY = row1 - (iconSize - barHeight) / 2f;
@@ -95,11 +98,11 @@ public class HUD : MonoBehaviour
 
         // Fila de sota: icona de vides amb el número i icona de bombes amb el número.
         float row2 = row1 - iconSize - rowGap;
-        livesIcon = CreateIcon("LivesIcon", "HUD/life", new Vector2(margin, row2));
+        livesIcon = CreateIcon("LivesIcon", HUDModels.Life, new Vector2(margin, row2));
         livesText = CreateNumber("LivesValue", new Vector2(margin + iconSize + 4f, row2));
 
-        float bombsX = margin + 80f;
-        bombsIcon = CreateIcon("BombsIcon", "HUD/bomb", new Vector2(bombsX, row2));
+        float bombsX = margin + 90f;
+        bombsIcon = CreateIcon("BombsIcon", HUDModels.Bomb, new Vector2(bombsX, row2));
         bombsText = CreateNumber("BombsValue", new Vector2(bombsX + iconSize + 4f, row2));
     }
 
@@ -140,12 +143,17 @@ public class HUD : MonoBehaviour
 
         // El color passa de blau a vermell a mesura que l'escut baixa. Per sota del 25 %
         // la barra parpelleja per avisar que el pròxim cop pot costar una vida.
-        // La icona de l'escut fa servir el mateix color que la barra.
+        // Quan parpelleja, el model de l'escut també es torna vermell.
         Color color = Color.Lerp(lowColor, fullColor, shownShield);
+        Color iconColor = Color.white;
         if (shownShield < 0.25f && shownShield > 0f)
-            color = Color.Lerp(color, Color.white, Mathf.PingPong(Time.time * 4f, 1f) * 0.5f);
+        {
+            float blink = Mathf.PingPong(Time.time * 4f, 1f);
+            color = Color.Lerp(color, Color.white, blink * 0.5f);
+            iconColor = Color.Lerp(Color.white, lowColor, blink);
+        }
         barFillImage.color = color;
-        shieldIcon.color = color;
+        shieldIcon.color = iconColor;
     }
 
     void UpdateLives()
@@ -185,7 +193,8 @@ public class HUD : MonoBehaviour
         return normal;
     }
 
-    void SetColor(Image icon, TextMeshProUGUI text, Color color)
+    // El color de la RawImage es multiplica pel del model: blanc el deixa igual.
+    void SetColor(RawImage icon, TextMeshProUGUI text, Color color)
     {
         icon.color = color;
         text.color = color;
@@ -199,29 +208,14 @@ public class HUD : MonoBehaviour
 
     // --- Funcions per crear els elements de la UI per codi ---
 
-    // Carrega una icona de Resources. Si la imatge no s'ha importat com a Sprite, la
-    // convertim nosaltres. Si no hi és, retorna null i es veu un quadrat del color de la icona.
-    static Sprite LoadIcon(string path)
-    {
-        Sprite sprite = Resources.Load<Sprite>(path);
-        if (sprite != null)
-            return sprite;
-
-        Texture2D texture = Resources.Load<Texture2D>(path);
-        if (texture == null)
-        {
-            Debug.LogWarning("HUD: no s'ha trobat la icona Resources/" + path);
-            return null;
-        }
-        return Sprite.Create(texture, new Rect(0f, 0f, texture.width, texture.height), new Vector2(0.5f, 0.5f));
-    }
-
-    Image CreateIcon(string name, string path, Vector2 position)
+    // Una RawImage que mostra el tros de la textura de HUDModels on hi ha aquest model.
+    RawImage CreateIcon(string name, int slot, Vector2 position)
     {
         RectTransform rect = CreateRect(name, transform, position, new Vector2(iconSize, iconSize));
-        Image image = CreateImage(rect.gameObject, Color.white);
-        image.sprite = LoadIcon(path);
-        image.preserveAspect = true;   // si la icona no és quadrada, no es deforma
+        RawImage image = rect.gameObject.AddComponent<RawImage>();
+        image.texture = models.Texture;
+        image.uvRect = models.GetSlot(slot);
+        image.raycastTarget = false;
         return image;
     }
 
@@ -274,5 +268,11 @@ public class HUD : MonoBehaviour
         image.color = color;
         image.raycastTarget = false;   // que no tapi els clics als botons
         return image;
+    }
+
+    void OnDestroy()
+    {
+        if (models != null)
+            Destroy(models.gameObject);
     }
 }
