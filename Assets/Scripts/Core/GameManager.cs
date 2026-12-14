@@ -112,7 +112,7 @@ public class GameManager : MonoBehaviour
         // La nau desapareix i el raïl s'atura.
         // Més endavant aquí hi posarem l'explosió i el so.
         ship.SetActive(false);
-        ship.GetComponent<PlayerShooting>().ResetLaser();   // en morir es perden les millores
+        ship.GetComponent<PlayerShooting>().ResetWeapons();   // en morir es perden les millores
         railMover.moving = false;
         lives--;
         Debug.Log("Vida perduda. Vides: " + lives);   // provisional, fins que fem el HUD

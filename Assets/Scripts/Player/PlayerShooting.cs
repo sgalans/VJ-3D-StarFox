@@ -23,6 +23,8 @@ public class PlayerShooting : MonoBehaviour
     [Header("Bombes")]
     public GameObject bombPrefab;
     public int bombs = 3;            // bombes que queden
+    public int respawnBombs = 3;     // bombes que té en reaparèixer
+    public int maxBombs = 4;
 
     float nextFireTime = 0f;         // moment a partir del qual es pot tornar a disparar
     int laserLevel = 0;
@@ -92,10 +94,20 @@ public class PlayerShooting : MonoBehaviour
         Debug.Log("Nivell del làser: " + laserLevel);   // provisional, fins que fem el HUD
     }
 
-    // La crida el GameManager quan la nau és destruïda, que és quan es perden les millores.
-    public void ResetLaser()
+    // La crida l'ítem de bomba extra.
+    public void AddBomb()
+    {
+        if (bombs < maxBombs)
+            bombs++;
+        Debug.Log("Bombes: " + bombs);   // provisional, fins que fem el HUD
+    }
+
+    // La crida el GameManager quan la nau és destruïda. Es perden les millores del làser
+    // i les bombes tornen a ser les del principi, tant si en quedaven més com menys.
+    public void ResetWeapons()
     {
         laserLevel = 0;
+        bombs = respawnBombs;
     }
 
     void FireBomb()

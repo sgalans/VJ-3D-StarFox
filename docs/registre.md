@@ -144,9 +144,15 @@ Una entrada per funcionalitat: què fa, com funciona i quines decisions s'han pr
 
 ## Laser upgrade
 
-- **Què fa:** un cristall blau que deixen quatre mags voladors en morir i que millora el làser. Hi ha dos nivells de millora: amb el primer la nau dispara dos làsers alhora, i amb el segon els dos làsers són blaus i fan el doble de mal. Quan la nau és destruïda es perden les millores.
+- **Què fa:** un cristall blau que deixen tres mags voladors en morir i que millora el làser. Hi ha dos nivells de millora: amb el primer la nau dispara dos làsers alhora, i amb el segon els dos làsers són blaus i fan el doble de mal. Quan la nau és destruïda es perden les millores.
 - **Com funciona:** `LaserUpgrade` hereta de `Pickup`, com el Supply Ring, i només avisa `PlayerShooting` perquè pugi un nivell. `PlayerShooting` tria quin làser crea i des de quins fars segons el nivell. Cada tret apunta des del seu far al punt de la retícula, i per això els dos es troben just on apunta el jugador.
-- **Decisions:** els làsers surten dels fars del cotxe i no del morro, perquè així el làser doble té sentit amb el model. Sense cap millora surt un tret cada vegada d'un far diferent. El làser més potent té un altre color, el mateix que el cristall, perquè es vegi de seguida que ha canviat. El primer cristall surt aviat, al metre 250, i n'hi ha un poc després de cada checkpoint perquè el jugador que ha mort pugui recuperar la millora.
+- **Decisions:** els làsers surten dels fars del cotxe i no del morro, perquè així el làser doble té sentit amb el model. Sense cap millora surt un tret cada vegada d'un far diferent. El làser més potent té un altre color, el mateix que el cristall, perquè es vegi de seguida que ha canviat. El primer cristall surt aviat, al metre 560, i n'hi ha un poc després de cada checkpoint perquè el jugador que ha mort pugui recuperar la millora.
+
+## Bomba extra
+
+- **Què fa:** un ítem amb forma de bomba que deixen cinc enemics en morir i que suma una bomba a les que porta la nau, fins a un màxim de 4. Quan la nau és destruïda, torna amb les 3 bombes del principi.
+- **Com funciona:** `BombPickup` hereta de `Pickup`, com els altres ítems, i només avisa `PlayerShooting` perquè sumi una bomba. En perdre una vida, el `GameManager` li demana que reiniciï les armes: el làser torna al primer nivell i les bombes tornen a ser 3.
+- **Decisions:** l'ítem és una bomba literal encara que els trets siguin màgics, perquè ha de dir a primera vista què dona. Amb un màxim tan baix, no val la pena guardar-les totes per al boss i el jugador les fa servir durant el nivell. Abans les bombes no es recuperaven en morir, i es podia arribar al boss sense cap. També es va provar de conservar les que sobressin de 3, però es va descartar perquè morir reiniciés totes les armes igual. Surten abans dels grups d'enemics més grans.
 
 ## Boss final
 
