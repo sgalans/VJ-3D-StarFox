@@ -4,8 +4,9 @@ using UnityEngine;
 // El Canvas del HUD no pot dibuixar models 3D, així que els posem lluny del nivell, en
 // una capa pròpia, i una càmera petita els dibuixa en una RenderTexture. El HUD mostra
 // cada tros d'aquesta textura en una RawImage, com si fossin icones animades.
-// Els models són a Assets/Resources/HUD (shield, life i bomb). Si en falta algun, es fa
-// servir una forma senzilla perquè el HUD funcioni igualment.
+// L'escut i la bomba els crea HUDModelBuilder per codi, i la vida és una còpia del cotxe
+// del jugador. Si mai es vol canviar algun model, n'hi ha prou de posar-lo a
+// Assets/Resources/HUD (shield, life o bomb) i es farà servir aquell.
 public class HUDModels : MonoBehaviour
 {
     public const int Shield = 0;
@@ -18,6 +19,10 @@ public class HUDModels : MonoBehaviour
     const float modelSize = 1.4f;        // mida màxima d'un model, perquè no surti del seu tros
 
     static readonly string[] paths = { "HUD/shield", "HUD/life", "HUD/bomb" };
+
+    // Cap on mira cada model abans de girar. El cotxe mira endavant, com la càmera:
+    // el girem perquè es vegi de tres quarts pel davant, com un retrat.
+    static readonly float[] baseYaw = { 0f, 150f, 0f };
 
     public float wobbleAngle = 25f;      // graus que gira cap a cada costat
     public float wobbleSpeed = 1.5f;     // velocitat del vaivé
@@ -34,12 +39,15 @@ public class HUDModels : MonoBehaviour
         return new Rect(index / 3f, 0f, 1f / 3f, 1f);
     }
 
-    public static HUDModels Create()
+    GameObject playerModel;              // la nau del jugador, per copiar-ne el model per a la vida
+
+    public static HUDModels Create(GameObject playerModel)
     {
         // Molt per sota del nivell, perquè no es vegi mai amb la càmera principal.
         GameObject root = new GameObject("HUDModels");
         root.transform.position = new Vector3(0f, -5000f, 0f);
         HUDModels models = root.AddComponent<HUDModels>();
+        models.playerModel = playerModel;
         models.Build();
         return models;
     }
@@ -86,7 +94,7 @@ public class HUDModels : MonoBehaviour
         for (int i = 0; i < pivots.Length; i++)
         {
             float angle = Mathf.Sin(Time.time * wobbleSpeed + i * 1.3f) * wobbleAngle;
-            pivots[i].localRotation = Quaternion.Euler(tilt, angle, 0f);
+            pivots[i].localRotation = Quaternion.Euler(tilt, baseYaw[i] + angle, 0f);
         }
     }
 
@@ -95,20 +103,16 @@ public class HUDModels : MonoBehaviour
         GameObject model;
         GameObject prefab = Resources.Load<GameObject>(paths[index]);
         if (prefab != null)
-        {
-            model = Instantiate(prefab);
-        }
+            model = CopyWithoutBehaviour(prefab);
+        else if (index == Shield)
+            model = HUDModelBuilder.CreateShield();
+        else if (index == Bomb)
+            model = HUDModelBuilder.CreateBomb();
+        else if (playerModel != null)
+            model = CopyWithoutBehaviour(playerModel);
         else
-        {
-            Debug.LogWarning("HUD: no s'ha trobat el model Resources/" + paths[index] + ", es fa servir una forma senzilla");
             model = CreatePlaceholder(index);
-        }
 
-        // Només volem que es vegi: fora col·lisionadors (que no xoquin els làsers) i fora scripts.
-        foreach (Collider c in model.GetComponentsInChildren<Collider>(true))
-            Destroy(c);
-        foreach (MonoBehaviour m in model.GetComponentsInChildren<MonoBehaviour>(true))
-            Destroy(m);
         foreach (Transform t in model.GetComponentsInChildren<Transform>(true))
             t.gameObject.layer = hudLayer;
 
@@ -133,7 +137,33 @@ public class HUDModels : MonoBehaviour
         model.transform.position -= (bounds.center - pivot.position) * scale;
     }
 
-    // Formes senzilles per si encara no hi ha el model de veritat.
+    // Fa una còpia que només es veu: sense scripts, col·lisionadors ni Rigidbody, perquè
+    // la còpia de la nau no es mogui, no dispari i no xoqui amb res. La fem dins d'un pare
+    // desactivat i ho traiem tot abans d'activar-la, així els scripts no arriben a engegar-se.
+    GameObject CopyWithoutBehaviour(GameObject source)
+    {
+        GameObject holder = new GameObject("Copy");
+        holder.SetActive(false);
+        GameObject copy = Instantiate(source, holder.transform);
+        copy.SetActive(true);   // per si l'original estava desactivat; el pare encara no ho està
+
+        foreach (MonoBehaviour m in copy.GetComponentsInChildren<MonoBehaviour>(true))
+            DestroyImmediate(m);
+        foreach (Collider c in copy.GetComponentsInChildren<Collider>(true))
+            DestroyImmediate(c);
+        foreach (Rigidbody r in copy.GetComponentsInChildren<Rigidbody>(true))
+            DestroyImmediate(r);
+        foreach (AudioSource a in copy.GetComponentsInChildren<AudioSource>(true))
+            DestroyImmediate(a);
+
+        copy.transform.SetParent(null, false);
+        copy.transform.localPosition = Vector3.zero;
+        copy.transform.localRotation = Quaternion.identity;
+        Destroy(holder);
+        return copy;
+    }
+
+    // Formes senzilles per si no hi ha cap model.
     GameObject CreatePlaceholder(int index)
     {
         GameObject shape;
