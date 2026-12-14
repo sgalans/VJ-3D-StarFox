@@ -5,11 +5,11 @@ using UnityEngine.InputSystem;
 using UnityEngine.SceneManagement;
 using UnityEngine.UI;
 
-// Porta l'estat de la partida: si s'està jugant, si la nau s'acaba de destruir,
-// si és game over o si s'ha guanyat. També guarda les vides i fa les transicions (fos a negre).
+// Porta l'estat de la partida: si som al menú principal, si s'està jugant, si està en
+// pausa, si la nau s'acaba de destruir, si és game over o si s'ha guanyat. També guarda les vides i fa les transicions (fos a negre).
 public class GameManager : MonoBehaviour
 {
-    public enum GameState { Playing, Dying, GameOver, Victory }
+    public enum GameState { Menu, Playing, Paused, Dying, GameOver, Victory }
 
     [Header("Partida")]
     public int lives = 3;
@@ -32,7 +32,15 @@ public class GameManager : MonoBehaviour
     public float fadeTime = 1f;          // durada de cada fos
     public float victoryDelay = 3f;      // segons entre derrotar el boss i el panell de victòria
 
+    // El GameManager la posa a true abans de recarregar l'escena amb "Play again", perquè
+    // la partida nova comenci directament sense passar pel menú. És static perquè
+    // sobreviu a la recàrrega de l'escena, com RailMover.restartFromBeginning.
+    public static bool skipMenu = false;
+
     GameState state = GameState.Playing;
+    MainMenu mainMenu;                   // null si la partida ha començat sense menú
+    PauseMenu pauseMenu;
+    bool startingGame = false;           // perquè dos clics a Play no comencin la partida dues vegades
     GameObject victoryPanel;             // còpia del panell de game over amb un altre títol
     bool restarting = false;             // perquè dos clics seguits no recarreguin l'escena dues vegades
     float checkpointDistance = 0f;       // l'últim checkpoint per on ha passat la nau
@@ -55,12 +63,31 @@ public class GameManager : MonoBehaviour
         gameOverPanel.SetActive(false);
         victoryPanel = CreateVictoryPanel();
 
+        // El menú de pausa també, amagat fins que es prem Esc.
+        Button buttonTemplate = gameOverPanel.GetComponentInChildren<Button>(true);
+        pauseMenu = PauseMenu.Create(fadeTransform.parent, fadeTransform.GetSiblingIndex(), this, buttonTemplate);
+
+        // En obrir el joc surt el menú principal. Amb "Play again" ens el saltem.
+        if (!skipMenu)
+            OpenMenu(fadeTransform, buttonTemplate);
+        skipMenu = false;
+
         // En començar la partida, la pantalla passa de negre a visible.
         StartCoroutine(Fade(1f, 0f));
     }
 
     void Update()
     {
+        // Esc posa la partida en pausa, i si ja ho està, la torna a engegar.
+        Keyboard keyboard = Keyboard.current;
+        if (keyboard != null && keyboard.escapeKey.wasPressedThisFrame)
+        {
+            if (state == GameState.Playing)
+                Pause();
+            else if (state == GameState.Paused)
+                Resume();
+        }
+
         DebugJumpKeys();
 
         // Quan la nau passa per un checkpoint, aquest passa a ser el lloc on reapareixerà.
@@ -74,6 +101,111 @@ public class GameManager : MonoBehaviour
                 checkpointBanner.Show();
             }
         }
+    }
+
+    // Mentre el menú és obert el raïl està aturat i la nau no es pot moure ni disparar.
+    // La partida comença quan es prem Play (StartGame).
+    void OpenMenu(Transform fadeTransform, Button buttonTemplate)
+    {
+        state = GameState.Menu;
+        railMover.moving = false;
+        SetPlayerControls(false);
+        reticle.SetActive(false);
+        Cursor.visible = true;
+
+        mainMenu = MainMenu.Create(fadeTransform.parent, fadeTransform.GetSiblingIndex(), this,
+                                   buttonTemplate, ship.transform);
+    }
+
+    // El botó Play del menú principal la crida.
+    public void StartGame()
+    {
+        if (state != GameState.Menu || startingGame)
+            return;
+
+        startingGame = true;
+        StopAllCoroutines();   // per si encara s'estava fent el fos d'entrada
+        StartCoroutine(StartGameSequence());
+    }
+
+    IEnumerator StartGameSequence()
+    {
+        // Amb la pantalla en negre traiem el menú i tornem la càmera al seu lloc.
+        yield return StartCoroutine(Fade(fadeImage.color.a, 1f));
+        mainMenu.Close();
+        // Mentre la pantalla torna a ser visible fem servir l'estat Dying, com en reaparèixer,
+        // perquè el HUD ja surti però no es pugui morir ni saltar de checkpoint.
+        state = GameState.Dying;
+        reticle.SetActive(true);
+        Cursor.visible = false;
+        SetPlayerControls(true);
+        railMover.moving = true;
+
+        yield return StartCoroutine(Fade(1f, 0f));
+        state = GameState.Playing;
+    }
+
+    // Activa o desactiva els scripts que llegeixen el teclat i el ratolí de la nau.
+    void SetPlayerControls(bool active)
+    {
+        PlayerShip shipControl = ship.GetComponentInChildren<PlayerShip>(true);
+        if (shipControl != null)
+            shipControl.enabled = active;
+
+        PlayerShooting shooting = ship.GetComponentInChildren<PlayerShooting>(true);
+        if (shooting != null)
+            shooting.enabled = active;
+
+        BarrelRoll barrelRoll = ship.GetComponentInChildren<BarrelRoll>(true);
+        if (barrelRoll != null)
+            barrelRoll.enabled = active;
+    }
+
+    // Atura el temps del joc: tot el que es mou amb Time.deltaTime (raïl, enemics, trets)
+    // i les esperes de les corrutines queden quiets fins que es torna a 1.
+    // Els scripts de la nau no llegeixen el teclat ni el ratolí mentre timeScale és 0.
+    void Pause()
+    {
+        state = GameState.Paused;
+        Time.timeScale = 0f;
+        pauseMenu.Show();
+        reticle.SetActive(false);
+        Cursor.visible = true;
+    }
+
+    // El botó Resume del menú de pausa, i també Esc, la criden.
+    public void Resume()
+    {
+        if (state != GameState.Paused)
+            return;
+
+        pauseMenu.Hide();
+        reticle.SetActive(true);
+        Cursor.visible = false;
+        Time.timeScale = 1f;
+        state = GameState.Playing;
+    }
+
+    // El botó Main menu del menú de pausa la crida: torna a carregar l'escena, i com que
+    // skipMenu queda a false, surt el menú principal.
+    public void ReturnToMenu()
+    {
+        if (state != GameState.Paused || restarting)
+            return;
+
+        restarting = true;
+        Time.timeScale = 1f;   // si no, el fos no avançaria
+        state = GameState.Dying;
+        StartCoroutine(ReturnToMenuSequence());
+    }
+
+    IEnumerator ReturnToMenuSequence()
+    {
+        yield return StartCoroutine(Fade(0f, 1f));
+
+        RailMover.restartFromBeginning = true;
+        skipMenu = false;
+        SceneManager.LoadScene(SceneManager.GetActiveScene().name);
     }
 
     // Tecles de depuració: 0, 1, 2 i 3 porten la nau al checkpoint corresponent
@@ -282,8 +414,10 @@ public class GameManager : MonoBehaviour
         yield return StartCoroutine(Fade(0f, 1f));
 
         // Tornar a carregar l'escena ho deixa tot com al principi. La nau també torna
-        // als 0 m, encara que el RailMover tingui un startDistance per fer proves.
+        // als 0 m, encara que el RailMover tingui un startDistance per fer proves,
+        // i no tornem a passar pel menú principal.
         RailMover.restartFromBeginning = true;
+        skipMenu = true;
         SceneManager.LoadScene(SceneManager.GetActiveScene().name);
     }
 

@@ -108,9 +108,11 @@ public class HUD : MonoBehaviour
 
     void Update()
     {
-        // En el game over el panell ja ho diu tot: amaguem el HUD perquè no hi faci nosa.
-        // Ho fem amagant els fills i no aquest objecte, perquè l'Update es continuï cridant.
-        bool visible = gameManager.GetState() != GameManager.GameState.GameOver;
+        // En el game over el panell ja ho diu tot, i al menú principal encara no juguem:
+        // amaguem el HUD perquè no hi faci nosa. Ho fem amagant els fills i no aquest
+        // objecte, perquè l'Update es continuï cridant.
+        GameManager.GameState state = gameManager.GetState();
+        bool visible = state != GameManager.GameState.GameOver && state != GameManager.GameState.Menu;
         for (int i = 0; i < transform.childCount; i++)
             transform.GetChild(i).gameObject.SetActive(visible);
         if (!visible)
