@@ -130,6 +130,12 @@ Una entrada per funcionalitat: què fa, com funciona i quines decisions s'han pr
 - **Com funciona:** la base és un model quiet, i l'escala i la seva hitbox són filles d'un objecte buit que fa d'eix. `RotatingStairs` fa girar aquest eix amb una corrutina que es repeteix: espera, gir, espera i tornada. La hitbox és una capsa inclinada com els esglaons.
 - **Decisions:** el gir arrenca i frena a poc a poc perquè l'escala sembli pesada i el jugador vegi venir el moviment. Entre gir i gir hi ha una pausa perquè doni temps de decidir per on passar. Van alternant de costat amb el mateix prefab, canviant-ne només la rotació.
 
+## Supply Ring
+
+- **Què fa:** un anell platejat que deixen alguns enemics en morir. En recollir-lo, la nau recupera 30 punts d'escut, sense passar del màxim de 100.
+- **Com funciona:** a la llista del `LevelSpawner` es tria quin ítem deixa cada enemic, i `Target` el crea quan l'enemic es queda sense vida. `Pickup` té el que és comú a tots els ítems: fan un bot en aparèixer, giren i, quan la nau els toca, van cap a ella encongint-se. `SupplyRing` només hi afegeix l'efecte sobre l'escut.
+- **Decisions:** es va descartar que sortissin a l'atzar perquè el nivell és sempre igual, i així hi ha escut després dels trams difícils. El primer surt al metre 975, quan el jugador ja n'ha pogut perdre. Si l'enemic mor on la nau no arriba, com els mags que són a terra, l'anell cau al punt més proper on sí que arriba. La zona per recollir-lo és més gran que el model perquè amb passar-hi molt a prop ja sigui suficient. És platejat i petit perquè no es confongui amb els anells del bosc, que fan mal.
+
 ## Boss final
 
 - **Què fa:** un mag encaputxat amb dos mazos que cal derrotar al final del nivell. Primer fuig per la recta final mentre dispara, i la nau l'atrapa en uns 8 segons. Després el combat té quatre passos: es destrueix un orbe, després un segon orbe amb ràfegues més llargues, i llavors s'encenen els ulls, que són l'últim punt feble. Amb els dos ulls ataca amb un mazo cada vegada, i quan en perd un ataca amb tots dos seguits. Cada cop de mazo treu 25 punts d'escut.

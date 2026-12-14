@@ -10,6 +10,7 @@ public class LevelObject
     public float x;            // cap als costats: negatiu = esquerra, positiu = dreta
     public float y;            // alçada: 0 és la del raïl i -10 és el terra
     public float rotation;     // graus de gir: 0 = de cara al jugador, com un rellotge si és positiu
+    public GameObject item;    // ítem que deixa en morir (només enemics), buit si no en deixa cap
 }
 
 // Crea els enemics i els obstacles del nivell a partir d'una llista.
@@ -45,7 +46,12 @@ public class LevelSpawner : MonoBehaviour
 
     void Spawn(LevelObject levelObject)
     {
-        Instantiate(levelObject.prefab, GetWorldPosition(levelObject), GetWorldRotation(levelObject), transform);
+        GameObject created = Instantiate(levelObject.prefab, GetWorldPosition(levelObject), GetWorldRotation(levelObject), transform);
+
+        // Li diem quin ítem ha de deixar. El seu Target el crearà quan es quedi sense vida.
+        Target target = created.GetComponent<Target>();
+        if (target != null)
+            target.item = levelObject.item;
     }
 
     // L'orientació del raïl en aquell punt, amb mitja volta perquè l'objecte
