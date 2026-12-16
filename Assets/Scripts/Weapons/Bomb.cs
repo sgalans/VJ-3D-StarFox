@@ -46,7 +46,8 @@ public class Bomb : MonoBehaviour
                 target.TakeDamage(damage);
         }
 
-        // Més endavant aquí hi posarem l'explosió (partícules) i el so.
+        // Més endavant aquí hi posarem l'explosió (partícules).
+        AudioManager.Play(Sfx.BombExplosion);
         Destroy(gameObject);
     }
 

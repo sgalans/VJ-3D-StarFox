@@ -55,6 +55,7 @@ public class BarrelRoll : MonoBehaviour
     {
         rolling = true;
         playerHealth.MakeInvulnerable(rollTime);
+        AudioManager.Play(Sfx.BarrelRoll);
 
         float time = 0f;
         while (time < rollTime)

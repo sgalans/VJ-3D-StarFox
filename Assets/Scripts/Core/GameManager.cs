@@ -52,6 +52,9 @@ public class GameManager : MonoBehaviour
         if (levelSpawner == null)
             levelSpawner = FindAnyObjectByType<LevelSpawner>();
 
+        // El primer de tot, perquè la resta ja pugui fer sonar efectes i música.
+        AudioManager.Create();
+
         // El cartell va al Canvas del fos, just per sota de la imatge negra.
         Transform fadeTransform = fadeImage.transform;
         checkpointBanner = CheckpointBanner.Create(fadeTransform.parent, fadeTransform.GetSiblingIndex());
@@ -63,13 +66,25 @@ public class GameManager : MonoBehaviour
         gameOverPanel.SetActive(false);
         victoryPanel = CreateVictoryPanel();
 
+        // Els botons "Play again" són a l'escena i no els crea MenuUI: els posem els sons aquí.
+        MenuUI.AddSounds(gameOverPanel.GetComponentInChildren<Button>(true));
+        MenuUI.AddSounds(victoryPanel.GetComponentInChildren<Button>(true));
+
         // El menú de pausa també, amagat fins que es prem Esc.
         Button buttonTemplate = gameOverPanel.GetComponentInChildren<Button>(true);
         pauseMenu = PauseMenu.Create(fadeTransform.parent, fadeTransform.GetSiblingIndex(), this, buttonTemplate);
 
-        // En obrir el joc surt el menú principal. Amb "Play again" ens el saltem.
+        // En obrir el joc surt el menú principal, amb la seva música. Amb "Play again" ens
+        // el saltem i ja sona la música del nivell.
         if (!skipMenu)
+        {
             OpenMenu(fadeTransform, buttonTemplate);
+            AudioManager.PlayMusic(Music.Menu);
+        }
+        else
+        {
+            AudioManager.PlayMusic(Music.Level);
+        }
         skipMenu = false;
 
         // En començar la partida, la pantalla passa de negre a visible.
@@ -85,7 +100,10 @@ public class GameManager : MonoBehaviour
             if (state == GameState.Playing)
                 Pause();
             else if (state == GameState.Paused)
+            {
+                AudioManager.Play(Sfx.UiPause);
                 Resume();
+            }
         }
 
         DebugJumpKeys();
@@ -99,6 +117,7 @@ public class GameManager : MonoBehaviour
             {
                 checkpointDistance = checkpoints[i];
                 checkpointBanner.Show();
+                AudioManager.Play(Sfx.Checkpoint);
             }
         }
     }
@@ -130,6 +149,9 @@ public class GameManager : MonoBehaviour
 
     IEnumerator StartGameSequence()
     {
+        // La música del menú baixa mentre puja la del nivell, durant el fos.
+        AudioManager.PlayMusic(Music.Level);
+
         // Amb la pantalla en negre traiem el menú i tornem la càmera al seu lloc.
         yield return StartCoroutine(Fade(fadeImage.color.a, 1f));
         mainMenu.Close();
@@ -169,6 +191,8 @@ public class GameManager : MonoBehaviour
         state = GameState.Paused;
         Time.timeScale = 0f;
         pauseMenu.Show();
+        AudioManager.Play(Sfx.UiPause);
+        AudioManager.SetPaused(true);   // la música baixa
         reticle.SetActive(false);
         Cursor.visible = true;
     }
@@ -180,6 +204,7 @@ public class GameManager : MonoBehaviour
             return;
 
         pauseMenu.Hide();
+        AudioManager.SetPaused(false);
         reticle.SetActive(true);
         Cursor.visible = false;
         Time.timeScale = 1f;
@@ -196,6 +221,7 @@ public class GameManager : MonoBehaviour
         restarting = true;
         Time.timeScale = 1f;   // si no, el fos no avançaria
         state = GameState.Dying;
+        AudioManager.StopMusic();
         StartCoroutine(ReturnToMenuSequence());
     }
 
@@ -246,8 +272,9 @@ public class GameManager : MonoBehaviour
     IEnumerator DeathSequence()
     {
         // La nau desapareix i el raïl s'atura.
-        // Més endavant aquí hi posarem l'explosió i el so.
+        // Més endavant aquí hi posarem l'explosió (partícules).
         ship.SetActive(false);
+        AudioManager.Play(Sfx.PlayerExplosion);
         ship.GetComponent<PlayerShooting>().ResetWeapons();   // en morir es perden les millores
         railMover.moving = false;
         lives--;
@@ -309,6 +336,10 @@ public class GameManager : MonoBehaviour
         ship.SetActive(true);
         playerHealth.ResetShield();
 
+        // Si hem mort durant el combat final, torna la música del nivell. Quan la nau
+        // torni a arribar al boss, ell mateix posarà la seva.
+        AudioManager.PlayMusic(Music.Level);
+
         ClearProjectiles();
         levelSpawner.SpawnFrom(distance);
 
@@ -343,6 +374,7 @@ public class GameManager : MonoBehaviour
     {
         state = GameState.GameOver;
         gameOverPanel.SetActive(true);
+        AudioManager.PlayMusic(Music.GameOver);
 
         // Amaguem la retícula i tornem a mostrar el cursor per poder clicar el botó.
         reticle.SetActive(false);
@@ -358,6 +390,7 @@ public class GameManager : MonoBehaviour
 
         state = GameState.Victory;
         ClearProjectiles();
+        AudioManager.StopMusic();   // la música del boss s'apaga mentre explota
         StartCoroutine(VictorySequence());
     }
 
@@ -366,6 +399,7 @@ public class GameManager : MonoBehaviour
         yield return new WaitForSeconds(victoryDelay);
 
         victoryPanel.SetActive(true);
+        AudioManager.PlayMusic(Music.Victory);
 
         // Com al game over: fora retícula i cursor visible per poder clicar el botó.
         // També traiem les armes, perquè el clic al botó no dispari un làser.
@@ -406,6 +440,7 @@ public class GameManager : MonoBehaviour
             return;
 
         restarting = true;
+        AudioManager.StopMusic();
         StartCoroutine(RestartSequence());
     }
 

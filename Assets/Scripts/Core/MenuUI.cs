@@ -39,6 +39,7 @@ public static class MenuUI
         // Un esdeveniment nou treu també la crida a RestartGame posada a l'Inspector.
         button.onClick = new Button.ButtonClickedEvent();
         button.onClick.AddListener(action);
+        AddSounds(button);
 
         RectTransform rect = button.GetComponent<RectTransform>();
         rect.anchorMin = new Vector2(0.5f, 0.5f);
@@ -50,6 +51,31 @@ public static class MenuUI
             text.text = label;
 
         return button.gameObject;
+    }
+
+    // Sons d'un botó: un en passar-hi el ratolí o en moure's amb les fletxes, i un altre en clicar-lo.
+    // Fa servir un EventTrigger, que rep els mateixos esdeveniments que el botó.
+    public static void AddSounds(Button button)
+    {
+        if (button == null)
+            return;
+
+        button.onClick.AddListener(() => AudioManager.Play(Sfx.UiClick));
+
+        EventTrigger trigger = button.GetComponent<EventTrigger>();
+        if (trigger == null)
+            trigger = button.gameObject.AddComponent<EventTrigger>();
+        trigger.triggers.Clear();   // per si el botó és còpia d'un que ja en tenia
+        AddTrigger(trigger, EventTriggerType.PointerEnter, Sfx.UiHover);
+        AddTrigger(trigger, EventTriggerType.Move, Sfx.UiHover);
+    }
+
+    static void AddTrigger(EventTrigger trigger, EventTriggerType type, Sfx sound)
+    {
+        EventTrigger.Entry entry = new EventTrigger.Entry();
+        entry.eventID = type;
+        entry.callback.AddListener(data => AudioManager.Play(sound));
+        trigger.triggers.Add(entry);
     }
 
     public static TextMeshProUGUI CreateText(string name, Transform parent, string content, float size,

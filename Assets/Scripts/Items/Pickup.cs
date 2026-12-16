@@ -111,7 +111,7 @@ public class Pickup : MonoBehaviour
             yield return null;
         }
 
-        // Més endavant aquí hi posarem les partícules i el so.
+        // Més endavant aquí hi posarem les partícules. El so el fa cada ítem a Apply().
         Destroy(gameObject);
     }
 }

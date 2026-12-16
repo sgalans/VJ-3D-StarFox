@@ -143,5 +143,6 @@ public class ZigZagShip : MonoBehaviour
     {
         Quaternion aim = Quaternion.LookRotation(player.position - firePoint.position);
         Instantiate(projectilePrefab, firePoint.position, aim);
+        AudioManager.Play(Sfx.EnemyShot);
     }
 }

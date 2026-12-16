@@ -8,5 +8,6 @@ public class SupplyRing : Pickup
     protected override void Apply(GameObject ship)
     {
         ship.GetComponent<PlayerHealth>().AddShield(shieldAmount);
+        AudioManager.Play(Sfx.PickupShield);
     }
 }
