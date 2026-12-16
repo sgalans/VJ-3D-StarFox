@@ -106,3 +106,5 @@ MonoBehaviour:
   speed: 150
   lifetime: 2
   damage: 2
+  hitEffect: {fileID: 1236718086460754659, guid: 96d0a586650047078f58174a6ebd9ba5, type: 3}
+  blockedEffect: {fileID: 2069893944813484858, guid: fb3294a31fa5e63429123dc0b77017c9, type: 3}

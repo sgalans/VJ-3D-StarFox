@@ -98,6 +98,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::Target
   health: 2
+  deathEffect: {fileID: 506130017831231090, guid: 7aba5fbe445572a4da408867d7a21e58, type: 3}
 --- !u!114 &1612078640674922943
 MonoBehaviour:
   m_ObjectHideFlags: 0

@@ -7,6 +7,7 @@ public class Bomb : MonoBehaviour
     public float speed = 60f;          // metres per segon, més lenta que el làser
     public float explosionRadius = 15f;
     public int damage = 10;
+    public GameObject explosionEffect;   // ocupa el mateix radi que explosionRadius
 
     // Distància que pot recórrer abans d'explotar sola. La posa PlayerShooting en
     // disparar, igual a la distància fins al punt apuntat.
@@ -46,7 +47,7 @@ public class Bomb : MonoBehaviour
                 target.TakeDamage(damage);
         }
 
-        // Més endavant aquí hi posarem l'explosió (partícules) i el so.
+        Instantiate(explosionEffect, transform.position, Quaternion.identity);
         Destroy(gameObject);
     }
 

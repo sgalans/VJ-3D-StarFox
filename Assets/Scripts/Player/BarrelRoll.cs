@@ -11,6 +11,7 @@ public class BarrelRoll : MonoBehaviour
     public float rollTime = 0.5f;    // segons que dura la volta
     public float cooldown = 3f;      // segons d'espera entre una volta i la següent
     public float sideBoost = 1.5f;   // per quant es multiplica la velocitat lateral
+    public TrailRenderer[] trails;   // esteles als costats del cotxe, només mentre gira
 
     PlayerHealth playerHealth;
     bool rolling = false;
@@ -26,6 +27,7 @@ public class BarrelRoll : MonoBehaviour
     void OnDisable()
     {
         rolling = false;
+        SetTrails(false);
         model.localRotation = Quaternion.identity;
     }
 
@@ -54,6 +56,7 @@ public class BarrelRoll : MonoBehaviour
     IEnumerator Roll(float direction)
     {
         rolling = true;
+        SetTrails(true);
         playerHealth.MakeInvulnerable(rollTime);
 
         float time = 0f;
@@ -72,11 +75,28 @@ public class BarrelRoll : MonoBehaviour
 
         model.localRotation = Quaternion.identity;
         rolling = false;
+        SetTrails(false);
         nextRollTime = Time.time + cooldown;
+    }
+
+    // En apagar-les no desapareixen de cop: el tros ja dibuixat s'esvaeix sol.
+    void SetTrails(bool active)
+    {
+        for (int i = 0; i < trails.Length; i++)
+            trails[i].emitting = active;
     }
 
     public bool IsRolling()
     {
         return rolling;
+    }
+
+    // Per al HUD: part de l'espera que ja ha passat, de 0 (acabem de girar) a 1 (a punt).
+    public float GetCharge()
+    {
+        if (rolling)
+            return 0f;
+
+        return Mathf.Clamp01(1f - (nextRollTime - Time.time) / cooldown);
     }
 }

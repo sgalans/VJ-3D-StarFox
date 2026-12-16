@@ -10,6 +10,10 @@ public class Laser : MonoBehaviour
     public float lifetime = 2f;    // segons abans de desaparèixer si no toca res
     public int damage = 1;
 
+    [Header("Espurnes")]
+    public GameObject hitEffect;       // si toca una cosa que es pot destruir
+    public GameObject blockedEffect;   // si toca una cosa que no
+
     void Start()
     {
         // Si no toca res, l'esborrem al cap d'una estona perquè no se n'acumulin.
@@ -25,20 +29,29 @@ public class Laser : MonoBehaviour
         RaycastHit hit;
         if (Physics.Raycast(transform.position, transform.forward, out hit, step, Physics.DefaultRaycastLayers, QueryTriggerInteraction.Ignore))
         {
-            Hit(hit.collider);
+            Hit(hit);
             return;
         }
 
         transform.position += transform.forward * step;
     }
 
-    void Hit(Collider other)
+    void Hit(RaycastHit hit)
     {
         // Si l'objecte tocat (o algun dels seus pares) té vida, li fem mal.
         // Busquem també als pares perquè el col·lisionador pot ser en un fill del model.
-        Target target = other.GetComponentInParent<Target>();
+        Target target = hit.collider.GetComponentInParent<Target>();
+
+        // El color de les espurnes diu al jugador si val la pena continuar disparant.
+        GameObject effect = blockedEffect;
         if (target != null)
+        {
             target.TakeDamage(damage);
+            effect = hitEffect;
+        }
+
+        // hit.normal és la direcció cap enfora de la superfície, així les espurnes hi reboten.
+        Instantiate(effect, hit.point, Quaternion.LookRotation(hit.normal));
 
         Destroy(gameObject);
     }

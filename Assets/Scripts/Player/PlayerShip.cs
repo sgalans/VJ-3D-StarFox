@@ -1,5 +1,6 @@
 using UnityEngine;
 using UnityEngine.InputSystem;
+using UnityEngine.UI;
 
 // Controla la nau del jugador: moviment amb WASD dins d'un rectangle, apuntar amb
 // el ratolí i inclinació. La nau és filla del RailAnchor, per això treballem amb
@@ -21,6 +22,14 @@ public class PlayerShip : MonoBehaviour
     public float aimDistance = 60f;      // metres davant de la càmera on apuntem si no hi ha res
     public float maxAimDistance = 200f;  // fins on mirem si hi ha alguna cosa sota la retícula
 
+    [Header("Retícula")]
+    public float idleAlpha = 0.75f;      // opacitat quan no apuntem a res que es pugui destruir
+    public float targetAlpha = 0.4f;     // opacitat quan sí que hi apuntem
+    public float targetScale = 0.8f;     // mida quan hi apuntem (1 = la normal)
+    public float reticleSpeed = 10f;     // com de ràpid canvia, 10 vol dir una dècima de segon
+
+    Image reticleImage;
+    float reticleFocus = 0f;             // 0 = en repòs, 1 = sobre un objectiu
     BarrelRoll barrelRoll;
     float roll = 0f;        // inclinació lateral actual
     Vector3 aimPoint;       // punt del món on apunta el ratolí (el farem servir per disparar)
@@ -28,6 +37,7 @@ public class PlayerShip : MonoBehaviour
     void Start()
     {
         barrelRoll = GetComponent<BarrelRoll>();
+        reticleImage = reticle.GetComponent<Image>();
 
         // La retícula substitueix el cursor del sistema.
         Cursor.visible = false;
@@ -87,8 +97,7 @@ public class PlayerShip : MonoBehaviour
 
         // La retícula es dibuixa just on és el cursor (en píxels de pantalla).
         Vector2 mousePosition = mouse.position.ReadValue();
-        if (reticle != null)
-            reticle.position = mousePosition;
+        reticle.position = mousePosition;
 
         // Llancem un raig des de la càmera que passa pel cursor.
         Ray ray = cam.ScreenPointToRay(mousePosition);
@@ -97,11 +106,36 @@ public class PlayerShip : MonoBehaviour
         // làser surt de la nau i no de la càmera, si apuntéssim sempre a aimDistance
         // només encertaríem els objectes que són just a aquella distància.
         // Ignorem els triggers perquè el raig no topi amb la hitbox de la nostra nau.
+        bool onTarget = false;
         RaycastHit hit;
         if (Physics.Raycast(ray, out hit, maxAimDistance, Physics.DefaultRaycastLayers, QueryTriggerInteraction.Ignore))
+        {
             aimPoint = hit.point;
+            // Com el làser: si té vida, es pot destruir.
+            onTarget = hit.collider.GetComponentInParent<Target>() != null;
+        }
         else
+        {
             aimPoint = ray.origin + ray.direction * aimDistance;
+        }
+
+        UpdateReticle(onTarget);
+    }
+
+    // Sobre una cosa que es pot destruir, la retícula s'encongeix i es torna més
+    // transparent, perquè no tapi l'objectiu.
+    // Hi anem a poc a poc perquè no faci pampallugues si l'objectiu entra i surt.
+    void UpdateReticle(bool onTarget)
+    {
+        float goal = 0f;
+        if (onTarget)
+            goal = 1f;
+        reticleFocus = Mathf.MoveTowards(reticleFocus, goal, reticleSpeed * Time.deltaTime);
+
+        Color color = reticleImage.color;
+        color.a = Mathf.Lerp(idleAlpha, targetAlpha, reticleFocus);
+        reticleImage.color = color;
+        reticle.localScale = Vector3.one * Mathf.Lerp(1f, targetScale, reticleFocus);
     }
 
     void Rotate()
