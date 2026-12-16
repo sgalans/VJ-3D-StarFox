@@ -61,6 +61,11 @@ public class GameManager : MonoBehaviour
         PlayerShooting shooting = ship.GetComponentInChildren<PlayerShooting>(true);
         HUD.Create(fadeTransform.parent, fadeTransform.GetSiblingIndex(), this, playerHealth, shooting);
 
+        // El panell de game over apareix a poc a poc i amb el títol creixent. Ho posem abans
+        // de copiar-lo, i així el de victòria també ho té. El títol n'és el primer fill.
+        PanelFade panelFade = gameOverPanel.AddComponent<PanelFade>();
+        panelFade.title = gameOverPanel.transform.GetChild(0);
+
         gameOverPanel.SetActive(false);
         victoryPanel = CreateVictoryPanel();
 
