@@ -90,4 +90,13 @@ public class BarrelRoll : MonoBehaviour
     {
         return rolling;
     }
+
+    // Per al HUD: part de l'espera que ja ha passat, de 0 (acabem de girar) a 1 (a punt).
+    public float GetCharge()
+    {
+        if (rolling)
+            return 0f;
+
+        return Mathf.Clamp01(1f - (nextRollTime - Time.time) / cooldown);
+    }
 }

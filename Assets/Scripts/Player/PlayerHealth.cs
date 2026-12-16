@@ -11,13 +11,33 @@ public class PlayerHealth : MonoBehaviour
     public float invulnerableTime = 1f;      // segons sense rebre mal després d'un cop
     public float respawnInvulnerable = 2f;   // segons sense rebre mal en reaparèixer
     public GameObject hitEffect;             // espurnes en perdre escut
+    public float blinkTime = 0.1f;           // segons que el cotxe és visible o invisible quan parpelleja
 
     int shield;
     float invulnerableUntil = 0f;            // moment fins al qual la nau no rep mal
+    float blinkUntil = 0f;                   // moment fins al qual el cotxe parpelleja
+    MeshRenderer[] carParts;                 // les peces del model del cotxe
 
     void Start()
     {
         shield = maxShield;
+        carParts = GetComponentsInChildren<MeshRenderer>();
+    }
+
+    void Update()
+    {
+        // Mentre la nau és invulnerable per un cop, el cotxe parpelleja. Així s'entén
+        // per què pot travessar l'obstacle amb què ha xocat.
+        bool visible = true;
+        if (Time.time < blinkUntil)
+        {
+            // Repeat dona voltes de 0 a 2 * blinkTime: la primera meitat amagat, la segona visible.
+            visible = Mathf.Repeat(Time.time, 2f * blinkTime) > blinkTime;
+        }
+
+        // Amaguem només el dibuix. Si desactivéssim la nau, no es podria moure ni disparar.
+        for (int i = 0; i < carParts.Length; i++)
+            carParts[i].enabled = visible;
     }
 
     // Unity la crida quan el trigger de la nau comença a tocar un altre col·lisionador.
@@ -38,6 +58,7 @@ public class PlayerHealth : MonoBehaviour
 
         shield -= amount;
         invulnerableUntil = Time.time + invulnerableTime;
+        blinkUntil = invulnerableUntil;
 
         if (shield <= 0)
         {
@@ -54,6 +75,7 @@ public class PlayerHealth : MonoBehaviour
 
     // La crida el barrel roll perquè la nau no rebi mal mentre gira. Amb Max no escurcem
     // mai una invulnerabilitat més llarga, com la de quan la nau reapareix.
+    // Aquí el cotxe no parpelleja, perquè el gir ja es veu prou.
     public void MakeInvulnerable(float seconds)
     {
         invulnerableUntil = Mathf.Max(invulnerableUntil, Time.time + seconds);
@@ -72,6 +94,7 @@ public class PlayerHealth : MonoBehaviour
     {
         shield = maxShield;
         invulnerableUntil = Time.time + respawnInvulnerable;
+        blinkUntil = invulnerableUntil;
     }
 
     // Per al HUD i per als objectes recollibles.

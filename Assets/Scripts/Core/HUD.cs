@@ -2,8 +2,8 @@ using TMPro;
 using UnityEngine;
 using UnityEngine.UI;
 
-// HUD de la partida, a la cantonada de dalt a l'esquerra: un escut amb la barra al costat
-// i, a sota, la vida i la bomba, cadascuna amb el seu número. Les icones són models 3D
+// HUD de la partida, a la cantonada de dalt a l'esquerra: un escut amb la barra al costat,
+// una barra més fina que diu quan es pot tornar a fer el barrel roll i, a sota, la vida i la bomba, cadascuna amb el seu número. Les icones són models 3D
 // que giren endavant i enrere (els dibuixa HUDModels).
 // No és a l'escena: el crea el GameManager en començar la partida, dins del mateix
 // Canvas que la imatge del fos, igual que el cartell de checkpoint.
@@ -20,6 +20,8 @@ public class HUD : MonoBehaviour
     const float iconSize = 32f;
     const float barWidth = 150f;
     const float barHeight = 10f;
+    const float rollBarHeight = 5f;      // la del barrel roll, més fina que la de l'escut
+    const float rollBarGap = 4f;         // espai entre les dues barres
     const float rowGap = 8f;             // espai entre la fila de l'escut i la de vides i bombes
     const float numberSize = 20f;        // mida de la lletra dels números
 
@@ -33,10 +35,13 @@ public class HUD : MonoBehaviour
     GameManager gameManager;
     PlayerHealth playerHealth;
     PlayerShooting playerShooting;
+    BarrelRoll barrelRoll;
 
     RectTransform barFill;               // part de la barra que mostra l'escut que queda
     RectTransform barTrail;              // part blanca darrere que mostra l'escut que s'acaba de perdre
     Image barFillImage;
+    RectTransform rollFill;              // part de l'espera del barrel roll que ja ha passat
+    Image rollFillImage;
     HUDModels models;
     RawImage shieldIcon;
     RawImage livesIcon;
@@ -72,6 +77,7 @@ public class HUD : MonoBehaviour
         hud.gameManager = gameManager;
         hud.playerHealth = playerHealth;
         hud.playerShooting = playerShooting;
+        hud.barrelRoll = playerHealth.GetComponent<BarrelRoll>();   // és a la mateixa nau
         hud.Build();
         return hud;
     }
@@ -96,6 +102,15 @@ public class HUD : MonoBehaviour
         barFill = CreateBarPart("Fill", barBack);
         barFillImage = CreateImage(barFill.gameObject, fullColor);
 
+        // Just a sota, la barra del barrel roll.
+        float rollY = barY - barHeight - rollBarGap;
+        RectTransform rollBack = CreateRect("RollBar", transform, new Vector2(barX, rollY),
+                                            new Vector2(barWidth, rollBarHeight));
+        CreateImage(rollBack.gameObject, new Color(0f, 0f, 0f, 0.6f));
+
+        rollFill = CreateBarPart("Fill", rollBack);
+        rollFillImage = CreateImage(rollFill.gameObject, gold);
+
         // Fila de sota: icona de vides amb el número i icona de bombes amb el número.
         float row2 = row1 - iconSize - rowGap;
         livesIcon = CreateIcon("LivesIcon", HUDModels.Life, new Vector2(margin, row2));
@@ -119,6 +134,7 @@ public class HUD : MonoBehaviour
             return;
 
         UpdateShield();
+        UpdateRoll();
         UpdateLives();
         UpdateBombs();
     }
@@ -156,6 +172,19 @@ public class HUD : MonoBehaviour
         }
         barFillImage.color = color;
         shieldIcon.color = iconColor;
+    }
+
+    // La barra es buida en girar i s'omple durant l'espera. És grisa mentre no es pot girar
+    // i daurada quan ja es pot.
+    void UpdateRoll()
+    {
+        float charge = barrelRoll.GetCharge();
+        SetBarWidth(rollFill, charge);
+
+        if (charge < 1f)
+            rollFillImage.color = emptyColor;
+        else
+            rollFillImage.color = gold;
     }
 
     void UpdateLives()
