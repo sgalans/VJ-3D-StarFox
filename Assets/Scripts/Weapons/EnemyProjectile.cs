@@ -10,6 +10,7 @@ public class EnemyProjectile : MonoBehaviour
     public float lifetime = 4f;
     public int damage = 10;
     public GameObject hitEffect;      // espurnes en tocar la nau o qualsevol cosa sòlida
+    public GameObject bounceEffect;   // espurnes en rebotar al barrel roll
     public float bounceSpeed = 200f;  // quan rebota surt més ràpid, perquè es vegi el cop
 
     bool bounced = false;
@@ -47,6 +48,7 @@ public class EnemyProjectile : MonoBehaviour
 
             if (player.GetComponent<BarrelRoll>().IsRolling())
             {
+                Instantiate(bounceEffect, hit.point, Quaternion.LookRotation(hit.normal));
                 Bounce(player.transform);
                 return true;
             }

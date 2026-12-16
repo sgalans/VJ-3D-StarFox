@@ -21,6 +21,7 @@ public class GameManager : MonoBehaviour
     [Header("Referències")]
     public RailMover railMover;
     public GameObject ship;              // el PlayerShip
+    public GameObject shipExplosion;     // partícules de quan la nau és destruïda
     public PlayerHealth playerHealth;
     public LevelSpawner levelSpawner;
     public Image fadeImage;              // imatge negra que tapa tota la pantalla
@@ -245,8 +246,8 @@ public class GameManager : MonoBehaviour
     // Corrutina: es pot aturar amb yield i continuar més tard sense bloquejar el joc.
     IEnumerator DeathSequence()
     {
-        // La nau desapareix i el raïl s'atura.
-        // Més endavant aquí hi posarem l'explosió i el so.
+        // La nau esclata i el raïl s'atura.
+        Instantiate(shipExplosion, ship.transform.position, Quaternion.identity);
         ship.SetActive(false);
         ship.GetComponent<PlayerShooting>().ResetWeapons();   // en morir es perden les millores
         railMover.moving = false;

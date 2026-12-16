@@ -10,6 +10,7 @@ public class PlayerHealth : MonoBehaviour
     public int maxShield = 100;
     public float invulnerableTime = 1f;      // segons sense rebre mal després d'un cop
     public float respawnInvulnerable = 2f;   // segons sense rebre mal en reaparèixer
+    public GameObject hitEffect;             // espurnes en perdre escut
 
     int shield;
     float invulnerableUntil = 0f;            // moment fins al qual la nau no rep mal
@@ -42,6 +43,12 @@ public class PlayerHealth : MonoBehaviour
         {
             shield = 0;
             gameManager.PlayerDestroyed();
+        }
+        else
+        {
+            // Les fem filles de la nau perquè avancin amb ella. Si no, quedarien enrere
+            // i gairebé no es veurien.
+            Instantiate(hitEffect, transform.position, transform.rotation, transform);
         }
     }
 

@@ -107,4 +107,5 @@ MonoBehaviour:
   lifetime: 4
   damage: 10
   hitEffect: {fileID: 5193691871589927364, guid: 1e864978a0189844ab2eff089d0bdc39, type: 3}
+  bounceEffect: {fileID: 7666241543353143976, guid: 3cd8ef1d3bbb09047b6373995055b036, type: 3}
   bounceSpeed: 200
