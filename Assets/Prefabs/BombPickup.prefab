@@ -51,6 +51,7 @@ MonoBehaviour:
   jumpTime: 0.4
   collectTime: 0.3
   lifetime: 10
+  collectEffect: {fileID: 6949593050894521163, guid: f2aa8cc02c3f85941ab5095261e76c57, type: 3}
   maxX: 8
   maxY: 4
 --- !u!135 &7900000000000000004

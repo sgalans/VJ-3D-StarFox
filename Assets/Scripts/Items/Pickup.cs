@@ -11,6 +11,7 @@ public class Pickup : MonoBehaviour
     public float jumpTime = 0.4f;     // segons que dura el bot
     public float collectTime = 0.3f;  // segons que triga a anar cap a la nau
     public float lifetime = 10f;      // si no es recull, s'esborra quan ja ha quedat enrere
+    public GameObject collectEffect;  // espurnes en arribar a la nau, d'un color diferent per a cada ítem
 
     [Header("Zona on arriba la nau")]
     public float maxX = 8f;           // una mica menys que els límits de la nau (10 i 6)
@@ -111,7 +112,11 @@ public class Pickup : MonoBehaviour
             yield return null;
         }
 
-        // Més endavant aquí hi posarem les partícules i el so.
+        // Filles de la nau perquè avancin amb ella. Si l'acaben de destruir està desactivada,
+        // i les espurnes sortirien en reaparèixer.
+        if (ship.gameObject.activeInHierarchy)
+            Instantiate(collectEffect, ship.position, ship.rotation, ship);
+
         Destroy(gameObject);
     }
 }

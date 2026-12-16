@@ -74,7 +74,11 @@ MonoBehaviour:
   swingTime: 0.9
   swingAngle: 45
   secondMaceDelay: 0.9
-  deathTime: 2.5
+  smallExplosion: {fileID: 3370471881509668985, guid: 83b0b0ce76e89fa4da1ab1bc755bb57a, type: 3}
+  bigExplosion: {fileID: 5230137944633274105, guid: bba23735d5c0a754188293b4c2e2c4c2, type: 3}
+  smallExplosions: 8
+  explosionInterval: 0.2
+  shrinkTime: 0.3
 --- !u!1 &7200000000000007091
 GameObject:
   m_ObjectHideFlags: 0
@@ -284,6 +288,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::Target
   health: 40
+  deathEffect: {fileID: 4327804756873478925, guid: 52d8836cd8b91cc4c8d15b12826f6cc7, type: 3}
 --- !u!1 &7200000000000021273
 GameObject:
   m_ObjectHideFlags: 0
@@ -442,6 +447,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::Target
   health: 40
+  deathEffect: {fileID: 4327804756873478925, guid: 52d8836cd8b91cc4c8d15b12826f6cc7, type: 3}
 --- !u!1 &7200000000000029377
 GameObject:
   m_ObjectHideFlags: 0
@@ -629,6 +635,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::Target
   health: 25
+  deathEffect: {fileID: 3370471881509668985, guid: 83b0b0ce76e89fa4da1ab1bc755bb57a, type: 3}
 --- !u!114 &7200000000000038494
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -832,6 +839,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::Target
   health: 25
+  deathEffect: {fileID: 3370471881509668985, guid: 83b0b0ce76e89fa4da1ab1bc755bb57a, type: 3}
 --- !u!114 &7200000000000048624
 MonoBehaviour:
   m_ObjectHideFlags: 0

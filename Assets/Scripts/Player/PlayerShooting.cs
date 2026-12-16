@@ -95,7 +95,6 @@ public class PlayerShooting : MonoBehaviour
     {
         if (laserLevel < 2)
             laserLevel++;
-        Debug.Log("Nivell del làser: " + laserLevel);   // provisional, fins que fem el HUD
     }
 
     // La crida l'ítem de bomba extra.
@@ -103,7 +102,6 @@ public class PlayerShooting : MonoBehaviour
     {
         if (bombs < maxBombs)
             bombs++;
-        Debug.Log("Bombes: " + bombs);   // provisional, fins que fem el HUD
     }
 
     // La crida el GameManager quan la nau és destruïda. Es perden les millores del làser

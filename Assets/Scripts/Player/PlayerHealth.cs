@@ -85,7 +85,6 @@ public class PlayerHealth : MonoBehaviour
     public void AddShield(int amount)
     {
         shield = Mathf.Min(shield + amount, maxShield);
-        Debug.Log("Escut: " + shield);   // provisional, fins que fem el HUD
     }
 
     // El GameManager la crida quan la nau reapareix després de perdre una vida.
