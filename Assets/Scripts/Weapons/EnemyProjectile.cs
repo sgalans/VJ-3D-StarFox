@@ -6,10 +6,12 @@ using UnityEngine;
 // Si la nau està fent un barrel roll, el tret hi rebota i ja no fa mal.
 public class EnemyProjectile : MonoBehaviour
 {
-    public float speed = 40f;      // més lent que el làser perquè el jugador el pugui esquivar
+    public float speed = 150f;     // igual de ràpid que el làser de la nau
     public float lifetime = 4f;
     public int damage = 10;
-    public float bounceSpeed = 80f;   // quan rebota surt més ràpid, perquè es vegi el cop
+    public GameObject hitEffect;      // espurnes en tocar la nau o qualsevol cosa sòlida
+    public GameObject bounceEffect;   // espurnes en rebotar al barrel roll
+    public float bounceSpeed = 200f;  // quan rebota surt més ràpid, perquè es vegi el cop
 
     bool bounced = false;
 
@@ -27,7 +29,7 @@ public class EnemyProjectile : MonoBehaviour
         RaycastHit hit;
         if (Physics.Raycast(transform.position, transform.forward, out hit, step, Physics.DefaultRaycastLayers, QueryTriggerInteraction.Collide))
         {
-            if (Hit(hit.collider))
+            if (Hit(hit))
                 return;
         }
 
@@ -35,9 +37,9 @@ public class EnemyProjectile : MonoBehaviour
     }
 
     // Retorna true si el tret s'ha destruït o ha canviat de direcció.
-    bool Hit(Collider other)
+    bool Hit(RaycastHit hit)
     {
-        PlayerHealth player = other.GetComponentInParent<PlayerHealth>();
+        PlayerHealth player = hit.collider.GetComponentInParent<PlayerHealth>();
         if (player != null)
         {
             // Un tret que ja ha rebotat no pot tornar a tocar la nau.
@@ -46,24 +48,31 @@ public class EnemyProjectile : MonoBehaviour
 
             if (player.GetComponent<BarrelRoll>().IsRolling())
             {
+                Instantiate(bounceEffect, hit.point, Quaternion.LookRotation(hit.normal));
                 Bounce(player.transform);
                 return true;
             }
 
             player.TakeDamage(damage);
-            Destroy(gameObject);
+            Explode(hit);
             return true;
         }
 
         // Els altres triggers (per exemple, objectes recollibles) no l'aturen,
         // però sí qualsevol cosa sòlida com un edifici.
-        if (!other.isTrigger)
+        if (!hit.collider.isTrigger)
         {
-            Destroy(gameObject);
+            Explode(hit);
             return true;
         }
 
         return false;
+    }
+
+    void Explode(RaycastHit hit)
+    {
+        Instantiate(hitEffect, hit.point, Quaternion.LookRotation(hit.normal));
+        Destroy(gameObject);
     }
 
     // El tret surt cap endavant i amunt, una mica a l'atzar cap a un costat, perquè

@@ -101,6 +101,11 @@ public class MainMenu : MonoBehaviour
                                                 new Vector2(0f, -230f), HidePanels);
         creditsPanel.SetActive(false);
 
+        // Fos curt en canviar entre els botons i els panells, perquè no canviïn de cop.
+        mainButtons.AddComponent<PanelFade>().fadeTime = 0.2f;
+        controlsPanel.AddComponent<PanelFade>().fadeTime = 0.2f;
+        creditsPanel.AddComponent<PanelFade>().fadeTime = 0.2f;
+
         MenuUI.Select(playButton);
     }
 

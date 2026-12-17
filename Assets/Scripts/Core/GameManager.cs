@@ -21,6 +21,7 @@ public class GameManager : MonoBehaviour
     [Header("Referències")]
     public RailMover railMover;
     public GameObject ship;              // el PlayerShip
+    public GameObject shipExplosion;     // partícules de quan la nau és destruïda
     public PlayerHealth playerHealth;
     public LevelSpawner levelSpawner;
     public Image fadeImage;              // imatge negra que tapa tota la pantalla
@@ -62,6 +63,11 @@ public class GameManager : MonoBehaviour
         // El HUD també, per sota del fos. Les bombes les porta PlayerShooting, que és a la nau.
         PlayerShooting shooting = ship.GetComponentInChildren<PlayerShooting>(true);
         HUD.Create(fadeTransform.parent, fadeTransform.GetSiblingIndex(), this, playerHealth, shooting);
+
+        // El panell de game over apareix a poc a poc i amb el títol creixent. Ho posem abans
+        // de copiar-lo, i així el de victòria també ho té. El títol n'és el primer fill.
+        PanelFade panelFade = gameOverPanel.AddComponent<PanelFade>();
+        panelFade.title = gameOverPanel.transform.GetChild(0);
 
         gameOverPanel.SetActive(false);
         victoryPanel = CreateVictoryPanel();
@@ -271,8 +277,8 @@ public class GameManager : MonoBehaviour
     // Corrutina: es pot aturar amb yield i continuar més tard sense bloquejar el joc.
     IEnumerator DeathSequence()
     {
-        // La nau desapareix i el raïl s'atura.
-        // Més endavant aquí hi posarem l'explosió (partícules).
+        // La nau esclata i el raïl s'atura.
+        Instantiate(shipExplosion, ship.transform.position, Quaternion.identity);
         ship.SetActive(false);
         AudioManager.Play(Sfx.PlayerExplosion);
         ship.GetComponent<PlayerShooting>().ResetWeapons();   // en morir es perden les millores

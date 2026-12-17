@@ -40,7 +40,11 @@ public class Boss : MonoBehaviour
     public float secondMaceDelay = 0.9f; // segons entre el cop d'un mazo i el de l'altre
 
     [Header("Mort")]
-    public float deathTime = 2.5f;
+    public GameObject smallExplosion;    // surten unes quantes seguides per tot el cos
+    public GameObject bigExplosion;      // l'última, que el fa desaparèixer
+    public int smallExplosions = 8;
+    public float explosionInterval = 0.2f;   // segons entre una i la següent
+    public float shrinkTime = 0.3f;          // segons que triga a encongir-se al final
 
     Transform player;
     RailMover railMover;
@@ -335,7 +339,8 @@ public class Boss : MonoBehaviour
 
     // ---------- Mort ----------
 
-    // Provisional: s'encongeix fins a desaparèixer. Més endavant s'hi posarà l'explosió (partícules).
+    // Unes quantes explosions petites per tot el cos i una de gran al final, que tapa
+    // com s'encongeix.
     IEnumerator Die()
     {
         // Avisem el GameManager de seguida, perquè la nau ja no pugui perdre vides
@@ -350,11 +355,22 @@ public class Boss : MonoBehaviour
         for (int i = 0; i < colliders.Length; i++)
             colliders[i].enabled = false;
 
+        for (int i = 0; i < smallExplosions; i++)
+        {
+            // Un punt a l'atzar del cos, en metres des del centre del boss. La Z és sempre
+            // per davant, perquè el cos no tapi l'explosió.
+            Vector3 point = new Vector3(Random.Range(-5f, 5f), Random.Range(-5f, 10f), 5f);
+            Instantiate(smallExplosion, transform.TransformPoint(point), Quaternion.identity);
+            yield return new WaitForSeconds(explosionInterval);
+        }
+
+        Instantiate(bigExplosion, transform.position, Quaternion.identity);
+
         float time = 0f;
-        while (time < deathTime)
+        while (time < shrinkTime)
         {
             time += Time.deltaTime;
-            transform.localScale = Vector3.one * Mathf.SmoothStep(1f, 0f, time / deathTime);
+            transform.localScale = Vector3.one * Mathf.SmoothStep(1f, 0f, time / shrinkTime);
             yield return null;
         }
 
