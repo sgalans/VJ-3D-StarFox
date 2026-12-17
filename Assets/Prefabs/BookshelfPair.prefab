@@ -87,7 +87,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 8287025574405490215, guid: 86f275d794be69c4b944fb37c70a15c9, type: 3}
       propertyPath: timeOffset
-      value: 0.25
+      value: 0.15
       objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []

@@ -61,13 +61,13 @@ Una entrada per funcionalitat: què fa, com funciona i quines decisions s'han pr
 ## Nau enemiga que fa ziga-zaga
 
 - **Què fa:** tercer enemic. Quan el jugador s'apropa, es col·loca uns 45 m davant seu i l'acompanya pel raïl movent-se de costat a costat mentre li dispara. Al cap de 8 segons, o si el jugador mor, marxa endavant i desapareix. Té 2 punts de vida.
-- **Com funciona:** `ZigZagShip` és una màquina d'estats amb tres estats (esperant, fent ziga-zaga i marxant). En activar-se es fa filla de l'objecte que recorre el raïl, com la nau del jugador, i així avança amb ell també a les corbes movent-se només en coordenades locals. La posició lateral segueix una ona (`Mathf.Sin`) i la inclinació segueix la velocitat d'aquesta ona (`Mathf.Cos`), de manera que s'inclina més quan creua el centre i gens als extrems. S'hi acosta amb `Vector3.MoveTowards` perquè no faci salts.
+- **Com funciona:** `ZigZagShip` és una màquina d'estats amb tres estats (esperant, fent ziga-zaga i marxant). En activar-se es fa filla de l'objecte que recorre el raïl, com la nau del jugador, i així avança amb ell. La posició que busca és el punt del raïl que hi ha 45 m més endavant, i per això a les corbes segueix el camí i no travessa les parets del castell. La posició lateral segueix una ona (`Mathf.Sin`) i la inclinació segueix la velocitat d'aquesta ona (`Mathf.Cos`), de manera que s'inclina més quan creua el centre i gens als extrems. S'hi acosta amb `Vector3.MoveTowards` perquè no faci salts.
 - **Decisions:** els tres enemics tenen comportaments clarament diferents: un passa recte, un és fix i gira, i aquest acompanya el jugador amb un patró de moviment. Com que es mou contínuament i és més difícil d'encertar, té menys vida que els altres. En marxar es deslliga del raïl perquè, si el jugador reapareix i el raïl salta, la nau no salti amb ell.
 
 ## Obstacles a esquivar
 
-- **Què fa:** llibreries encantades que van i venen de costat a costat i tapen part de l'espai on es pot moure la nau. N'hi ha en set punts de la part del castell. En cinc n'hi ha dues, una a sobre de l'altra i una mica desfasades, i en els altres dos només n'hi ha una, a la part de dalt o a la de baix. Si la nau hi xoca perd 25 punts d'escut. Els làsers s'hi aturen però no els fan res.
-- **Com funciona:** `MovingObstacle` mou l'objecte al voltant de la seva posició inicial seguint una ona (`Mathf.Sin`), sobre un eix local de l'obstacle. Hi ha dos prefabs, un amb una sola llibreria i un altre amb dues que tenen un desfasament diferent. El mal el fa el mateix `DamageOnContact` que fan servir els enemics. Porten un `Rigidbody` cinemàtic perquè són col·lisionadors que es mouen.
+- **Què fa:** llibreries encantades que van i venen de costat a costat i tapen part de l'espai on es pot moure la nau. N'hi ha per tota la part del castell, soles, dobles (una a sobre de l'altra) o quàdruples. A la biblioteca n'hi ha onze de seguides que es mouen com una ona. Si la nau hi xoca perd 25 punts d'escut. Els làsers s'hi aturen però no els fan res.
+- **Com funciona:** `MovingObstacle` mou l'objecte al voltant de la seva posició inicial seguint una ona (`Mathf.Sin`), sobre un eix local de l'obstacle. Hi ha tres prefabs, amb una, dues o quatre llibreries. A la llista del `LevelSpawner` es pot donar un desfasament (`timeOffset`) a cada una perquè no es moguin totes alhora. El mal el fa el mateix `DamageOnContact` que fan servir els enemics. Porten un `Rigidbody` cinemàtic perquè són col·lisionadors que es mouen.
 - **Decisions:** no tenen `Target` perquè la gràcia és esquivar-les, no destruir-les. El moviment amb sinus frena als extrems, i així el jugador pot llegir quan li toca passar. Al principi era una sola paret gran i llisa. Es va canviar per llibreries més petites perquè encaixen amb la màgia i perquè, combinant-ne dues, es poden fer passos diferents sense codi nou. També hi havia una hèlix que girava, però es va descartar perquè no encaixava amb la temàtica.
 
 ## Model de la nau: cotxe volador encantat
@@ -126,7 +126,7 @@ Una entrada per funcionalitat: què fa, com funciona i quines decisions s'han pr
 
 ## Escales que giren
 
-- **Què fa:** quatre escales de pedra repartides pel castell que giren 90 graus sobre la seva base, s'esperen un moment i tornen. En una posició queden paral·leles al camí i en l'altra el tallen. Es poden esquivar passant per sota de la part alta o per sobre de la part baixa. Si s'hi xoca es perden 20 punts d'escut.
+- **Què fa:** escales de pedra repartides pel castell que giren 90 graus sobre la seva base, s'esperen un moment i tornen. En una posició queden paral·leles al camí i en l'altra el tallen. Es poden esquivar passant per sota de la part alta o per sobre de la part baixa. Si s'hi xoca es perden 20 punts d'escut.
 - **Com funciona:** la base és un model quiet, i l'escala i la seva hitbox són filles d'un objecte buit que fa d'eix. `RotatingStairs` fa girar aquest eix amb una corrutina que es repeteix: espera, gir, espera i tornada. La hitbox és una capsa inclinada com els esglaons.
 - **Decisions:** el gir arrenca i frena a poc a poc perquè l'escala sembli pesada i el jugador vegi venir el moviment. Entre gir i gir hi ha una pausa perquè doni temps de decidir per on passar. Van alternant de costat amb el mateix prefab, canviant-ne només la rotació.
 
@@ -203,9 +203,15 @@ Una entrada per funcionalitat: què fa, com funciona i quines decisions s'han pr
 
 ## Ambientació: ciutat i bosc
 
-- **Què fa:** el nivell explica un viatge. El primer quart passa per una ciutat (metres 0 a 1565) i el segon per un bosc amb arbres, roques i ponts (1575 a 3175), amb el terra verd. La resta del recorregut encara no té decoració.
+- **Què fa:** el nivell explica un viatge. El primer quart passa per una ciutat (metres 0 a 1565) i el segon per un bosc amb arbres, roques i ponts (1575 a 3175), amb el terra verd. La resta del recorregut passa per dins d'un castell.
 - **Com funciona:** `TreeRow` omple els dos costats d'un tros del raïl com fa `BuildingRow`, però tria a l'atzar un model d'una llista i li dona una rotació i una mida diferents. Es fa servir dues vegades, una per als arbres i una per a les roques. Té una llista de forats, que són els metres on hi ha un pont, perquè cap arbre el travessi. El terra del bosc és un segon pla amb un altre material.
 - **Decisions:** abans hi havia edificis durant tot el recorregut i les seccions s'assemblaven massa entre elles. El canvi d'escenari coincideix amb el final d'una corba, i així el jugador descobreix el bosc en sortir del gir. Els arbres no tenen col·lisió perquè són fora de l'abast de la nau.
+
+## Ambientació: castell
+
+- **Què fa:** el tercer tram del nivell (metres 3175 a 5889) és un castell. En sortir del bosc es veu una muralla amb una porta, i quan el jugador s'hi acosta les reixes pugen. Es travessa un pati amb torxes i s'entra al castell per un arc. A dins hi ha tres zones: un passadís amb torxes i estendards, una biblioteca amb prestatges a les parets i un gran saló més alt amb finestrals. L'última corba és buida, per descansar, i en sortir es troba de cop el pont del boss.
+- **Com funciona:** `CastleCorridor` construeix el passadís en començar la partida. Avança pel raïl cada 12 m, calcula un punt a 14 m a cada costat i posa una paret entre cada punt i el següent, estirada fins a la distància que hi ha entre tots dos. Cada 24 m hi afegeix dues columnes i una biga. `CastleDecoration` repeteix un prefab a les dues parets cada tants metres, i es fa servir una vegada per a cada tipus de decoració. La muralla, el pati i la façana són un sol prefab (`CastleEntrance`) posat a l'escena. `CastleGate` mou les reixes segons la distància al jugador.
+- **Decisions:** el passadís es crea per codi perquè té més de mil peces i segueix sis corbes, mentre que l'entrada és única i es pot retocar a mà. Mesurar la paret de punt a punt evita els forats a la banda de fora de les corbes. Es va partir en tres zones perquè més d'un minut i mig de passadís igual es feia monòton. Les parets són fora de l'abast de la nau i no fan mal, però aturen els trets. Al principi el castell s'acabava abans de l'última corba, i es va allargar perquè el pont del boss sigui una sorpresa.
 
 ## Vista del nivell a l'editor
 

@@ -111,7 +111,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::MovingObstacle
   localAxis: {x: 1, y: 0, z: 0}
   distance: 8
-  speed: 0.5
+  speed: 1
   timeOffset: 0
 --- !u!1001 &4666078185507133136
 PrefabInstance:

@@ -11,6 +11,8 @@ Tots els recursos externs que fa servir el projecte. Aquesta llista va a la bibl
 | Llanterna negra del pont final: model "Lantern_1" del paquet "Animated Candles Lanterns", de PolyKebap (sense l'script ni el shader que portava) | `Assets/PolyKebap/` | https://assetstore.unity.com/packages/3d/props/animated-candles-lanterns-358032 | Standard Unity Asset Store EULA: es pot fer servir dins del joc, però no redistribuir els models per separat |
 | Cristall del Laser upgrade i bomba de la Bomba extra: models "Ruby" i "Bomb" del paquet "Simple Gems and Items Ultimate Animated Customizable Pack", de BenjaTheMaker (només els models i la textura de colors, sense l'script que portava) | `Assets/BTM_Assets/` | https://assetstore.unity.com/packages/3d/props/simple-gems-and-items-ultimate-animated-customizable-pack-73764 | Standard Unity Asset Store EULA: es pot fer servir dins del joc, però no redistribuir els models per separat |
 | Cotxe del jugador: model "car_blue" del paquet "Low Poly Free Vehicles Pack", de Palmov Island (model, material i textura, sense els col·lisionadors) | `Assets/Palmov Island/` | https://assetstore.unity.com/packages/3d/vehicles/low-poly-free-vehicles-pack-228368 | Standard Unity Asset Store EULA: es pot fer servir dins del joc, però no redistribuir els models per separat |
+| Muralla, porta, torres i torxes del castell: "Castle Pack by ProGru" (només les peces que es fan servir) | `Assets/CastlePack/` | https://assetstore.unity.com/packages/3d/environments/castle-pack-by-progru-185976 | Standard Unity Asset Store EULA: es pot fer servir dins del joc, però no redistribuir els models per separat |
+| Parets, columnes, arc i rajoles de l'interior del castell: "Dungeon Modular Pack" (només les peces que es fan servir, sense el shader que portava) | `Assets/DungeonModularPack/` | https://assetstore.unity.com/packages/3d/environments/dungeons/dungeon-modular-pack-295430 | Standard Unity Asset Store EULA: es pot fer servir dins del joc, però no redistribuir els models per separat |
 
 Quan s'afegeixi un asset nou, s'hi ha d'afegir una fila.
 
@@ -23,6 +25,7 @@ Quan s'afegeixi un asset nou, s'hi ha d'afegir una fila.
 | Mag dret amb vareta (torreta) | `Assets/Models/EnemyStandingMage/EnemyStandingMage.fbx` | Modelat per nosaltres amb Blender i exportat a FBX |
 | Barril de fusta (obstacle destructible) | `Assets/Models/TargetBarrel/Barrel.fbx` | Modelat per nosaltres amb Blender i exportat a FBX |
 | Caixa de fusta (obstacle destructible) | `Assets/Models/TargetBox/Box.fbx` | Modelat per nosaltres amb Blender i exportat a FBX |
+| Estendards i finestrals del castell | `Assets/Prefabs/CastleBanner.prefab`, `CastleWindow.prefab` | Fets a Unity amb cubs i materials de color pla |
 
 ## Documentació consultada
 

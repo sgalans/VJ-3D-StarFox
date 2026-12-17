@@ -11,6 +11,7 @@ public class LevelObject
     public float y;            // alçada: 0 és la del raïl i -10 és el terra
     public float rotation;     // graus de gir: 0 = de cara al jugador, com un rellotge si és positiu
     public GameObject item;    // ítem que deixa en morir (només enemics), buit si no en deixa cap
+    public float timeOffset;   // segons d'avantatge del moviment (només els que van i venen), per dessincronitzar-los
 }
 
 // Crea els enemics i els obstacles del nivell a partir d'una llista.
@@ -52,6 +53,12 @@ public class LevelSpawner : MonoBehaviour
         Target target = created.GetComponent<Target>();
         if (target != null)
             target.item = levelObject.item;
+
+        // Si va i ve, li sumem el seu desfasament. Un prefab pot tenir diverses peces
+        // que es mouen (les llibreries dobles), i així totes conserven el que ja tenien.
+        MovingObstacle[] moving = created.GetComponentsInChildren<MovingObstacle>();
+        for (int i = 0; i < moving.Length; i++)
+            moving[i].timeOffset += levelObject.timeOffset;
     }
 
     // L'orientació del raïl en aquell punt, amb mitja volta perquè l'objecte
