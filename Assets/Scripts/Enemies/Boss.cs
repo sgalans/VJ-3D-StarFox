@@ -6,10 +6,16 @@ using UnityEngine;
 //   1. Persecució: fuig disparant, més a poc a poc que la nau, fins que l'atrapem.
 //   2. Surt un orbe i cal destruir-lo.
 //   3. Surt el segon orbe, i les ràfegues són més llargues.
-//   4. S'encenen els ulls i també ataca amb un mazo.
-//   5. Quan perd un ull, ataca amb els dos mazos seguits.
-// La vida la porten els orbes i els ulls, cadascun amb el seu component Target.
+//   4. Surt un tercer orbe que vola per davant del boss, i cal seguir-lo amb la mira.
+//   5. S'encenen els ulls i també ataca amb un mazo.
+//   6. Quan perd un ull, ataca amb els dos mazos seguits.
+//   7. Sense ulls, el medalló es torna daurat i és l'últim punt feble. Dispara en
+//      ventall i sempre ataca amb els dos mazos.
+// La vida la porten els orbes (també el que vola), els ulls i la gemma del medalló, cadascun amb el seu
+// component Target.
 // El mal dels mazos el fa el seu component DamageOnContact.
+// Els trets surten del medalló que porta al coll (BossMedallion), que s'encén abans
+// de cada ràfega perquè el jugador sàpiga d'on vindran i quan.
 public class Boss : MonoBehaviour
 {
     [Header("Persecució")]
@@ -19,17 +25,21 @@ public class Boss : MonoBehaviour
 
     [Header("Punts febles")]
     public Target[] orbs;                // surten d'un en un
+    public Target floatingOrb;           // el que vola (FloatingOrb), surt després dels altres
     public Target[] eyes;                // surten tots dos alhora
     public float pauseTime = 2f;         // segons de descans entre fases
     public float appearTime = 0.8f;      // segons que triga a créixer un orbe o un ull
 
     [Header("Ràfegues")]
     public GameObject projectilePrefab;
-    public Transform firePoint;
+    public BossMedallion medallion;      // d'on surten els trets
     public float shotInterval = 0.25f;   // segons entre els trets d'una ràfega
     public float attackWait = 1.2f;      // segons entre atac i atac
+    public float chargeTime = 0.5f;      // part de l'espera en què el medalló s'encén per avisar
     public int firstShots = 4;           // trets per ràfega fins al primer orbe
     public int secondShots = 6;          // trets per ràfega a partir del segon
+    public int fanShots = 3;             // trets que surten alhora a l'última fase, en ventall
+    public float fanAngle = 10f;         // graus entre dos trets del ventall
 
     [Header("Cop de mazo")]
     public Transform leftMace;
@@ -50,7 +60,7 @@ public class Boss : MonoBehaviour
     RailMover railMover;
     Vector3 startPosition;
     bool fighting = false;
-    int phase = 0;               // 0: primer orbe, 1: segon orbe, 2: ulls
+    int phase = 0;               // 0: primer orbe, 1: segon orbe i el que vola, 2: ulls, 3: medalló
     bool resting = false;        // true durant el descans entre fases, quan no ataca
     bool rightMaceTurn = true;   // a quin mazo li toca picar
 
@@ -61,10 +71,13 @@ public class Boss : MonoBehaviour
         // Els punts febles comencen amagats, perquè encara no s'hi pugui disparar.
         HideAll(orbs);
         HideAll(eyes);
+        floatingOrb.gameObject.SetActive(false);
 
         // En destruir un orbe o un ull sona un so més fort que el d'un enemic normal.
         SetDeathSound(orbs);
         SetDeathSound(eyes);
+        floatingOrb.deathSound = Sfx.BossWeakPointDestroyed;
+        medallion.GemTarget().deathSound = Sfx.BossWeakPointDestroyed;
 
         // Com els altres enemics, busquem el jugador per l'etiqueta. El raïl és el seu pare.
         GameObject playerObject = GameObject.FindWithTag("Player");
@@ -172,6 +185,16 @@ public class Boss : MonoBehaviour
 
         resting = true;
         yield return new WaitForSeconds(pauseTime);
+        resting = false;
+
+        // Orbe que vola. Els atacs són els mateixos que amb el segon orbe: la dificultat
+        // és seguir-lo.
+        yield return StartCoroutine(Appear(floatingOrb.transform));
+        while (floatingOrb != null)
+            yield return null;
+
+        resting = true;
+        yield return new WaitForSeconds(pauseTime);
 
         // S'encenen els dos ulls alhora, per això el primer no l'esperem.
         StartCoroutine(Appear(eyes[0].transform));
@@ -182,8 +205,21 @@ public class Boss : MonoBehaviour
         while (CountEyes() > 0)
             yield return null;
 
+        // Última fase: el medalló es torna daurat i ja s'hi pot disparar.
+        resting = true;
+        medallion.EndCharge();
+        yield return new WaitForSeconds(pauseTime);
+        medallion.MakeWeakPoint();
+        AudioManager.Play(Sfx.BossWeakPointAppear);
+        resting = false;
+
+        phase = 3;
+        while (medallion.GemTarget() != null)
+            yield return null;
+
         // Aturem els atacs a mitges, perquè el boss no faci mal un cop derrotat.
         StopAllCoroutines();
+        medallion.EndCharge();
         StartCoroutine(Die());
     }
 
@@ -214,26 +250,25 @@ public class Boss : MonoBehaviour
     {
         while (true)
         {
-            yield return new WaitForSeconds(attackWait);
-
             if (phase == 0)
             {
-                yield return StartCoroutine(Burst(firstShots));
+                yield return StartCoroutine(ChargedBurst(firstShots));
             }
             else if (phase == 1)
             {
-                yield return StartCoroutine(Burst(secondShots));
+                yield return StartCoroutine(ChargedBurst(secondShots));
             }
             else
             {
-                yield return StartCoroutine(Burst(secondShots));
+                // A les dues últimes fases, després de la ràfega pica amb els mazos.
+                yield return StartCoroutine(ChargedBurst(secondShots));
                 yield return new WaitForSeconds(attackWait);
                 yield return StartCoroutine(MaceAttack());
             }
         }
     }
 
-    // Pica amb un mazo o, si al boss només li queda un ull, amb els dos seguits.
+    // Pica amb un mazo o, si al boss només li queda un ull o ja no en té, amb els dos seguits.
     IEnumerator MaceAttack()
     {
         Transform firstMace = leftMace;
@@ -245,7 +280,7 @@ public class Boss : MonoBehaviour
         }
         rightMaceTurn = !rightMaceTurn;   // el pròxim cop comença l'altre
 
-        if (CountEyes() == 1)
+        if (CountEyes() == 1 || phase == 3)
         {
             // No esperem que el primer acabi, el segon surt quan encara s'està movent.
             StartCoroutine(Swing(firstMace));
@@ -258,6 +293,25 @@ public class Boss : MonoBehaviour
         }
     }
 
+    // Espera entre atacs i ràfega. Al final de l'espera el medalló es carrega, i és
+    // l'avís que ara dispararà. Si ara no pot atacar (descansa o la nau ha mort),
+    // el medalló no s'encén, perquè no avisi d'un atac que no arribarà.
+    IEnumerator ChargedBurst(int shots)
+    {
+        yield return new WaitForSeconds(Mathf.Max(0f, attackWait - chargeTime));
+
+        if (!CanAttack())
+        {
+            yield return new WaitForSeconds(chargeTime);
+            yield break;
+        }
+
+        medallion.StartCharge(chargeTime);
+        yield return new WaitForSeconds(chargeTime);
+        yield return StartCoroutine(Burst(shots));
+        medallion.EndCharge();
+    }
+
     IEnumerator Burst(int shots)
     {
         for (int i = 0; i < shots; i++)
@@ -265,8 +319,21 @@ public class Boss : MonoBehaviour
             // Cada tret va cap on és la nau en aquell moment, així movent-se s'esquiva.
             if (CanAttack())
             {
+                Transform firePoint = medallion.firePoint;
                 Quaternion aim = Quaternion.LookRotation(player.position - firePoint.position);
-                Instantiate(projectilePrefab, firePoint.position, aim);
+
+                // A l'última fase surten uns quants trets alhora, oberts cap als costats
+                // i amb el del mig apuntant a la nau.
+                int count = 1;
+                if (phase == 3)
+                    count = fanShots;
+                for (int j = 0; j < count; j++)
+                {
+                    float angle = (j - (count - 1) / 2f) * fanAngle;
+                    Instantiate(projectilePrefab, firePoint.position, aim * Quaternion.Euler(0f, angle, 0f));
+                }
+
+                medallion.Shot();
                 AudioManager.Play(Sfx.EnemyShot);
             }
             yield return new WaitForSeconds(shotInterval);
