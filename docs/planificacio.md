@@ -45,13 +45,49 @@ gantt
     Build final                     :milestone, b3, 2026-12-17, 0d
 ```
 
+## Diagrama de Gantt (real)
+
+Cada tasca surt el dia que es va fusionar la seva PR a `develop`.
+
+```mermaid
+gantt
+    title Seguiment real del projecte
+    dateFormat YYYY-MM-DD
+    axisFormat %d/%m
+
+    section Sprint 1
+    Raïl, nau, làsers i bombes        :done, r1a, 2026-12-10, 1d
+    Escut, vides, mort i game over    :done, r1b, 2026-12-11, 1d
+
+    section Sprint 2
+    Enemic de cara i torreta          :done, r2a, 2026-12-11, 1d
+    Ziga-zaga, obstacles i edificis   :done, r2b, 2026-12-12, 1d
+    Nivell complet                    :done, r2c, 2026-12-12, 1d
+    Boss, checkpoints i victòria      :done, r2d, 2026-12-13, 1d
+    Tecles 0-3                        :done, r2e, 2026-12-13, 1d
+
+    section Sprint 3
+    Ítems i barrel roll               :done, r3a, 2026-12-14, 1d
+    HUD, menú principal i pausa       :done, r3b, 2026-12-14, 1d
+    Partícules i transicions          :done, r3c, 2026-12-16, 1d
+    Sons i música                     :done, r3d, 2026-12-17, 1d
+
+    section Sprint 4
+    Millores del boss                 :done, r4a, 2026-12-17, 1d
+    Cel i castell del tercer tram     :done, r4b, 2026-12-17, 1d
+
+    section Builds
+    v0.1                              :milestone, done, rb1, 2026-12-11, 0d
+    v0.2                              :milestone, done, rb2, 2026-12-13, 0d
+```
+
 ## Seguiment real
 
 Es completa en tancar cada sprint.
 
-| Sprint | Estat | Notes |
-|---|---|---|
-| Sprint 1 | Fet l'11/12 (un dia abans del previst) | Seguit amb branques i PRs (#2–#9). Les issues es van crear després per tenir-ho tot al tauler. Primera build (v0.1) l'11/12, abans del previst. |
-| Sprint 2 | En curs | Enemic 1 i torreta fets l'11/12, abans de començar el sprint. |
-| Sprint 3 | Pendent | |
-| Sprint 4 | Pendent | |
+| Sprint | Previst | Real | Notes |
+|---|---|---|---|
+| Sprint 1 | 10/12 – 12/12 | 10/12 – 11/12 | Acabat un dia abans del previst. Seguit amb branques i PRs (#2–#7). Les issues es van crear l'11/12, quan la feina ja estava feta, per tenir-ho tot al tauler. |
+| Sprint 2 | 13/12 – 14/12 | 11/12 – 13/12 | Acabat un dia abans. Els dos primers enemics (#8 i #9) i la primera build (v0.1) es van fer l'11/12. La build v0.2, amb el joc jugable de principi a final, és del 13/12. |
+| Sprint 3 | 15/12 – 16/12 | 14/12 – 17/12 | Començat un dia abans i acabat un dia tard. Els ítems, el barrel roll, el HUD i els menús es van fer el 14/12, i les partícules i les transicions el 16/12. Els sons i la música es van fusionar el 17/12. El contingut dels crèdits encara falta. |
+| Sprint 4 | 17/12 – 18/12 | En curs | Fetes les millores del boss (#80), el cel (#86) i el castell (#87), que no eren a la planificació inicial. Es van afegir perquè el tercer tram del nivell no tenia decoració. |
