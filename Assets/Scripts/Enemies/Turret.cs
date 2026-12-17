@@ -100,5 +100,6 @@ public class Turret : MonoBehaviour
         // El tret surt de la punta de la vareta en la direcció on apunta head, no
         // directe al jugador, així si encara no l'ha atrapat del tot pot fallar.
         Instantiate(projectilePrefab, firePoint.position, head.rotation);
+        AudioManager.Play(Sfx.EnemyShot);
     }
 }

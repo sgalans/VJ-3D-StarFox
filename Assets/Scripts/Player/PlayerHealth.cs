@@ -56,15 +56,25 @@ public class PlayerHealth : MonoBehaviour
         if (Time.time < invulnerableUntil)
             return;
 
+        int before = shield;
         shield -= amount;
         invulnerableUntil = Time.time + invulnerableTime;
         blinkUntil = invulnerableUntil;
 
         if (shield <= 0)
         {
+            // El so de l'explosió el posa el GameManager.
             shield = 0;
             gameManager.PlayerDestroyed();
+            return;
         }
+
+        AudioManager.Play(Sfx.PlayerHit);
+
+        // Avís quan l'escut baixa del 25 %, que és quan el HUD comença a parpellejar.
+        float low = maxShield * 0.25f;
+        if (before >= low && shield < low)
+            AudioManager.Play(Sfx.ShieldLow);
         else
         {
             // Les fem filles de la nau perquè avancin amb ella. Si no, quedarien enrere

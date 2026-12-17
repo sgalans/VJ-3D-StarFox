@@ -97,5 +97,6 @@ public class EnemyShip : MonoBehaviour
         // El tret surt apuntant on és el jugador en aquest moment.
         Quaternion aim = Quaternion.LookRotation(player.position - firePoint.position);
         Instantiate(projectilePrefab, firePoint.position, aim);
+        AudioManager.Play(Sfx.EnemyShot);
     }
 }

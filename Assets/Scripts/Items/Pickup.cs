@@ -112,6 +112,7 @@ public class Pickup : MonoBehaviour
             yield return null;
         }
 
+        // Més endavant aquí hi posarem les partícules. El so el fa cada ítem a Apply().
         // Filles de la nau perquè avancin amb ella. Si l'acaben de destruir està desactivada,
         // i les espurnes sortirien en reaparèixer.
         if (ship.gameObject.activeInHierarchy)

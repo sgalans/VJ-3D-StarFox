@@ -62,6 +62,10 @@ public class Boss : MonoBehaviour
         HideAll(orbs);
         HideAll(eyes);
 
+        // En destruir un orbe o un ull sona un so més fort que el d'un enemic normal.
+        SetDeathSound(orbs);
+        SetDeathSound(eyes);
+
         // Com els altres enemics, busquem el jugador per l'etiqueta. El raïl és el seu pare.
         GameObject playerObject = GameObject.FindWithTag("Player");
         if (playerObject != null)
@@ -95,6 +99,12 @@ public class Boss : MonoBehaviour
             railMover.moving = false;
         else if (railMover.moving)
             transform.position -= transform.forward * chaseSpeed * Time.deltaTime;
+    }
+
+    void SetDeathSound(Target[] targets)
+    {
+        for (int i = 0; i < targets.Length; i++)
+            targets[i].deathSound = Sfx.BossWeakPointDestroyed;
     }
 
     void HideAll(Target[] targets)
@@ -138,6 +148,7 @@ public class Boss : MonoBehaviour
     // en què som disparen més o menys.
     IEnumerator Fight()
     {
+        AudioManager.PlayMusic(Music.Boss);
         StartCoroutine(Attacks());
 
         // Persecució: dispara mentre fuig, i esperem que la nau l'atrapi.
@@ -181,6 +192,7 @@ public class Boss : MonoBehaviour
     {
         part.localScale = Vector3.zero;
         part.gameObject.SetActive(true);
+        AudioManager.Play(Sfx.BossWeakPointAppear);
 
         float time = 0f;
         while (time < appearTime)
@@ -255,6 +267,7 @@ public class Boss : MonoBehaviour
             {
                 Quaternion aim = Quaternion.LookRotation(player.position - firePoint.position);
                 Instantiate(projectilePrefab, firePoint.position, aim);
+                AudioManager.Play(Sfx.EnemyShot);
             }
             yield return new WaitForSeconds(shotInterval);
         }
@@ -277,6 +290,7 @@ public class Boss : MonoBehaviour
 
         // 1. S'aixeca. És l'avís perquè el jugador es prepari.
         Vector3 raised = rest + new Vector3(side * 4f, 8f, 0f);
+        AudioManager.Play(Sfx.BossMaceRaise);
         yield return StartCoroutine(MoveMace(mace, raised, restRotation));
 
         // 2. Es posa a l'alçada on és la nau ara, però girat cap al costat. A partir d'aquí
@@ -292,6 +306,7 @@ public class Boss : MonoBehaviour
         yield return StartCoroutine(MoveMace(mace, start, Quaternion.LookRotation(hitDirection, headDirection)));
 
         // 3. Pica: gira al voltant del boss fins a l'altre costat.
+        AudioManager.Play(Sfx.BossMaceSwing);
         float speed = 2f * swingAngle / swingTime;   // graus per segon
         float time = 0f;
         while (time < swingTime)
@@ -333,6 +348,7 @@ public class Boss : MonoBehaviour
         GameManager gameManager = FindAnyObjectByType<GameManager>();
         if (gameManager != null)
             gameManager.Victory();
+        AudioManager.Play(Sfx.BossExplosion);
 
         // Sense col·lisionadors, els mazos no poden fer mal mentre desapareix.
         Collider[] colliders = GetComponentsInChildren<Collider>();

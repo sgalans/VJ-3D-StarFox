@@ -133,7 +133,10 @@ public class MainMenu : MonoBehaviour
         // Esc al panell de controls o al de crèdits torna als botons.
         Keyboard keyboard = Keyboard.current;
         if (keyboard != null && keyboard.escapeKey.wasPressedThisFrame && !mainButtons.activeSelf)
+        {
+            AudioManager.Play(Sfx.UiClick);
             HidePanels();
+        }
     }
 
     // LateUpdate perquè el raïl ja hagi col·locat la càmera en aquest fotograma.

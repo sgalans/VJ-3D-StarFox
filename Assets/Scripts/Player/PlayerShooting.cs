@@ -63,6 +63,12 @@ public class PlayerShooting : MonoBehaviour
 
     void FireLaser()
     {
+        // Un sol so encara que surtin dos trets alhora.
+        if (laserLevel == 2)
+            AudioManager.Play(Sfx.LaserShotStrong);
+        else
+            AudioManager.Play(Sfx.LaserShot);
+
         if (laserLevel == 0)
         {
             // Un sol tret, alternant els fars.
@@ -119,6 +125,7 @@ public class PlayerShooting : MonoBehaviour
         // La bomba explota en arribar al punt apuntat, per això li diem a quina distància és.
         Bomb bomb = bombObject.GetComponent<Bomb>();
         bomb.maxDistance = Vector3.Distance(firePoint.position, ship.GetAimPoint());
+        AudioManager.Play(Sfx.BombLaunch);
 
         bombs--;
     }

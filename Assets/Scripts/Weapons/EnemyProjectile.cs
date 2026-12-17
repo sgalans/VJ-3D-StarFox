@@ -81,6 +81,7 @@ public class EnemyProjectile : MonoBehaviour
     {
         bounced = true;
         speed = bounceSpeed;
+        AudioManager.Play(Sfx.ShotDeflect);
 
         Vector3 direction = ship.forward + ship.up * Random.Range(0.3f, 1f) + ship.right * Random.Range(-1f, 1f);
         transform.rotation = Quaternion.LookRotation(direction);

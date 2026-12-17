@@ -6,5 +6,6 @@ public class BombPickup : Pickup
     protected override void Apply(GameObject ship)
     {
         ship.GetComponent<PlayerShooting>().AddBomb();
+        AudioManager.Play(Sfx.PickupBomb);
     }
 }
