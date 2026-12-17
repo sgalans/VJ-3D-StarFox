@@ -56,6 +56,9 @@ public class GameManager : MonoBehaviour
         // El primer de tot, perquè la resta ja pugui fer sonar efectes i música.
         AudioManager.Create();
 
+        // El cel i les parets que amaguen els trams del nivell que encara han de venir.
+        SkyWalls.Create();
+
         // El cartell va al Canvas del fos, just per sota de la imatge negra.
         Transform fadeTransform = fadeImage.transform;
         checkpointBanner = CheckpointBanner.Create(fadeTransform.parent, fadeTransform.GetSiblingIndex());
