@@ -2,7 +2,7 @@
 
 Tots els fitxers van a `Assets/Resources/Audio/`, els efectes a `SFX` i les músiques a `Music`. El nom ha de ser exactament el de la taula; l'extensió pot ser `.wav`, `.ogg` o `.mp3`. Si un fitxer encara no hi és, aquell so no sona i surt un avís a la consola, però el joc funciona. El volum de cada so es pot ajustar a la taula de `AudioManager.cs`.
 
-**Estat:** els 24 efectes ja hi són, en `.wav`. Són sons sintetitzats per codi, d'estil retro (ones quadrades, escombrades de to i soroll filtrat), i es poden substituir per uns altres amb el mateix nom. Només falten les 5 músiques.
+**Estat:** els 24 efectes ja hi són, en `.wav`. Són sons sintetitzats per codi, d'estil retro (ones quadrades, escombrades de to i soroll filtrat), i es poden substituir per uns altres amb el mateix nom. Les músiques del menú, el nivell i el boss són fitxers `.mp3` triats per l'equip, i les tonades de victòria i de game over s'han compost i sintetitzat per codi com els efectes. Ja no en falta cap.
 
 ## Música (`Assets/Resources/Audio/Music`)
 
