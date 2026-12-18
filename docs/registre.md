@@ -275,7 +275,7 @@ Una entrada per funcionalitat: què fa, com funciona i quines decisions s'han pr
 
 ## Orbe del boss que vola
 
-- **Què fa:** després del segon orbe surt un tercer orbe daurat, igual que els altres, però que no està quiet: vola per davant del boss d'un costat a l'altre i amunt i avall, i per destruir-lo cal anar-lo seguint amb la mira. Té 25 de vida, com els altres orbes, i mentre hi és el boss ataca igual que amb el segon orbe. Quan es destrueix venen els ulls.
+- **Què fa:** després del segon orbe surt un tercer orbe daurat, igual que els altres, però que no està quiet: vola per davant del boss d'un costat a l'altre i amunt i avall, i per destruir-lo cal anar-lo seguint amb la mira. Té 50 de vida, com els altres orbes, i mentre hi és el boss ataca igual que amb el segon orbe. Quan es destrueix venen els ulls.
 - **Com funciona:** és una còpia de l'orbe del prefab del boss amb el script `FloatingOrb` en lloc de `MovingObstacle`. A cada fotograma calcula la posició respecte del boss amb un sinus a cada eix, cadascun amb la seva amplada i velocitat. `Boss` el té al camp `floatingOrb` i el fa aparèixer i l'espera igual que els altres orbes.
 - **Decisions:** que cada eix vagi a una velocitat diferent fa que el camí no es repeteixi de manera evident i que no es pugui deixar la mira quieta en un punt. Vola per davant del cos (a 9 m, més que el gruix del boss) perquè no quedi mai amagat darrere seu. Es manté l'atac del segon orbe perquè la dificultat nova sigui apuntar, no esquivar més trets.
 

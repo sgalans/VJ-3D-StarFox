@@ -292,7 +292,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 618da99e7bd372f4287402e4bed85784, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::Target
-  health: 40
+  health: 80
   deathEffect: {fileID: 4327804756873478925, guid: 52d8836cd8b91cc4c8d15b12826f6cc7, type: 3}
 --- !u!1 &7200000000000021273
 GameObject:
@@ -451,7 +451,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 618da99e7bd372f4287402e4bed85784, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::Target
-  health: 40
+  health: 80
   deathEffect: {fileID: 4327804756873478925, guid: 52d8836cd8b91cc4c8d15b12826f6cc7, type: 3}
 --- !u!1 &7200000000000029377
 GameObject:
@@ -639,7 +639,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 618da99e7bd372f4287402e4bed85784, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::Target
-  health: 25
+  health: 50
   deathEffect: {fileID: 3370471881509668985, guid: 83b0b0ce76e89fa4da1ab1bc755bb57a, type: 3}
 --- !u!114 &7200000000000038494
 MonoBehaviour:
@@ -843,7 +843,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 618da99e7bd372f4287402e4bed85784, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::Target
-  health: 25
+  health: 50
   deathEffect: {fileID: 3370471881509668985, guid: 83b0b0ce76e89fa4da1ab1bc755bb57a, type: 3}
 --- !u!114 &7200000000000048624
 MonoBehaviour:
@@ -1558,7 +1558,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 618da99e7bd372f4287402e4bed85784, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::Target
-  health: 40
+  health: 80
   deathEffect: {fileID: 3370471881509668985, guid: 83b0b0ce76e89fa4da1ab1bc755bb57a, type: 3}
 --- !u!1 &7200000000000062013
 GameObject:
@@ -1656,7 +1656,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 618da99e7bd372f4287402e4bed85784, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::Target
-  health: 25
+  health: 50
   deathEffect: {fileID: 3370471881509668985, guid: 83b0b0ce76e89fa4da1ab1bc755bb57a, type: 3}
 --- !u!114 &7200000000000062078
 MonoBehaviour:
