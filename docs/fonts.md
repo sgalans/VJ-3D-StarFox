@@ -25,6 +25,7 @@ Quan s'afegeixi un asset nou, s'hi ha d'afegir una fila.
 | Mag volador amb escombra (enemic que ve de cara) | `Assets/Models/EnemyFlyingMage/EnemyFlyingMage.fbx` | Modelat per nosaltres amb Blender i exportat a FBX |
 | Segon mag volador (enemic que fa ziga-zaga) | `Assets/Models/EnemyZigZagMage/EnemyZigZagMage.fbx` | Modelat per nosaltres amb Blender i exportat a FBX |
 | Mag dret amb vareta (torreta) | `Assets/Models/EnemyStandingMage/EnemyStandingMage.fbx` | Modelat per nosaltres amb Blender i exportat a FBX |
+| Boss final | `Assets/Models/Boss/boss.fbx` | Modelat per nosaltres amb Blender i exportat a FBX |
 | Estendards i finestrals del castell | `Assets/Prefabs/CastleBanner.prefab`, `CastleWindow.prefab` | Fets a Unity amb cubs i materials de color pla |
 | Ponts del bosc | `Assets/Prefabs/Bridge.prefab` | Fets a Unity amb cubs i les llanternes del pont final |
 | Anells | `Assets/Prefabs/Ring.prefab` | Fets a Unity amb cilindres |
