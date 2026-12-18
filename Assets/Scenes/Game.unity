@@ -1332,6 +1332,7 @@ GameObject:
   - component: {fileID: 1500000012}
   - component: {fileID: 1500000013}
   - component: {fileID: 1500000014}
+  - component: {fileID: 1500000015}
   m_Layer: 0
   m_Name: Seccio1_Vila
   m_TagString: Untagged
@@ -1413,6 +1414,7 @@ MonoBehaviour:
   - {fileID: 7085549760766682290, guid: a31d66fa227bb4240b62f068cf31cd19, type: 3}
   facadeAngle: 0
   damage: 20
+  minFrontDistance: 11.5
   fromDistance: 0
   toDistance: 1050
   spacing: 10
@@ -1426,6 +1428,35 @@ MonoBehaviour:
   maxHeight: 18
   groundHeight: -10
   seed: 1
+--- !u!114 &1500000013
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1500000010}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 20e7cca4a9924eef9f3e419d072ebda1, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::RoadStrip
+  railPath: {fileID: 1033158892}
+  fromDistance: 0
+  toDistance: 1565
+  step: 4
+  roadHalfWidth: 8
+  sidewalkWidth: 40
+  lineWidth: 0.3
+  dashLength: 3
+  dashGap: 6
+  edgeLineInset: 0.5
+  roadMaterial: {fileID: 2100000, guid: ff1d357580a047c481dc5399c0dd2b2e, type: 2}
+  sidewalkMaterial: {fileID: 2100000, guid: d031658b150947f68fd4788393dd193e, type: 2}
+  lineMaterial: {fileID: 2100000, guid: bcc3cf92c792484e9379b48389c37ec0, type: 2}
+  roadTile: 4
+  sidewalkTile: 2
+  groundHeight: -10
+  sidewalkHeight: 0.15
 --- !u!114 &1500000014
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -1485,6 +1516,7 @@ MonoBehaviour:
   - {fileID: 7085549760766682290, guid: a31d66fa227bb4240b62f068cf31cd19, type: 3}
   facadeAngle: 0
   damage: 20
+  minFrontDistance: 11.5
   fromDistance: 0
   toDistance: 1050
   spacing: 12
@@ -1498,7 +1530,7 @@ MonoBehaviour:
   maxHeight: 26
   groundHeight: -10
   seed: 3
---- !u!114 &1500000013
+--- !u!114 &1500000015
 MonoBehaviour:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
@@ -1507,26 +1539,19 @@ MonoBehaviour:
   m_GameObject: {fileID: 1500000010}
   m_Enabled: 1
   m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 20e7cca4a9924eef9f3e419d072ebda1, type: 3}
+  m_Script: {fileID: 11500000, guid: cf74b85939e74bd8ab616fdd4051d2e6, type: 3}
   m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::RoadStrip
+  m_EditorClassIdentifier: Assembly-CSharp::StreetLightRow
   railPath: {fileID: 1033158892}
+  prefab: {fileID: 4852968224845447165, guid: 5449fd517b619c240889616565415a37, type: 3}
   fromDistance: 0
   toDistance: 1565
-  step: 4
-  roadHalfWidth: 8
-  sidewalkWidth: 40
-  lineWidth: 0.3
-  dashLength: 3
-  dashGap: 6
-  edgeLineInset: 0.5
-  roadMaterial: {fileID: 2100000, guid: ff1d357580a047c481dc5399c0dd2b2e, type: 2}
-  sidewalkMaterial: {fileID: 2100000, guid: d031658b150947f68fd4788393dd193e, type: 2}
-  lineMaterial: {fileID: 2100000, guid: bcc3cf92c792484e9379b48389c37ec0, type: 2}
-  roadTile: 4
-  sidewalkTile: 3
-  groundHeight: -10
-  sidewalkHeight: 0.15
+  spacing: 30
+  sideDistance: 10.5
+  groundHeight: -9.83
+  scale: 2.5
+  damage: 0
+  postWidth: 0.4
 --- !u!1 &1500000020
 GameObject:
   m_ObjectHideFlags: 0
@@ -1632,6 +1657,7 @@ MonoBehaviour:
   - {fileID: 9199300338759293849, guid: ab9e4f9febead3a41ae5004ad829429c, type: 3}
   facadeAngle: 0
   damage: 20
+  minFrontDistance: 11.5
   fromDistance: 1064
   toDistance: 1550
   spacing: 13
@@ -1717,6 +1743,7 @@ MonoBehaviour:
   - {fileID: 9199300338759293849, guid: ab9e4f9febead3a41ae5004ad829429c, type: 3}
   facadeAngle: 0
   damage: 20
+  minFrontDistance: 11.5
   fromDistance: 1064
   toDistance: 1550
   spacing: 14
@@ -2529,75 +2556,6 @@ MonoBehaviour:
   m_FillOrigin: 0
   m_UseSpriteMesh: 0
   m_PixelsPerUnitMultiplier: 1
---- !u!1001 &1526546625
-PrefabInstance:
-  m_ObjectHideFlags: 0
-  serializedVersion: 2
-  m_Modification:
-    serializedVersion: 3
-    m_TransformParent: {fileID: 0}
-    m_Modifications:
-    - target: {fileID: 1631982629751689083, guid: 41bc9368ec72f73459067385b7903108, type: 3}
-      propertyPath: m_Name
-      value: Building
-      objectReference: {fileID: 0}
-    - target: {fileID: 5738921074882628852, guid: 41bc9368ec72f73459067385b7903108, type: 3}
-      propertyPath: m_LocalScale.x
-      value: 8
-      objectReference: {fileID: 0}
-    - target: {fileID: 5738921074882628852, guid: 41bc9368ec72f73459067385b7903108, type: 3}
-      propertyPath: m_LocalScale.y
-      value: 17
-      objectReference: {fileID: 0}
-    - target: {fileID: 5738921074882628852, guid: 41bc9368ec72f73459067385b7903108, type: 3}
-      propertyPath: m_LocalScale.z
-      value: 8
-      objectReference: {fileID: 0}
-    - target: {fileID: 5738921074882628852, guid: 41bc9368ec72f73459067385b7903108, type: 3}
-      propertyPath: m_LocalPosition.x
-      value: 6
-      objectReference: {fileID: 0}
-    - target: {fileID: 5738921074882628852, guid: 41bc9368ec72f73459067385b7903108, type: 3}
-      propertyPath: m_LocalPosition.y
-      value: -10
-      objectReference: {fileID: 0}
-    - target: {fileID: 5738921074882628852, guid: 41bc9368ec72f73459067385b7903108, type: 3}
-      propertyPath: m_LocalPosition.z
-      value: 70
-      objectReference: {fileID: 0}
-    - target: {fileID: 5738921074882628852, guid: 41bc9368ec72f73459067385b7903108, type: 3}
-      propertyPath: m_LocalRotation.w
-      value: 1
-      objectReference: {fileID: 0}
-    - target: {fileID: 5738921074882628852, guid: 41bc9368ec72f73459067385b7903108, type: 3}
-      propertyPath: m_LocalRotation.x
-      value: 0
-      objectReference: {fileID: 0}
-    - target: {fileID: 5738921074882628852, guid: 41bc9368ec72f73459067385b7903108, type: 3}
-      propertyPath: m_LocalRotation.y
-      value: 0
-      objectReference: {fileID: 0}
-    - target: {fileID: 5738921074882628852, guid: 41bc9368ec72f73459067385b7903108, type: 3}
-      propertyPath: m_LocalRotation.z
-      value: 0
-      objectReference: {fileID: 0}
-    - target: {fileID: 5738921074882628852, guid: 41bc9368ec72f73459067385b7903108, type: 3}
-      propertyPath: m_LocalEulerAnglesHint.x
-      value: 0
-      objectReference: {fileID: 0}
-    - target: {fileID: 5738921074882628852, guid: 41bc9368ec72f73459067385b7903108, type: 3}
-      propertyPath: m_LocalEulerAnglesHint.y
-      value: 0
-      objectReference: {fileID: 0}
-    - target: {fileID: 5738921074882628852, guid: 41bc9368ec72f73459067385b7903108, type: 3}
-      propertyPath: m_LocalEulerAnglesHint.z
-      value: 0
-      objectReference: {fileID: 0}
-    m_RemovedComponents: []
-    m_RemovedGameObjects: []
-    m_AddedGameObjects: []
-    m_AddedComponents: []
-  m_SourcePrefab: {fileID: 100100000, guid: 41bc9368ec72f73459067385b7903108, type: 3}
 --- !u!1 &1600000000
 GameObject:
   m_ObjectHideFlags: 0
@@ -5077,7 +5035,6 @@ SceneRoots:
   - {fileID: 1768708463}
   - {fileID: 137395689}
   - {fileID: 1425206882}
-  - {fileID: 1526546625}
   - {fileID: 1600000001}
   - {fileID: 1600000061}
   - {fileID: 1600000071}

@@ -20,6 +20,7 @@ public class BuildingRow : MonoBehaviour
     [Header("Models")]
     public float facadeAngle = 0f;       // graus que cal girar el model perquè la façana miri al raïl
     public int damage = 20;              // mal que fa a la nau si hi xoca
+    public float minFrontDistance = 0f;  // la façana no queda mai més a prop del raïl que això (fanals, voreres...)
 
     [Header("Tros del raïl")]
     public float fromDistance = 0f;      // on comencen els edificis (metres de raïl)
@@ -80,7 +81,7 @@ public class BuildingRow : MonoBehaviour
 
         if (prefabs != null && prefabs.Length > 0)
         {
-            CreateModel(position, railRotation, side);
+            CreateModel(railPosition, railRotation, side, sideDistance);
             return;
         }
 
@@ -93,8 +94,8 @@ public class BuildingRow : MonoBehaviour
         building.transform.localScale = new Vector3(width, height, depth);
     }
 
-    // Crea un dels models d'edifici, amb la base al punt position i la façana mirant al raïl.
-    void CreateModel(Vector3 position, Quaternion railRotation, float side)
+    // Crea un dels models d'edifici a sideDistance metres del raïl, amb la façana mirant al raïl.
+    void CreateModel(Vector3 railPosition, Quaternion railRotation, float side, float sideDistance)
     {
         GameObject prefab = prefabs[Random.Range(0, prefabs.Length)];
         GameObject building = Instantiate(prefab, Vector3.zero, Quaternion.identity, transform);
@@ -118,7 +119,16 @@ public class BuildingRow : MonoBehaviour
         // la direcció del raïl en horitzontal. La façana (l'eix Z del model) mira cap al raïl.
         Vector3 forward = railRotation * Vector3.forward;
         forward.y = 0f;
-        Quaternion rotation = Quaternion.LookRotation(forward) * Quaternion.Euler(0f, -90f * side + facadeAngle, 0f);
+        Quaternion turn = Quaternion.Euler(0f, -90f * side + facadeAngle, 0f);
+        Quaternion rotation = Quaternion.LookRotation(forward) * turn;
+
+        // Mitja amplada de l'edifici en la direcció del raïl cap enfora. Si la façana quedés
+        // més a prop que minFrontDistance (on hi ha els fanals), l'apartem fins allà.
+        Vector3 across = Quaternion.Inverse(turn) * Vector3.right;
+        float halfDepth = 0.5f * scale * (Mathf.Abs(across.x) * bounds.size.x + Mathf.Abs(across.z) * bounds.size.z);
+        sideDistance = Mathf.Max(sideDistance, minFrontDistance + halfDepth);
+        Vector3 position = railPosition + railRotation * Vector3.right * side * sideDistance;
+        position.y = groundHeight;
 
         // Una sola capsa per a tot l'edifici, com el cub d'abans, perquè la nau hi xoqui.
         // Es posa abans de moure el model, quan la capsa mesurada encara coincideix amb ell.
