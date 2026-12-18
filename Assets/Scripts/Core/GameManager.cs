@@ -380,10 +380,10 @@ public class GameManager : MonoBehaviour
     // També els ítems que no hem recollit, perquè els enemics els tornaran a deixar.
     void ClearProjectiles()
     {
-        DestroyAll(FindObjectsByType<Laser>(FindObjectsSortMode.None));
-        DestroyAll(FindObjectsByType<Bomb>(FindObjectsSortMode.None));
-        DestroyAll(FindObjectsByType<EnemyProjectile>(FindObjectsSortMode.None));
-        DestroyAll(FindObjectsByType<Pickup>(FindObjectsSortMode.None));
+        DestroyAll(FindObjectsByType<Laser>());
+        DestroyAll(FindObjectsByType<Bomb>());
+        DestroyAll(FindObjectsByType<EnemyProjectile>());
+        DestroyAll(FindObjectsByType<Pickup>());
     }
 
     void DestroyAll(MonoBehaviour[] objects)
