@@ -1,22 +1,19 @@
 using System.Collections;
 using UnityEngine;
 
-// Escala màgica que gira sobre la seva base: s'espera, gira, s'espera i torna.
-// Va a l'objecte buit que fa d'eix (Pivot), i l'escala i la seva hitbox en són filles,
-// així giren amb ell mentre la base es queda quieta.
-// El mal per xoc el fa el component DamageOnContact.
+// Escala que gira sobre la seva base: espera, gira, espera i torna.
+// Va a l'objecte Pivot, i l'escala i la hitbox en són filles.
 public class RotatingStairs : MonoBehaviour
 {
-    public float turnAngle = 90f;   // graus que gira, en negatiu ho fa cap a l'altre costat
-    public float turnTime = 1.5f;   // segons que triga a girar
-    public float waitTime = 1f;     // segons que s'espera quieta a cada extrem
+    public float turnAngle = 90f;   // en negatiu gira cap a l'altre costat
+    public float turnTime = 1.5f;
+    public float waitTime = 1f;
 
     void Start()
     {
         StartCoroutine(MoveStairs());
     }
 
-    // Repeteix el moviment mentre existeixi l'escala.
     IEnumerator MoveStairs()
     {
         while (true)
@@ -28,8 +25,7 @@ public class RotatingStairs : MonoBehaviour
         }
     }
 
-    // Gira de l'angle "from" a l'angle "to" en turnTime segons.
-    // SmoothStep fa que arrenqui i freni a poc a poc, perquè l'escala sembli pesada.
+    // SmoothStep fa que arrenqui i freni a poc a poc.
     IEnumerator Turn(float from, float to)
     {
         float time = 0f;
@@ -38,9 +34,9 @@ public class RotatingStairs : MonoBehaviour
             time += Time.deltaTime;
             float angle = Mathf.SmoothStep(from, to, time / turnTime);
 
-            // Rotació local, perquè funcioni igual encara que l'obstacle estigui girat en una corba.
+            // Rotació local, perquè funcioni també a les corbes.
             transform.localRotation = Quaternion.Euler(0f, angle, 0f);
-            yield return null;   // esperem al fotograma següent
+            yield return null;
         }
     }
 }

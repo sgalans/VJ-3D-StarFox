@@ -1,13 +1,11 @@
 using UnityEngine;
 using UnityEngine.UI;
 
-// Menú de pausa: el títol PAUSED i els botons Resume, Settings i Main menu, per sobre de la
-// partida aturada. L'obre i el tanca el GameManager amb la tecla Esc.
-// No és a l'escena: el crea el GameManager en començar la partida, dins del mateix
-// Canvas que la imatge del fos, igual que el menú principal.
+// Menú de pausa amb els botons Resume, Settings i Main menu.
+// El crea el GameManager en començar i l'obre amb Esc.
 public class PauseMenu : MonoBehaviour
 {
-    GameObject buttons;                  // el títol i els botons, per amagar-los tots alhora
+    GameObject buttons;                  // el títol i els botons
     GameObject resumeButton;
     GameObject settingsButton;
     SettingsPanel settingsPanel;
@@ -32,7 +30,6 @@ public class PauseMenu : MonoBehaviour
         MenuUI.CreateButton(buttonTemplate, group, "Main menu",
                             new Vector2(0f, -160f), gameManager.ReturnToMenu);
 
-        // El panell de Settings va dins del menú de pausa, i així queda sobre el mateix vel fosc.
         menu.settingsPanel = SettingsPanel.Create(root.transform, buttonTemplate, menu.HideSettings);
 
         root.SetActive(false);
@@ -58,7 +55,6 @@ public class PauseMenu : MonoBehaviour
         settingsPanel.Show();
     }
 
-    // El botó Back de Settings i la tecla Esc tornen als botons de la pausa.
     public void HideSettings()
     {
         settingsPanel.Hide();

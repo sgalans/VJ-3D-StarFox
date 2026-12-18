@@ -1,24 +1,20 @@
 using UnityEngine;
 
-// Fa avançar aquest objecte (l'"anchor" del raïl) per un RailPath a velocitat constant.
-// La nau i la càmera en seran fills: així segueixen el raïl, també a les corbes,
-// i la nau només s'ha de moure en X/Y locals.
-//
-// A cada fotograma: distància = distància + velocitat · Δt.
-// Multiplicar per Time.deltaTime fa que la velocitat no depengui dels FPS.
+// Fa avançar aquest objecte pel raïl a velocitat constant.
+// La nau i la càmera en són filles, i així segueixen el raïl també a les corbes.
+// Multipliquem per Time.deltaTime perquè la velocitat no depengui dels FPS.
 public class RailMover : MonoBehaviour
 {
     public RailPath path;
     public float speed = 25f;     // metres per segon
     public bool moving = true;
-    public float startDistance = 0f;   // metres on comença la nau, per provar un tros del nivell (al joc final, 0)
+    public float startDistance = 0f;   // per provar un tros del nivell, al joc final 0
 
-    // El GameManager la posa a true abans de recarregar l'escena amb "Play again",
-    // perquè la partida nova comenci a l'inici encara que estiguem provant amb un
-    // startDistance diferent de 0. És static perquè sobreviu a la recàrrega de l'escena.
+    // Amb Play again o Main menu es comença des de 0 encara que startDistance no ho sigui.
+    // És static perquè no es perdi en recarregar l'escena.
     public static bool restartFromBeginning = false;
 
-    float distance = 0f;          // metres recorreguts sobre el raïl
+    float distance = 0f;          // metres recorreguts
 
     void Start()
     {
@@ -38,7 +34,6 @@ public class RailMover : MonoBehaviour
 
         distance = distance + speed * Time.deltaTime;
 
-        // En arribar al final del raïl, ens aturem.
         if (distance >= path.GetTotalLength())
         {
             distance = path.GetTotalLength();
@@ -47,7 +42,7 @@ public class RailMover : MonoBehaviour
         ApplyPosition();
     }
 
-    // Per als checkpoints i les tecles de depuració: saltar a un punt del raïl.
+    // Per als checkpoints i les tecles 0-3.
     public void SetDistance(float newDistance)
     {
         distance = newDistance;

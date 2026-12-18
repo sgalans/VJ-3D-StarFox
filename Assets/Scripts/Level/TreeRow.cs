@@ -1,35 +1,33 @@
 using UnityEngine;
 
-// Omple els dos costats d'un tros del raïl amb arbres (o roques), igual que
-// BuildingRow ho fa amb els edificis. La diferència és que aquí tenim diversos
-// models i n'escollim un a l'atzar cada vegada, perquè el bosc no es vegi repetit.
+// Com BuildingRow però amb arbres i roques, triant un model a l'atzar.
 public class TreeRow : MonoBehaviour
 {
     public RailPath railPath;
-    public GameObject[] prefabs;         // models entre els quals s'escull
+    public GameObject[] prefabs;
 
     [Header("Tros del raïl")]
-    public float fromDistance = 0f;      // on comencen (metres de raïl)
-    public float toDistance = 400f;      // on acaben
-    public float spacing = 8f;           // distància entre arbres d'un mateix costat
+    public float fromDistance = 0f;      // metres de raïl
+    public float toDistance = 400f;
+    public float spacing = 8f;
 
     [Header("Forats sense arbres")]
     public float[] gaps;                 // metres de raïl on hi ha un pont
-    public float gapSize = 30f;          // metres que queden buits abans i després de cada forat
+    public float gapSize = 30f;
 
     [Header("Mides")]
-    public float minSideDistance = 17f;  // distància al raïl, prou lluny perquè la nau no hi arribi
+    public float minSideDistance = 17f;  // prou lluny perquè la nau no hi arribi
     public float maxSideDistance = 50f;
     public float minScale = 2f;
     public float maxScale = 3f;
 
     [Header("Altres")]
-    public float groundHeight = -10f;    // alçada del terra
-    public int seed = 1;                 // canviant-la surt un altre bosc
+    public float groundHeight = -10f;
+    public int seed = 1;
 
     void Start()
     {
-        // Amb una llavor fixa el bosc surt igual a cada partida.
+        // Amb una seed fixa el bosc surt sempre igual.
         Random.InitState(seed);
 
         for (float d = fromDistance; d <= toDistance; d += spacing)
@@ -37,12 +35,11 @@ public class TreeRow : MonoBehaviour
             if (IsInGap(d))
                 continue;
 
-            CreateTree(d, 1f);    // costat dret
-            CreateTree(d, -1f);   // costat esquerre
+            CreateTree(d, 1f);
+            CreateTree(d, -1f);
         }
     }
 
-    // Diu si la distància d cau a prop d'algun dels forats.
     bool IsInGap(float d)
     {
         for (int i = 0; i < gaps.Length; i++)
@@ -53,14 +50,14 @@ public class TreeRow : MonoBehaviour
         return false;
     }
 
-    // Crea un arbre a la distància d del raïl, a la dreta (side = 1) o a l'esquerra (side = -1).
+    // side = 1 dreta, side = -1 esquerra
     void CreateTree(float d, float side)
     {
         float sideDistance = Random.Range(minSideDistance, maxSideDistance);
         Vector3 position = railPath.GetPosition(d) + railPath.GetRotation(d) * Vector3.right * side * sideDistance;
         position.y = groundHeight;
 
-        // Cada arbre mira cap a un costat diferent, així el mateix model no sembla sempre igual.
+        // Gir a l'atzar perquè no semblin iguals.
         Quaternion rotation = Quaternion.Euler(0f, Random.Range(0f, 360f), 0f);
 
         GameObject prefab = prefabs[Random.Range(0, prefabs.Length)];

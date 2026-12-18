@@ -3,39 +3,34 @@ using UnityEngine;
 using UnityEngine.InputSystem;
 using UnityEngine.UI;
 
-// Menú principal: el títol del joc i els botons Play, Controls, Settings, Credits i Quit, per sobre del
-// nivell. De fons es veu l'inici del nivell amb el cotxe surant i la càmera que es
-// balanceja a poc a poc al seu voltant.
-// No és a l'escena: el crea el GameManager en començar la partida, dins del mateix
-// Canvas que la imatge del fos, igual que el HUD i el cartell de checkpoint.
-// Els textos i els botons es creen amb les funcions de MenuUI, compartides amb el menú de pausa.
+// Menú principal amb els botons Play, Controls, Settings, Credits i Quit.
+// De fons es veu l'inici del nivell amb el cotxe surant i la càmera girant.
+// El crea el GameManager en començar, i els botons es fan amb MenuUI.
 public class MainMenu : MonoBehaviour
 {
-    public float swayAngle = 35f;        // graus que la càmera es mou cap a cada costat
-    public float swaySpeed = 0.25f;      // radiants per segon del balanceig
-    public float bobHeight = 0.25f;      // metres que el cotxe puja i baixa
+    public float swayAngle = 35f;        // graus cap a cada costat
+    public float swaySpeed = 0.25f;
+    public float bobHeight = 0.25f;
     public float bobSpeed = 1.5f;
 
     GameManager gameManager;
-    GameObject mainButtons;              // Play, Controls, Settings, Credits i Quit
-    GameObject controlsPanel;            // la llista de tecles, amb el botó Back
-    GameObject creditsPanel;             // els crèdits, amb el botó Back
-    SettingsPanel settingsPanel;         // volums i pantalla completa
+    GameObject mainButtons;
+    GameObject controlsPanel;
+    GameObject creditsPanel;
+    SettingsPanel settingsPanel;
     GameObject playButton;
     GameObject controlsBackButton;
     GameObject creditsBackButton;
     RectTransform title;
 
-    // Fons: la càmera i el cotxe es mouen mentre el menú és obert.
     Transform cameraTransform;
     CameraFollow cameraFollow;
     Transform ship;
-    Vector3 cameraBasePosition;          // on era la càmera abans d'obrir el menú (local al raïl)
+    Vector3 cameraBasePosition;          // posició local de la càmera abans del menú
     Quaternion cameraBaseRotation;
     bool closed = false;
 
-    // Text dels crèdits. Les etiquetes <color> i <size> són de TextMeshPro: els títols de
-    // cada apartat van en daurat i una mica més grans.
+    // Text dels crèdits. <color> i <size> són etiquetes de TextMeshPro.
     const string creditsText =
         "<size=40><color=#FFD94D>PROGRAMMING</color></size>\n" +
         "Sergi Galan Soler\n Oriol València Comellas\n\n" +
@@ -66,8 +61,7 @@ public class MainMenu : MonoBehaviour
         "FIB - UPC\nCourse 2026/27\n\n\n" +
         "<size=48><color=#FFD94D>THANKS FOR PLAYING!</color></size>";
 
-    // Crea el menú com a fill de "parent", just per sota de la imatge del fos perquè
-    // el fos a negre també el tapi. "buttonTemplate" és el botó que es copia.
+    // Va just per sota de la imatge del fos. buttonTemplate és el botó que es copia.
     public static MainMenu Create(Transform parent, int siblingIndex, GameManager gameManager,
                                   Button buttonTemplate, Transform ship)
     {
@@ -86,8 +80,7 @@ public class MainMenu : MonoBehaviour
     {
         MenuUI.CreateVeil(transform, 0.35f);
 
-        // Títol: el nom del joc de la configuració del projecte, amb una ombra a sota.
-        // L'ombra va primer perquè Unity dibuixa els germans en ordre i el text quedi a sobre.
+        // Títol amb una ombra. L'ombra va primer perquè quedi a sota.
         title = MenuUI.CreateText("Title", transform, "", 110f, MenuUI.Gold, new Vector2(0f, 200f),
                            new Vector2(1200f, 160f)).rectTransform;
         Vector2 titleSize = new Vector2(1200f, 160f);
@@ -96,7 +89,6 @@ public class MainMenu : MonoBehaviour
         MenuUI.CreateText("Text", title, Application.productName, 110f, MenuUI.Gold,
                    Vector2.zero, titleSize).fontStyle = FontStyles.Bold;
 
-        // Botons del menú, en columna sota el títol.
         mainButtons = MenuUI.CreateGroup("Buttons", transform);
         playButton = MenuUI.CreateButton(buttonTemplate, mainButtons.transform, "Play", new Vector2(0f, -10f), Play);
         MenuUI.CreateButton(buttonTemplate, mainButtons.transform, "Controls", new Vector2(0f, -80f), ShowControls);
@@ -104,7 +96,7 @@ public class MainMenu : MonoBehaviour
         MenuUI.CreateButton(buttonTemplate, mainButtons.transform, "Credits", new Vector2(0f, -220f), ShowCredits);
         MenuUI.CreateButton(buttonTemplate, mainButtons.transform, "Quit", new Vector2(0f, -290f), Quit);
 
-        // Panell de controls, amagat fins que es prem el botó.
+        // Panell de controls.
         controlsPanel = MenuUI.CreateGroup("Controls", transform);
         MenuUI.CreateText("Heading", controlsPanel.transform, "CONTROLS", 48f, MenuUI.Gold,
                    new Vector2(0f, 80f), new Vector2(800f, 70f)).fontStyle = FontStyles.Bold;
@@ -127,8 +119,7 @@ public class MainMenu : MonoBehaviour
                                                  new Vector2(0f, -230f), HidePanels);
         controlsPanel.SetActive(false);
 
-        // Panell de crèdits: el títol a dalt i el text que puja a poc a poc a sota.
-        // El títol del joc s'amaga mentre és obert (ShowPanel) per deixar-hi lloc.
+        // Panell de crèdits.
         creditsPanel = MenuUI.CreateGroup("Credits", transform);
         MenuUI.CreateText("Heading", creditsPanel.transform, "CREDITS", 48f, MenuUI.Gold,
                    new Vector2(0f, 250f), new Vector2(800f, 70f)).fontStyle = FontStyles.Bold;
@@ -137,18 +128,17 @@ public class MainMenu : MonoBehaviour
                                                 new Vector2(0f, -270f), HidePanels);
         creditsPanel.SetActive(false);
 
-        // Fos curt en canviar entre els botons i els panells, perquè no canviïn de cop.
+        // Fos curt en canviar de panell.
         mainButtons.AddComponent<PanelFade>().fadeTime = 0.2f;
         controlsPanel.AddComponent<PanelFade>().fadeTime = 0.2f;
         creditsPanel.AddComponent<PanelFade>().fadeTime = 0.2f;
 
-        // Panell de Settings, el mateix que al menú de pausa.
         settingsPanel = SettingsPanel.Create(transform, buttonTemplate, HidePanels);
 
         MenuUI.Select(playButton);
     }
 
-    // La càmera deixa de seguir la nau mentre el menú és obert: la mou aquest script.
+    // Mentre el menú és obert la càmera la mou aquest script.
     void SetUpBackground()
     {
         Camera cam = Camera.main;
@@ -166,10 +156,10 @@ public class MainMenu : MonoBehaviour
 
     void Update()
     {
-        // El títol batega una mica perquè la pantalla no sembli aturada.
+        // El títol batega una mica.
         title.localScale = Vector3.one * (1f + 0.03f * Mathf.Sin(Time.time * 2f));
 
-        // Esc a qualsevol panell (controls, settings o crèdits) torna als botons.
+        // Esc torna als botons
         Keyboard keyboard = Keyboard.current;
         if (keyboard != null && keyboard.escapeKey.wasPressedThisFrame && !mainButtons.activeSelf)
         {
@@ -178,18 +168,16 @@ public class MainMenu : MonoBehaviour
         }
     }
 
-    // LateUpdate perquè el raïl ja hagi col·locat la càmera en aquest fotograma.
+    // LateUpdate perquè el rail ja hagi mogut la càmera.
     void LateUpdate()
     {
         if (closed)
             return;
 
-        // El cotxe sura amunt i avall.
         if (ship != null)
             ship.localPosition = new Vector3(0f, bobHeight * Mathf.Sin(Time.time * bobSpeed), 0f);
 
-        // La càmera gira a poc a poc d'un costat a l'altre al voltant del cotxe, a la mateixa
-        // distància d'on és durant la partida, i mira una mica per davant del cotxe.
+        // La càmera gira d'un costat a l'altre al voltant del cotxe.
         if (cameraTransform != null)
         {
             float angle = swayAngle * Mathf.Sin(Time.time * swaySpeed);
@@ -200,8 +188,7 @@ public class MainMenu : MonoBehaviour
         }
     }
 
-    // El GameManager la crida quan la pantalla ja és negra: amaga el menú i ho deixa tot
-    // com estaria si la partida comencés sense menú.
+    // La crida el GameManager amb la pantalla en negre.
     public void Close()
     {
         closed = true;
@@ -241,8 +228,7 @@ public class MainMenu : MonoBehaviour
         settingsPanel.Show();
     }
 
-    // Amaga els botons i mostra un dels panells, amb el seu botó Back seleccionat.
-    // També amaga el títol del joc, perquè els panells necessiten tota la pantalla.
+    // Amaga els botons i el títol i mostra un panell.
     void ShowPanel(GameObject panel, GameObject back)
     {
         mainButtons.SetActive(false);
@@ -251,7 +237,6 @@ public class MainMenu : MonoBehaviour
         MenuUI.Select(back);
     }
 
-    // Tanca el panell obert i torna als botons.
     void HidePanels()
     {
         controlsPanel.SetActive(false);
@@ -265,7 +250,7 @@ public class MainMenu : MonoBehaviour
     void Quit()
     {
 #if UNITY_EDITOR
-        // A l'editor Application.Quit no fa res: aturem el mode Play.
+        // A l'editor Application.Quit no fa res.
         UnityEditor.EditorApplication.isPlaying = false;
 #else
         Application.Quit();
