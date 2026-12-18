@@ -2837,7 +2837,7 @@ MonoBehaviour:
   - name: Barreja
     prefab: {fileID: 1807009589813474016, guid: 267726e3d89cdac4a909038a28db5772, type: 3}
     distance: 2320
-    x: -6.5
+    x: -7.5
     y: -1
     rotation: 0
     item: {fileID: 0}
@@ -2853,7 +2853,7 @@ MonoBehaviour:
   - name: Barreja
     prefab: {fileID: 1807009589813474016, guid: 267726e3d89cdac4a909038a28db5772, type: 3}
     distance: 2320
-    x: 6.5
+    x: 7.5
     y: -1
     rotation: 0
     item: {fileID: 0}
@@ -3222,7 +3222,7 @@ MonoBehaviour:
     prefab: {fileID: 3016756967054352317, guid: cb6d94621ec506e4aaf2f1339d988012, type: 3}
     distance: 4400
     x: 8
-    y: -3.25
+    y: -1.6
     rotation: 0
     item: {fileID: 0}
     timeOffset: 0
@@ -3294,7 +3294,7 @@ MonoBehaviour:
     prefab: {fileID: 3016756967054352317, guid: cb6d94621ec506e4aaf2f1339d988012, type: 3}
     distance: 4730
     x: -8
-    y: -3.25
+    y: -1.6
     rotation: 0
     item: {fileID: 0}
     timeOffset: 0
@@ -3334,9 +3334,9 @@ MonoBehaviour:
     prefab: {fileID: 3016756967054352317, guid: cb6d94621ec506e4aaf2f1339d988012, type: 3}
     distance: 4830
     x: 8
-    y: -3.25
+    y: -1.6
     rotation: 0
-    item: {fileID: 7800000000000000001, guid: ae61204316ae49f79f17d8b9541c85e4, type: 3}
+    item: {fileID: 0}
     timeOffset: 0
   - name: Escales
     prefab: {fileID: 3225204938597803485, guid: 4f7ca57a75cbecc478229a9ce8b44b22, type: 3}
@@ -3366,7 +3366,7 @@ MonoBehaviour:
     prefab: {fileID: 3016756967054352317, guid: cb6d94621ec506e4aaf2f1339d988012, type: 3}
     distance: 4905
     x: -8
-    y: -3.25
+    y: -1.6
     rotation: 0
     item: {fileID: 0}
     timeOffset: 0
@@ -3413,7 +3413,7 @@ MonoBehaviour:
   - name: Barreja
     prefab: {fileID: 1807009589813474016, guid: 267726e3d89cdac4a909038a28db5772, type: 3}
     distance: 5135
-    x: -7
+    x: -7.5
     y: -4
     rotation: 0
     item: {fileID: 0}
@@ -3429,7 +3429,7 @@ MonoBehaviour:
   - name: Barreja
     prefab: {fileID: 1807009589813474016, guid: 267726e3d89cdac4a909038a28db5772, type: 3}
     distance: 5135
-    x: 7
+    x: 7.5
     y: -4
     rotation: 0
     item: {fileID: 0}
@@ -3437,7 +3437,7 @@ MonoBehaviour:
   - name: Caixes
     prefab: {fileID: 5513408799354198450, guid: e7305bed6f6e2b44a8ef2cd24e4a05c9, type: 3}
     distance: 5135
-    x: -7
+    x: -7.5
     y: 4
     rotation: 0
     item: {fileID: 0}
@@ -3445,7 +3445,7 @@ MonoBehaviour:
   - name: Barreja
     prefab: {fileID: 1807009589813474016, guid: 267726e3d89cdac4a909038a28db5772, type: 3}
     distance: 5155
-    x: -7
+    x: -7.5
     y: 2.5
     rotation: 0
     item: {fileID: 0}
@@ -3461,7 +3461,7 @@ MonoBehaviour:
   - name: Caixes
     prefab: {fileID: 5513408799354198450, guid: e7305bed6f6e2b44a8ef2cd24e4a05c9, type: 3}
     distance: 5155
-    x: 7
+    x: 7.5
     y: 4
     rotation: 0
     item: {fileID: 0}
@@ -3469,7 +3469,7 @@ MonoBehaviour:
   - name: Barreja
     prefab: {fileID: 1807009589813474016, guid: 267726e3d89cdac4a909038a28db5772, type: 3}
     distance: 5155
-    x: 7
+    x: 7.5
     y: -4
     rotation: 0
     item: {fileID: 0}
@@ -3477,7 +3477,7 @@ MonoBehaviour:
   - name: Barrils gran
     prefab: {fileID: 6716798448451961527, guid: 02f74a6219422a545a70db4c34e53e3e, type: 3}
     distance: 5175
-    x: -7
+    x: -7.5
     y: -4
     rotation: 0
     item: {fileID: 0}
@@ -3485,7 +3485,7 @@ MonoBehaviour:
   - name: Barreja
     prefab: {fileID: 1807009589813474016, guid: 267726e3d89cdac4a909038a28db5772, type: 3}
     distance: 5175
-    x: -7
+    x: -7.5
     y: 2.5
     rotation: 0
     item: {fileID: 0}
@@ -3509,7 +3509,7 @@ MonoBehaviour:
   - name: Barreja
     prefab: {fileID: 1807009589813474016, guid: 267726e3d89cdac4a909038a28db5772, type: 3}
     distance: 5195
-    x: -7
+    x: -7.5
     y: -4
     rotation: 0
     item: {fileID: 0}
@@ -3525,7 +3525,7 @@ MonoBehaviour:
   - name: Barrils gran
     prefab: {fileID: 6716798448451961527, guid: 02f74a6219422a545a70db4c34e53e3e, type: 3}
     distance: 5195
-    x: 7
+    x: 7.5
     y: -4
     rotation: 0
     item: {fileID: 0}
@@ -3533,7 +3533,7 @@ MonoBehaviour:
   - name: Caixes
     prefab: {fileID: 5513408799354198450, guid: e7305bed6f6e2b44a8ef2cd24e4a05c9, type: 3}
     distance: 5195
-    x: -7
+    x: -7.5
     y: 4
     rotation: 0
     item: {fileID: 0}
@@ -3549,7 +3549,7 @@ MonoBehaviour:
   - name: Barrils gran
     prefab: {fileID: 6716798448451961527, guid: 02f74a6219422a545a70db4c34e53e3e, type: 3}
     distance: 5215
-    x: 7
+    x: 7.5
     y: 2.5
     rotation: 0
     item: {fileID: 0}
@@ -3557,7 +3557,7 @@ MonoBehaviour:
   - name: Barreja
     prefab: {fileID: 1807009589813474016, guid: 267726e3d89cdac4a909038a28db5772, type: 3}
     distance: 5215
-    x: 7
+    x: 7.5
     y: -4
     rotation: 0
     item: {fileID: 0}
@@ -3573,7 +3573,7 @@ MonoBehaviour:
   - name: Barreja
     prefab: {fileID: 1807009589813474016, guid: 267726e3d89cdac4a909038a28db5772, type: 3}
     distance: 5235
-    x: -6.5
+    x: -7.5
     y: -1
     rotation: 0
     item: {fileID: 0}
@@ -3589,7 +3589,7 @@ MonoBehaviour:
   - name: Barreja
     prefab: {fileID: 1807009589813474016, guid: 267726e3d89cdac4a909038a28db5772, type: 3}
     distance: 5235
-    x: 6.5
+    x: 7.5
     y: -1
     rotation: 0
     item: {fileID: 0}
@@ -3597,7 +3597,7 @@ MonoBehaviour:
   - name: Barreja
     prefab: {fileID: 1807009589813474016, guid: 267726e3d89cdac4a909038a28db5772, type: 3}
     distance: 5255
-    x: -7
+    x: -7.5
     y: 2.5
     rotation: 0
     item: {fileID: 0}
@@ -3613,7 +3613,7 @@ MonoBehaviour:
   - name: Barrils gran
     prefab: {fileID: 6716798448451961527, guid: 02f74a6219422a545a70db4c34e53e3e, type: 3}
     distance: 5255
-    x: 7
+    x: 7.5
     y: 2.5
     rotation: 0
     item: {fileID: 0}
@@ -3621,7 +3621,7 @@ MonoBehaviour:
   - name: Caixes
     prefab: {fileID: 5513408799354198450, guid: e7305bed6f6e2b44a8ef2cd24e4a05c9, type: 3}
     distance: 5255
-    x: -7
+    x: -7.5
     y: -4
     rotation: 0
     item: {fileID: 0}
@@ -3645,7 +3645,7 @@ MonoBehaviour:
   - name: Barreja
     prefab: {fileID: 1807009589813474016, guid: 267726e3d89cdac4a909038a28db5772, type: 3}
     distance: 5275
-    x: 7
+    x: 7.5
     y: -4
     rotation: 0
     item: {fileID: 0}
@@ -3653,7 +3653,7 @@ MonoBehaviour:
   - name: Caixes
     prefab: {fileID: 5513408799354198450, guid: e7305bed6f6e2b44a8ef2cd24e4a05c9, type: 3}
     distance: 5275
-    x: -7
+    x: -7.5
     y: 4
     rotation: 0
     item: {fileID: 0}
