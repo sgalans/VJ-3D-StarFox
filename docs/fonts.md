@@ -26,6 +26,9 @@ Quan s'afegeixi un asset nou, s'hi ha d'afegir una fila.
 | Barril de fusta (obstacle destructible) | `Assets/Models/TargetBarrel/Barrel.fbx` | Modelat per nosaltres amb Blender i exportat a FBX |
 | Caixa de fusta (obstacle destructible) | `Assets/Models/TargetBox/Box.fbx` | Modelat per nosaltres amb Blender i exportat a FBX |
 | Estendards i finestrals del castell | `Assets/Prefabs/CastleBanner.prefab`, `CastleWindow.prefab` | Fets a Unity amb cubs i materials de color pla |
+| Ponts del bosc | `Assets/Prefabs/Bridge.prefab` | Fets a Unity amb cubs i les llanternes del pont final |
+| Anells | `Assets/Prefabs/Ring.prefab` | Fets a Unity amb cilindres |
+| Cartells de la ciutat | `Assets/Prefabs/BillboardAvoid.prefab`, `BillboardDontGetHit.prefab`, `BillboardWanted.prefab` | Estructura feta a Unity amb un cilindre, un cub i un Quad. Les tres imatges (`Assets/Models/Billboard/*.png`) les hem dissenyat nosaltres amb Canva |
 
 ## Documentació consultada
 
@@ -39,3 +42,4 @@ Quan s'afegeixi un asset nou, s'hi ha d'afegir una fila.
 - Visual Studio Code amb l'extensió Unity
 - Git i GitHub
 - Blender: modelatge dels models 3D propis
+- Canva (https://www.canva.com): disseny de les imatges dels cartells

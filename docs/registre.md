@@ -198,8 +198,8 @@ Una entrada per funcionalitat: què fa, com funciona i quines decisions s'han pr
 ## Cartells publicitaris
 
 - **Què fa:** nou cartells repartits per la ciutat que cal esquivar. N'hi ha de tres tipus, que es van repetint en el mateix ordre: un avisa que cal evitar els obstacles, un altre que no et toquin els enemics, i el tercer és un cartell de "Wanted" amb el cotxe del jugador. Si s'hi xoca es perden 20 punts d'escut.
-- **Com funciona:** els tres prefabs comparteixen el model i les hitboxes, una capsa per al panell i una altra per al pal, i només canvien el material del cartell. Es posen al nivell amb el `LevelSpawner`.
-- **Decisions:** els primers surten de seguida i fan de petit tutorial sense aturar el joc. El panell queda a l'alçada de la nau i no ocupa tota l'amplada, de manera que es pot passar pels costats, per sobre o per sota. Van alternant de costat perquè el jugador s'hagi de moure, i gairebé tots són en rectes perquè es puguin llegir. Només n'hi ha a la ciutat perquè al bosc no hi encaixarien.
+- **Com funciona:** cada cartell està fet amb primitives d'Unity: un pal cilíndric, un marc fosc (cub) i la imatge en un Quad davant del marc. El pal i el marc tenen la seva capsa de col·lisió. Els tres prefabs són iguals i només canvia el material de la imatge. Les imatges les hem dissenyat amb Canva. Es posen al nivell amb el `LevelSpawner`.
+- **Decisions:** els primers surten de seguida i fan de petit tutorial sense aturar el joc. El panell queda a l'alçada de la nau i no ocupa tota l'amplada, de manera que es pot passar pels costats, per sobre o per sota. Van alternant de costat perquè el jugador s'hagi de moure, i gairebé tots són en rectes perquè es puguin llegir. Només n'hi ha a la ciutat perquè al bosc no hi encaixarien. Al principi feien servir un model importat, i es van refer amb primitives per mantenir el mateix estil que la resta del joc. El Quad té la proporció 2:1 de les imatges perquè no surtin deformades.
 
 ## Ambientació: ciutat i bosc
 
