@@ -28,6 +28,7 @@ Quan s'afegeixi un asset nou, s'hi ha d'afegir una fila.
 | Estendards i finestrals del castell | `Assets/Prefabs/CastleBanner.prefab`, `CastleWindow.prefab` | Fets a Unity amb cubs i materials de color pla |
 | Ponts del bosc | `Assets/Prefabs/Bridge.prefab` | Fets a Unity amb cubs i les llanternes del pont final |
 | Anells | `Assets/Prefabs/Ring.prefab` | Fets a Unity amb cilindres |
+| Llibreria (obstacle i decoració de la biblioteca) | `Assets/Prefabs/Bookshelf.prefab` | Feta a Unity amb cubs i materials de color pla |
 | Cartells de la ciutat | `Assets/Prefabs/BillboardAvoid.prefab`, `BillboardDontGetHit.prefab`, `BillboardWanted.prefab` | Estructura feta a Unity amb un cilindre, un cub i un Quad. Les tres imatges (`Assets/Models/Billboard/*.png`) les hem dissenyat nosaltres amb Canva |
 
 ## Documentació consultada
