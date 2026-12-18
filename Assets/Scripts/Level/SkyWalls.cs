@@ -34,7 +34,9 @@ public class SkyWalls : MonoBehaviour
 
     [Header("Parets")]
     public float fromDistance = 0f;         // metres de raïl on comencen
-    public float toDistance = 5896f;        // on acaben: l'inici del pont del boss, que ha de quedar obert
+    // On acaben: a l'inici de l'última corba abans del castell. A partir d'aquí ja no calen,
+    // la paret es doblegaria sobre ella mateixa.
+    public float toDistance = 2987f;
     public float sideDistance = 75f;        // distància al raïl. Ha de ser més petita que el radi de la corba més tancada (100 m)
     public float bottom = -60f;             // alçada de la part de baix respecte del raïl, per sota del terra
     public float top = 150f;                // alçada de la part de dalt respecte del raïl
