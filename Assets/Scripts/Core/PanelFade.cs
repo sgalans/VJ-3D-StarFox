@@ -30,7 +30,8 @@ public class PanelFade : MonoBehaviour
         if (time >= fadeTime)
             return;
 
-        time += Time.deltaTime;
+        // Temps sense escalar, perquè també funcioni al menú de pausa, amb el joc aturat.
+        time += Time.unscaledDeltaTime;
         Show(Mathf.SmoothStep(0f, 1f, time / fadeTime));
     }
 

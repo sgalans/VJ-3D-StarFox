@@ -79,8 +79,13 @@ public class GameManager : MonoBehaviour
         MenuUI.AddSounds(gameOverPanel.GetComponentInChildren<Button>(true));
         MenuUI.AddSounds(victoryPanel.GetComponentInChildren<Button>(true));
 
-        // El menú de pausa també, amagat fins que es prem Esc.
+        // Botó "Main menu" sota el "Play again" de cada panell. Es crea després de copiar
+        // el panell de victòria perquè les funcions afegides per codi a un botó no es copien.
         Button buttonTemplate = gameOverPanel.GetComponentInChildren<Button>(true);
+        MenuUI.CreateButton(buttonTemplate, gameOverPanel.transform, "Main menu", new Vector2(0f, -140f), ReturnToMenu);
+        MenuUI.CreateButton(buttonTemplate, victoryPanel.transform, "Main menu", new Vector2(0f, -140f), ReturnToMenu);
+
+        // El menú de pausa també, amagat fins que es prem Esc.
         pauseMenu = PauseMenu.Create(fadeTransform.parent, fadeTransform.GetSiblingIndex(), this, buttonTemplate);
 
         // En obrir el joc surt el menú principal, amb la seva música. Amb "Play again" ens
@@ -102,12 +107,18 @@ public class GameManager : MonoBehaviour
 
     void Update()
     {
-        // Esc posa la partida en pausa, i si ja ho està, la torna a engegar.
+        // Esc posa la partida en pausa, i si ja ho està, la torna a engegar. Si hi ha el
+        // panell de Settings obert, primer torna als botons de la pausa.
         Keyboard keyboard = Keyboard.current;
         if (keyboard != null && keyboard.escapeKey.wasPressedThisFrame)
         {
             if (state == GameState.Playing)
                 Pause();
+            else if (state == GameState.Paused && pauseMenu.IsSettingsOpen())
+            {
+                AudioManager.Play(Sfx.UiClick);
+                pauseMenu.HideSettings();
+            }
             else if (state == GameState.Paused)
             {
                 AudioManager.Play(Sfx.UiPause);
@@ -220,11 +231,13 @@ public class GameManager : MonoBehaviour
         state = GameState.Playing;
     }
 
-    // El botó Main menu del menú de pausa la crida: torna a carregar l'escena, i com que
-    // skipMenu queda a false, surt el menú principal.
+    // El botó Main menu del menú de pausa i dels panells de game over i de victòria la crida:
+    // torna a carregar l'escena, i com que skipMenu queda a false, surt el menú principal.
     public void ReturnToMenu()
     {
-        if (state != GameState.Paused || restarting)
+        if (restarting)
+            return;
+        if (state != GameState.Paused && state != GameState.GameOver && state != GameState.Victory)
             return;
 
         restarting = true;

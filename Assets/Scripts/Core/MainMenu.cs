@@ -3,7 +3,7 @@ using UnityEngine;
 using UnityEngine.InputSystem;
 using UnityEngine.UI;
 
-// Menú principal: el títol del joc i els botons Play, Controls, Credits i Quit, per sobre del
+// Menú principal: el títol del joc i els botons Play, Controls, Settings, Credits i Quit, per sobre del
 // nivell. De fons es veu l'inici del nivell amb el cotxe surant i la càmera que es
 // balanceja a poc a poc al seu voltant.
 // No és a l'escena: el crea el GameManager en començar la partida, dins del mateix
@@ -17,9 +17,10 @@ public class MainMenu : MonoBehaviour
     public float bobSpeed = 1.5f;
 
     GameManager gameManager;
-    GameObject mainButtons;              // Play, Controls, Credits i Quit
+    GameObject mainButtons;              // Play, Controls, Settings, Credits i Quit
     GameObject controlsPanel;            // la llista de tecles, amb el botó Back
     GameObject creditsPanel;             // els crèdits, amb el botó Back
+    SettingsPanel settingsPanel;         // volums i pantalla completa
     GameObject playButton;
     GameObject controlsBackButton;
     GameObject creditsBackButton;
@@ -32,6 +33,36 @@ public class MainMenu : MonoBehaviour
     Vector3 cameraBasePosition;          // on era la càmera abans d'obrir el menú (local al raïl)
     Quaternion cameraBaseRotation;
     bool closed = false;
+
+    // Text dels crèdits. Les etiquetes <color> i <size> són de TextMeshPro: els títols de
+    // cada apartat van en daurat i una mica més grans.
+    const string creditsText =
+        "<size=40><color=#FFD94D>PROGRAMMING</color></size>\n" +
+        "TODO\nTODO\n\n" +
+        "<size=40><color=#FFD94D>LEVEL DESIGN</color></size>\n" +
+        "TODO\nTODO\n\n" +
+        "<size=40><color=#FFD94D>BOSS DESIGN</color></size>\n" +
+        "TODO\nTODO\n\n" +
+        "<size=40><color=#FFD94D>3D MODELS</color></size>\n" +
+        "Mages, barrel, crate and HUD icons\nTODO\nTODO\n\n" +
+        "<size=40><color=#FFD94D>VISUAL EFFECTS</color></size>\n" +
+        "Particles and animations\nTODO\nTODO\n\n" +
+        "<size=40><color=#FFD94D>SOUND EFFECTS</color></size>\n" +
+        "TODO\n\n" +
+        "<size=40><color=#FFD94D>MUSIC</color></size>\n" +
+        "TODO\n\n" +
+        "<size=40><color=#FFD94D>EXTERNAL MODELS</color></size>\n" +
+        "Flying car\nLow Poly Free Vehicles Pack, by Palmov Island\n\n" +
+        "Trees and rocks\n986 Models - Low Poly Trees & Forest Survival, by CarrotTrain\n\n" +
+        "Maces\n3D Maces, by TridentGame\n\n" +
+        "Lantern\nAnimated Candles Lanterns, by PolyKebap\n\n" +
+        "Crystal and bomb\nSimple Gems and Items Ultimate Animated Customizable Pack, by BenjaTheMaker\n\n" +
+        "Castle\nCastle Pack by ProGru, by ProGru\nDungeon Modular Pack\n\n" +
+        "<size=40><color=#FFD94D>MADE WITH</color></size>\n" +
+        "Unity\nBlender\nTextMesh Pro\n\n" +
+        "<size=40><color=#FFD94D>VIDEOGAMES (VJ)</color></size>\n" +
+        "FIB - UPC\nCourse 2026/27\nTutor: TODO\n\n\n" +
+        "<size=48><color=#FFD94D>THANKS FOR PLAYING!</color></size>";
 
     // Crea el menú com a fill de "parent", just per sota de la imatge del fos perquè
     // el fos a negre també el tapi. "buttonTemplate" és el botó que es copia.
@@ -66,9 +97,10 @@ public class MainMenu : MonoBehaviour
         // Botons del menú, en columna sota el títol.
         mainButtons = MenuUI.CreateGroup("Buttons", transform);
         playButton = MenuUI.CreateButton(buttonTemplate, mainButtons.transform, "Play", new Vector2(0f, -10f), Play);
-        MenuUI.CreateButton(buttonTemplate, mainButtons.transform, "Controls", new Vector2(0f, -85f), ShowControls);
-        MenuUI.CreateButton(buttonTemplate, mainButtons.transform, "Credits", new Vector2(0f, -160f), ShowCredits);
-        MenuUI.CreateButton(buttonTemplate, mainButtons.transform, "Quit", new Vector2(0f, -235f), Quit);
+        MenuUI.CreateButton(buttonTemplate, mainButtons.transform, "Controls", new Vector2(0f, -80f), ShowControls);
+        MenuUI.CreateButton(buttonTemplate, mainButtons.transform, "Settings", new Vector2(0f, -150f), ShowSettings);
+        MenuUI.CreateButton(buttonTemplate, mainButtons.transform, "Credits", new Vector2(0f, -220f), ShowCredits);
+        MenuUI.CreateButton(buttonTemplate, mainButtons.transform, "Quit", new Vector2(0f, -290f), Quit);
 
         // Panell de controls, amagat fins que es prem el botó.
         controlsPanel = MenuUI.CreateGroup("Controls", transform);
@@ -93,18 +125,23 @@ public class MainMenu : MonoBehaviour
                                                  new Vector2(0f, -230f), HidePanels);
         controlsPanel.SetActive(false);
 
-        // Panell de crèdits. De moment només té el títol: el contingut és una altra tasca.
+        // Panell de crèdits: el títol a dalt i el text que puja a poc a poc a sota.
+        // El títol del joc s'amaga mentre és obert (ShowPanel) per deixar-hi lloc.
         creditsPanel = MenuUI.CreateGroup("Credits", transform);
         MenuUI.CreateText("Heading", creditsPanel.transform, "CREDITS", 48f, MenuUI.Gold,
-                   new Vector2(0f, 80f), new Vector2(800f, 70f)).fontStyle = FontStyles.Bold;
+                   new Vector2(0f, 250f), new Vector2(800f, 70f)).fontStyle = FontStyles.Bold;
+        CreditsRoll.Create(creditsPanel.transform, new Vector2(0f, 0f), new Vector2(1000f, 400f), creditsText);
         creditsBackButton = MenuUI.CreateButton(buttonTemplate, creditsPanel.transform, "Back",
-                                                new Vector2(0f, -230f), HidePanels);
+                                                new Vector2(0f, -270f), HidePanels);
         creditsPanel.SetActive(false);
 
         // Fos curt en canviar entre els botons i els panells, perquè no canviïn de cop.
         mainButtons.AddComponent<PanelFade>().fadeTime = 0.2f;
         controlsPanel.AddComponent<PanelFade>().fadeTime = 0.2f;
         creditsPanel.AddComponent<PanelFade>().fadeTime = 0.2f;
+
+        // Panell de Settings, el mateix que al menú de pausa.
+        settingsPanel = SettingsPanel.Create(transform, buttonTemplate, HidePanels);
 
         MenuUI.Select(playButton);
     }
@@ -130,7 +167,7 @@ public class MainMenu : MonoBehaviour
         // El títol batega una mica perquè la pantalla no sembli aturada.
         title.localScale = Vector3.one * (1f + 0.03f * Mathf.Sin(Time.time * 2f));
 
-        // Esc al panell de controls o al de crèdits torna als botons.
+        // Esc a qualsevol panell (controls, settings o crèdits) torna als botons.
         Keyboard keyboard = Keyboard.current;
         if (keyboard != null && keyboard.escapeKey.wasPressedThisFrame && !mainButtons.activeSelf)
         {
@@ -195,10 +232,19 @@ public class MainMenu : MonoBehaviour
         ShowPanel(creditsPanel, creditsBackButton);
     }
 
+    void ShowSettings()
+    {
+        mainButtons.SetActive(false);
+        title.gameObject.SetActive(false);
+        settingsPanel.Show();
+    }
+
     // Amaga els botons i mostra un dels panells, amb el seu botó Back seleccionat.
+    // També amaga el títol del joc, perquè els panells necessiten tota la pantalla.
     void ShowPanel(GameObject panel, GameObject back)
     {
         mainButtons.SetActive(false);
+        title.gameObject.SetActive(false);
         panel.SetActive(true);
         MenuUI.Select(back);
     }
@@ -208,6 +254,8 @@ public class MainMenu : MonoBehaviour
     {
         controlsPanel.SetActive(false);
         creditsPanel.SetActive(false);
+        settingsPanel.Hide();
+        title.gameObject.SetActive(true);
         mainButtons.SetActive(true);
         MenuUI.Select(playButton);
     }
