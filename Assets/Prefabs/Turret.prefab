@@ -46,6 +46,7 @@ GameObject:
   - component: {fileID: 3650039121968758579}
   - component: {fileID: 2371922497798774603}
   - component: {fileID: 5943908800050474132}
+  - component: {fileID: 7412093385510264102}
   m_Layer: 0
   m_Name: Turret
   m_TagString: Untagged
@@ -262,3 +263,19 @@ Transform:
   m_CorrespondingSourceObject: {fileID: -8679921383154817045, guid: 48caa25ab46f50f42856146cad302980, type: 3}
   m_PrefabInstance: {fileID: 3609936383274267185}
   m_PrefabAsset: {fileID: 0}
+--- !u!114 &7412093385510264102
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 3016756967054352317}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: ea7351df8abc4dda994b1c619301b217, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::EnemyColor
+  color: {r: 1, g: 0.55, b: 0.55, a: 1}
+  parts:
+  - Cloak
+  - Hat

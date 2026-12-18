@@ -44,6 +44,7 @@ GameObject:
   - component: {fileID: 7104929257241734148}
   - component: {fileID: 2973467730944568173}
   - component: {fileID: 180421955205983447}
+  - component: {fileID: 7412093385510264103}
   m_Layer: 0
   m_Name: ZigZahShip
   m_TagString: Untagged
@@ -203,3 +204,19 @@ Transform:
   m_CorrespondingSourceObject: {fileID: -8679921383154817045, guid: 4cb6048d3f9a9bb42be6bfcb1c8af3f0, type: 3}
   m_PrefabInstance: {fileID: 5883329708997551666}
   m_PrefabAsset: {fileID: 0}
+--- !u!114 &7412093385510264103
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 3590639189602884792}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: ea7351df8abc4dda994b1c619301b217, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::EnemyColor
+  color: {r: 1, g: 0.92, b: 0.5, a: 1}
+  parts:
+  - Cloak
+  - Hat

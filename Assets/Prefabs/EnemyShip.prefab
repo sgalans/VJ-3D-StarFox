@@ -44,6 +44,7 @@ GameObject:
   - component: {fileID: 4664023821672417230}
   - component: {fileID: 7595958487700890706}
   - component: {fileID: 5996280628665482281}
+  - component: {fileID: 7412093385510264101}
   m_Layer: 0
   m_Name: EnemyShip
   m_TagString: Untagged
@@ -197,3 +198,19 @@ Transform:
   m_CorrespondingSourceObject: {fileID: -8679921383154817045, guid: 5d336346832abd44086bfc56e36617c8, type: 3}
   m_PrefabInstance: {fileID: 4160855657500591508}
   m_PrefabAsset: {fileID: 0}
+--- !u!114 &7412093385510264101
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 4376609434387106875}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: ea7351df8abc4dda994b1c619301b217, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::EnemyColor
+  color: {r: 0.55, g: 0.75, b: 1, a: 1}
+  parts:
+  - Cloak
+  - Hat
