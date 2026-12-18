@@ -38,19 +38,19 @@ public class MainMenu : MonoBehaviour
     // cada apartat van en daurat i una mica més grans.
     const string creditsText =
         "<size=40><color=#FFD94D>PROGRAMMING</color></size>\n" +
-        "TODO\nTODO\n\n" +
+        "Sergi Galan Soler\n Oriol València Comellas\n\n" +
         "<size=40><color=#FFD94D>LEVEL DESIGN</color></size>\n" +
-        "TODO\nTODO\n\n" +
+        "Sergi Galan Soler\n Oriol València Comellas\n\n" +
         "<size=40><color=#FFD94D>BOSS DESIGN</color></size>\n" +
-        "TODO\nTODO\n\n" +
+        "Sergi Galan Soler\n Oriol València Comellas\n\n" +
         "<size=40><color=#FFD94D>3D MODELS</color></size>\n" +
-        "Mages, barrel, crate and HUD icons\nTODO\nTODO\n\n" +
+        "Mages, barrel, crate and HUD icons\nSergi Galan Soler\nOriol València Comellas\n\n" +
         "<size=40><color=#FFD94D>VISUAL EFFECTS</color></size>\n" +
-        "Particles and animations\nTODO\nTODO\n\n" +
+        "Particles and animations\n Sergi Galan Soler\n\n" +
         "<size=40><color=#FFD94D>SOUND EFFECTS</color></size>\n" +
-        "TODO\n\n" +
+        "Sergi Galan Soler\n\n" +
         "<size=40><color=#FFD94D>MUSIC</color></size>\n" +
-        "TODO\n\n" +
+        "Ievgen Poltavskyi (HitsLabs)\nOriol València Comellas\n\n" +
         "<size=40><color=#FFD94D>EXTERNAL MODELS</color></size>\n" +
         "Flying car\nLow Poly Free Vehicles Pack, by Palmov Island\n\n" +
         "Trees and rocks\n986 Models - Low Poly Trees & Forest Survival, by CarrotTrain\n\n" +
@@ -63,7 +63,7 @@ public class MainMenu : MonoBehaviour
         "<size=40><color=#FFD94D>MADE WITH</color></size>\n" +
         "Unity\nBlender\nTextMesh Pro\n\n" +
         "<size=40><color=#FFD94D>VIDEOGAMES (VJ)</color></size>\n" +
-        "FIB - UPC\nCourse 2026/27\nTutor: TODO\n\n\n" +
+        "FIB - UPC\nCourse 2026/27\n\n\n" +
         "<size=48><color=#FFD94D>THANKS FOR PLAYING!</color></size>";
 
     // Crea el menú com a fill de "parent", just per sota de la imatge del fos perquè
