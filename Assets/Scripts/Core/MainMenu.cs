@@ -58,6 +58,7 @@ public class MainMenu : MonoBehaviour
         "Lantern\nAnimated Candles Lanterns, by PolyKebap\n\n" +
         "Crystal and bomb\nSimple Gems and Items Ultimate Animated Customizable Pack, by BenjaTheMaker\n\n" +
         "Castle\nCastle Pack by ProGru, by ProGru\nDungeon Modular Pack\n\n" +
+        "City buildings\n(HDRP) NYC-like City Buildings Set (PBR), by Marcin's Assets\nCity Voxel Pack, by PoeMe\n\n" +
         "<size=40><color=#FFD94D>MADE WITH</color></size>\n" +
         "Unity\nBlender\nTextMesh Pro\n\n" +
         "<size=40><color=#FFD94D>VIDEOGAMES (VJ)</color></size>\n" +
