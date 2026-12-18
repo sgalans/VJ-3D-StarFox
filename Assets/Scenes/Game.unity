@@ -166,8 +166,8 @@ MonoBehaviour:
   lives: 3
   checkpoints:
   - 0
-  - 2110
-  - 4521
+  - 1575
+  - 3175
   - 5661
   railMover: {fileID: 2090726676}
   ship: {fileID: 1076154793}

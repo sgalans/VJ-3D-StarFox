@@ -1,32 +1,28 @@
 using UnityEngine;
 
-// Obstacle que va i ve: es desplaça de costat a costat (o amunt i avall) al voltant
-// de la seva posició inicial. El jugador ha d'esperar que s'aparti per passar.
-// El mal per xoc el fa el component DamageOnContact.
+// Obstacle que va i ve de costat a costat (o amunt i avall).
 public class MovingObstacle : MonoBehaviour
 {
-    public Vector3 localAxis = Vector3.right;   // eix de moviment, en coordenades de l'obstacle
-    public float distance = 8f;                 // metres que es desplaça a cada costat
-    public float speed = 1.5f;                  // com més gran, més ràpid va i ve
-    public float timeOffset = 0f;               // desfasament, perquè diversos obstacles no vagin sincronitzats
+    public Vector3 localAxis = Vector3.right;   // en coordenades de l'obstacle
+    public float distance = 8f;                 // metres a cada costat
+    public float speed = 1.5f;
+    public float timeOffset = 0f;               // perquè no vagin sincronitzats
 
     Vector3 startPosition;
     Vector3 moveDirection;
 
     void Start()
     {
-        // Fem servir la posició respecte del pare i no la del món. Així, si el pare es mou
-        // (com el boss amb els orbes), l'obstacle va amb ell i no es queda enrere.
+        // Posició local, perquè si el pare es mou l'obstacle vagi amb ell.
         startPosition = transform.localPosition;
 
-        // Girem l'eix segons la rotació de l'obstacle. Així, si el posem travessat
-        // en una corba, es mou en la direcció correcta.
+        // Girem l'eix amb l'obstacle, perquè funcioni a les corbes.
         moveDirection = transform.localRotation * localAxis.normalized;
     }
 
     void Update()
     {
-        // El sinus va de -1 a 1 i torna, suau als extrems: l'obstacle frena abans de girar.
+        // El sinus frena als extrems.
         float offset = Mathf.Sin((Time.time + timeOffset) * speed) * distance;
         transform.localPosition = startPosition + moveDirection * offset;
     }

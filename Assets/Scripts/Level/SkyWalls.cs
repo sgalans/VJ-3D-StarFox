@@ -1,53 +1,44 @@
 using UnityEngine;
 
-// Cel del nivell i parets de "cel fals" als costats del raïl.
-//
-// Perquè el jugador no vegi els trams del nivell que encara han de venir, a banda i banda
-// del raïl hi ha una paret alta que el segueix per totes les corbes. La paret no té llum
-// ni textura: cada píxel pinta el color que tindria el cel en aquella direcció, amb el
-// mateix càlcul que el skybox. Així no es nota on és, però tapa tot el que hi ha darrere.
-// Mirant endavant en una recta llarga la paret no tapa res, i per això també hi ha boira
-// del color de l'horitzó, que fa que el que és lluny es fongui amb el cel.
-//
-// No cal posar-lo a l'escena: el crea el GameManager en començar. Si es vol canviar algun
-// valor des de l'Inspector, es pot afegir a un objecte de l'escena i el GameManager farà
-// servir aquell.
+// Cel del nivell i parets de cel fals als costats del raïl.
+// Les parets tapen els trams que encara han de venir. Es pinten amb el mateix
+// color que el cel en aquella direcció, i així no es nota on són.
+// La boira fa que el que és lluny es fongui amb el cel.
+// El crea el GameManager en començar.
 public class SkyWalls : MonoBehaviour
 {
     [Header("Colors del cel")]
     public Color zenithColor = new Color(0.10f, 0.33f, 0.80f);
     public Color horizonColor = new Color(0.52f, 0.73f, 0.95f);   // també és el color de la boira
-    public Color groundColor = new Color(0.52f, 0.73f, 0.95f);    // sota l'horitzó (gairebé no es veu)
-    public float gradientExponent = 0.35f;   // com més petit, més aviat es passa al blau de dalt
+    public Color groundColor = new Color(0.52f, 0.73f, 0.95f);
+    public float gradientExponent = 0.35f;
     public float sunSize = 0.0015f;
-    public float sunGlow = 64f;             // com més gran, més petita és l'aurèola del sol
+    public float sunGlow = 64f;
     public float sunIntensity = 1f;
 
     [Header("Núvols")]
     public Color cloudColor = Color.white;
-    public Color cloudShadeColor = new Color(0.72f, 0.78f, 0.88f);  // la part més gruixuda
-    [Range(0f, 1f)] public float cloudCover = 0.5f;   // com més gran, menys núvols
-    public float cloudSoftness = 0.18f;     // com més gran, més difuminades les vores
-    public float cloudScale = 1.2f;         // com més gran, més petits els núvols
+    public Color cloudShadeColor = new Color(0.72f, 0.78f, 0.88f);
+    [Range(0f, 1f)] public float cloudCover = 0.5f;
+    public float cloudSoftness = 0.18f;
+    public float cloudScale = 1.2f;
     [Range(0f, 1f)] public float cloudOpacity = 0.95f;
-    public Vector2 cloudWind = new Vector2(0.01f, 0.004f);  // com es mouen els núvols
+    public Vector2 cloudWind = new Vector2(0.01f, 0.004f);
 
     [Header("Parets")]
-    public float fromDistance = 0f;         // metres de raïl on comencen
-    // On acaben: a l'inici de l'última corba abans del castell. A partir d'aquí ja no calen,
-    // la paret es doblegaria sobre ella mateixa.
+    public float fromDistance = 0f;
+    // Acaben abans de l'última corba del bosc, si no la paret es doblegaria.
     public float toDistance = 2987f;
-    public float sideDistance = 75f;        // distància al raïl. Ha de ser més petita que el radi de la corba més tancada (100 m)
-    public float bottom = -60f;             // alçada de la part de baix respecte del raïl, per sota del terra
-    public float top = 150f;                // alçada de la part de dalt respecte del raïl
-    public float step = 5f;                 // cada quants metres de raïl hi ha un tall de la paret
+    public float sideDistance = 75f;        // ha de ser més petit que el radi de la corba més tancada
+    public float bottom = -60f;
+    public float top = 150f;
+    public float step = 5f;
 
     [Header("Boira i càmera")]
-    public float fogStart = 200f;           // metres on comença la boira
-    public float fogEnd = 420f;             // a partir d'aquí tot és del color de l'horitzó
-    public float farClip = 450f;            // la càmera no dibuixa res més lluny
+    public float fogStart = 200f;
+    public float fogEnd = 420f;
+    public float farClip = 450f;
 
-    // El crea el GameManager si no n'hi ha cap a l'escena.
     public static SkyWalls Create()
     {
         SkyWalls existing = FindAnyObjectByType<SkyWalls>();
@@ -65,8 +56,7 @@ public class SkyWalls : MonoBehaviour
             return;
         }
 
-        // Els shaders són a Resources perquè s'incloguin a la build encara que cap
-        // material de l'escena els faci servir.
+        // Els shaders són a Resources perquè s'incloguin a la build.
         Shader skyboxShader = Resources.Load<Shader>("Sky/SkyboxGradient");
         Shader wallShader = Resources.Load<Shader>("Sky/SkyWall");
         if (skyboxShader == null || wallShader == null)
@@ -83,7 +73,6 @@ public class SkyWalls : MonoBehaviour
         SetColors(wallMaterial);
         CreateWalls(path, wallMaterial);
 
-        // Boira lineal del color de l'horitzó: el que és lluny es fon amb el cel.
         RenderSettings.fog = true;
         RenderSettings.fogMode = FogMode.Linear;
         RenderSettings.fogColor = horizonColor;
@@ -94,7 +83,7 @@ public class SkyWalls : MonoBehaviour
             Camera.main.farClipPlane = farClip;
     }
 
-    // El skybox i les parets han de tenir exactament els mateixos valors, si no es veuria la juntura.
+    // El skybox i les parets han de tenir els mateixos valors.
     void SetColors(Material material)
     {
         material.SetColor("_ZenithColor", zenithColor);
@@ -113,8 +102,7 @@ public class SkyWalls : MonoBehaviour
         material.SetVector("_CloudWind", cloudWind);
     }
 
-    // Una sola malla amb les dues parets. Cada step metres de raïl es posen quatre vèrtexs
-    // (baix i dalt de la paret esquerra i de la dreta) i s'uneixen amb els del tall anterior.
+    // Una sola malla per a les dues parets. Cada step metres es posen quatre vèrtexs.
     void CreateWalls(RailPath path, Material material)
     {
         float end = Mathf.Min(toDistance, path.GetTotalLength());
@@ -139,7 +127,6 @@ public class SkyWalls : MonoBehaviour
             vertices[v + 2] = rightSide + Vector3.up * bottom;
             vertices[v + 3] = rightSide + Vector3.up * top;
 
-            // Les normals miren cap al raïl, que és des d'on es veuen.
             normals[v] = right;
             normals[v + 1] = right;
             normals[v + 2] = -right;
@@ -148,13 +135,12 @@ public class SkyWalls : MonoBehaviour
             if (i == 0)
                 continue;
 
-            // Dos triangles per a cada paret entre aquest tall i l'anterior.
             int p = v - 4;
             int t = (i - 1) * 12;
             for (int side = 0; side < 2; side++)
             {
-                int a = p + side * 2;   // baix del tall anterior
-                int b = v + side * 2;   // baix d'aquest tall
+                int a = p + side * 2;
+                int b = v + side * 2;
                 triangles[t++] = a;
                 triangles[t++] = a + 1;
                 triangles[t++] = b;
@@ -174,13 +160,12 @@ public class SkyWalls : MonoBehaviour
         mesh.RecalculateBounds();
 
         GameObject walls = new GameObject("SkyWallsMesh");
-        // Els vèrtexs ja són en coordenades del món: la malla es queda a l'origen.
         walls.transform.SetParent(transform, true);
         walls.AddComponent<MeshFilter>().sharedMesh = mesh;
         MeshRenderer meshRenderer = walls.AddComponent<MeshRenderer>();
         meshRenderer.sharedMaterial = material;
         meshRenderer.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
         meshRenderer.receiveShadows = false;
-        // Sense col·lisionador: la nau no hi arriba i la mira no s'hi ha d'aturar.
+        // Sense col·lisionador.
     }
 }

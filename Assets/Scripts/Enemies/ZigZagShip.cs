@@ -1,9 +1,7 @@
 using UnityEngine;
 
-// Nau enemiga que fa ziga-zaga: quan el jugador s'apropa, es col·loca davant seu
-// i l'acompanya pel raïl movent-se de costat a costat mentre li dispara.
-// Al cap d'una estona marxa endavant.
-// La vida la porta el component Target i el mal per xoc el DamageOnContact.
+// Enemic que fa ziga-zaga: es posa davant del jugador i el segueix movent-se
+// de costat a costat mentre dispara. Al cap d'una estona marxa.
 public class ZigZagShip : MonoBehaviour
 {
     enum State { Waiting, Weaving, Leaving }
@@ -11,18 +9,18 @@ public class ZigZagShip : MonoBehaviour
     public float activationDistance = 100f;
 
     [Header("Ziga-zaga")]
-    public float holdDistance = 45f;    // metres davant del jugador on es queda
-    public float height = 2f;           // alçada respecte del raïl
-    public float amplitude = 8f;        // metres que es desplaça a cada costat
-    public float frequency = 1.2f;      // com més gran, més ràpid va de costat a costat
-    public float moveSpeed = 30f;       // velocitat màxima per arribar a la seva posició
-    public float maxBank = 35f;         // graus d'inclinació en canviar de direcció
+    public float holdDistance = 45f;    // davant del jugador
+    public float height = 2f;
+    public float amplitude = 8f;
+    public float frequency = 1.2f;
+    public float moveSpeed = 30f;
+    public float maxBank = 35f;
     public float weaveTime = 8f;        // segons que acompanya el jugador
 
     [Header("Sortida")]
     public float leaveSpeed = 50f;
-    public float leaveTime = 3f;        // segons abans de desaparèixer en marxar
-    public float maxHeight = 14f;       // fins on puja en marxar, perquè no travessi el sostre del castell
+    public float leaveTime = 3f;
+    public float maxHeight = 14f;       // perquè no travessi el sostre del castell
 
     [Header("Trets")]
     public GameObject projectilePrefab;
@@ -31,7 +29,7 @@ public class ZigZagShip : MonoBehaviour
 
     State state = State.Waiting;
     Transform player;
-    Transform rail;           // l'objecte que recorre el raïl (pare de la nau del jugador)
+    Transform rail;
     RailMover railMover;
     float weaveStartTime;
     float nextFireTime;
@@ -82,9 +80,7 @@ public class ZigZagShip : MonoBehaviour
         weaveStartTime = Time.time;
         nextFireTime = Time.time + fireRate;
 
-        // Ens fem fills del raïl, com la nau del jugador. Així avancem amb ell
-        // (també a les corbes) i només cal moure'ns en coordenades locals.
-        // El true manté la posició al món en el moment de canviar de pare.
+        // Ens fem fills del raïl, com la nau del jugador, i ens movem en local.
         transform.SetParent(rail, true);
     }
 
@@ -92,26 +88,19 @@ public class ZigZagShip : MonoBehaviour
     {
         float t = Time.time - weaveStartTime;
 
-        // Posició desitjada: davant del jugador i desplaçada de costat amb una ona.
         float x = Mathf.Sin(t * frequency) * amplitude;
-        // Agafem el punt del raïl que hi ha més endavant, i no la línia recta, perquè
-        // a les corbes segueixi el camí i no surti cap a un costat.
+        // Agafem el punt del raïl de més endavant perquè segueixi les corbes.
         float ahead = railMover.GetDistance() + holdDistance;
         Quaternion aheadRotation = railMover.path.GetRotation(ahead);
         Vector3 point = railMover.path.GetPosition(ahead) + aheadRotation * new Vector3(x, height, 0f);
         Vector3 target = rail.InverseTransformPoint(point);
 
-        // MoveTowards fa que primer s'acosti a aquesta posició des d'on era i
-        // després la segueixi, sense salts.
         transform.localPosition = Vector3.MoveTowards(transform.localPosition, target, moveSpeed * Time.deltaTime);
 
-        // Mira enrere, cap al jugador (180 graus), i s'inclina cap on es mou.
-        // El cosinus és la velocitat de l'ona: màxim al centre i zero als extrems,
-        // així la nau s'inclina més quan va més ràpid de costat.
+        // Mira cap al jugador i s'inclina cap on es mou.
         float bank = Mathf.Cos(t * frequency) * maxBank;
         transform.rotation = aheadRotation * Quaternion.Euler(0f, 180f, bank);
 
-        // Si el jugador ha mort o ja fa prou estona que l'acompanyem, marxem.
         if (!player.gameObject.activeInHierarchy || t > weaveTime)
         {
             StartLeaving();
@@ -129,11 +118,9 @@ public class ZigZagShip : MonoBehaviour
     {
         state = State.Leaving;
 
-        // Ens deslliguem del raïl perquè, si el jugador reapareix i el raïl salta
-        // a una altra posició, aquesta nau no salti amb ell.
+        // Ens deslliguem del raïl perquè no salti amb ell si el jugador reapareix.
         transform.SetParent(null, true);
 
-        // Marxem endavant, en la direcció del raïl al punt on som, i una mica amunt.
         Vector3 forward = railMover.path.GetRotation(railMover.GetDistance() + holdDistance) * Vector3.forward;
         leaveDirection = (forward + Vector3.up * 0.5f).normalized;
         Destroy(gameObject, leaveTime);
@@ -145,7 +132,6 @@ public class ZigZagShip : MonoBehaviour
         position.y = Mathf.Min(position.y, maxHeight);
         transform.position = position;
 
-        // Gira a poc a poc per mirar cap on marxa.
         Quaternion targetRotation = Quaternion.LookRotation(leaveDirection);
         transform.rotation = Quaternion.Slerp(transform.rotation, targetRotation, 3f * Time.deltaTime);
     }

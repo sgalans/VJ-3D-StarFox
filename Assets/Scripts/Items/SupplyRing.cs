@@ -1,6 +1,6 @@
 using UnityEngine;
 
-// Supply Ring: un anell platejat que recupera part de l'escut.
+// Supply Ring: recupera part de l'escut.
 public class SupplyRing : Pickup
 {
     public int shieldAmount = 30;

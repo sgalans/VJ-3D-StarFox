@@ -4,14 +4,13 @@ using UnityEngine.EventSystems;
 using UnityEngine.Events;
 using UnityEngine.UI;
 
-// Funcions per crear per codi els elements que comparteixen el menú principal i el de pausa:
-// grups, textos i botons. Els botons són còpies del botó "Play again" del game over,
-// perquè tots els menús tinguin el mateix estil.
+// Funcions per crear els menús per codi: grups, textos i botons.
+// Els botons són còpies del Play again del game over, perquè tots tinguin el mateix estil.
 public static class MenuUI
 {
-    public static readonly Color Gold = new Color(1f, 0.85f, 0.3f);   // daurat, com el cartell de checkpoint
+    public static readonly Color Gold = new Color(1f, 0.85f, 0.3f);
 
-    // Objecte buit que ocupa tota la pantalla, per poder amagar diversos elements alhora.
+    // Objecte buit a tota la pantalla, per amagar diversos elements alhora.
     public static GameObject CreateGroup(string name, Transform parent)
     {
         GameObject group = new GameObject(name, typeof(RectTransform));
@@ -20,7 +19,7 @@ public static class MenuUI
         return group;
     }
 
-    // Vel fosc a tota la pantalla, perquè el text es llegeixi bé per sobre del nivell.
+    // Vel fosc perquè el text es llegeixi bé.
     public static void CreateVeil(Transform parent, float alpha)
     {
         GameObject veil = CreateGroup("Veil", parent);
@@ -29,14 +28,14 @@ public static class MenuUI
         image.raycastTarget = false;
     }
 
-    // Copia el botó de mostra, li canvia el text i fa que cridi "action" en lloc del que cridava.
+    // Copia el botó, li canvia el text i fa que cridi action.
     public static GameObject CreateButton(Button template, Transform parent, string label,
                                           Vector2 position, UnityAction action)
     {
         Button button = Object.Instantiate(template, parent);
         button.name = label + "Button";
 
-        // Un esdeveniment nou treu també la crida a RestartGame posada a l'Inspector.
+        // Així també es treu la crida a RestartGame de l'Inspector.
         button.onClick = new Button.ButtonClickedEvent();
         button.onClick.AddListener(action);
         AddSounds(button);
@@ -53,29 +52,39 @@ public static class MenuUI
         return button.gameObject;
     }
 
-    // Sons d'un botó: un en passar-hi el ratolí o en moure's amb les fletxes, i un altre en clicar-lo.
-    // Fa servir un EventTrigger, que rep els mateixos esdeveniments que el botó.
+    // So en passar-hi per sobre i en clicar.
     public static void AddSounds(Button button)
     {
         if (button == null)
             return;
 
-        button.onClick.AddListener(() => AudioManager.Play(Sfx.UiClick));
+        button.onClick.AddListener(PlayClick);
 
         EventTrigger trigger = button.GetComponent<EventTrigger>();
         if (trigger == null)
             trigger = button.gameObject.AddComponent<EventTrigger>();
-        trigger.triggers.Clear();   // per si el botó és còpia d'un que ja en tenia
-        AddTrigger(trigger, EventTriggerType.PointerEnter, Sfx.UiHover);
-        AddTrigger(trigger, EventTriggerType.Move, Sfx.UiHover);
+        trigger.triggers.Clear();   // per si el botó ja en tenia
+        AddTrigger(trigger, EventTriggerType.PointerEnter);
+        AddTrigger(trigger, EventTriggerType.Move);
     }
 
-    static void AddTrigger(EventTrigger trigger, EventTriggerType type, Sfx sound)
+    static void AddTrigger(EventTrigger trigger, EventTriggerType type)
     {
         EventTrigger.Entry entry = new EventTrigger.Entry();
         entry.eventID = type;
-        entry.callback.AddListener(data => AudioManager.Play(sound));
+        entry.callback.AddListener(PlayHover);
         trigger.triggers.Add(entry);
+    }
+
+    static void PlayClick()
+    {
+        AudioManager.Play(Sfx.UiClick);
+    }
+
+    // L'EventTrigger sempre passa les dades de l'esdeveniment, encara que no les fem servir.
+    static void PlayHover(BaseEventData data)
+    {
+        AudioManager.Play(Sfx.UiHover);
     }
 
     public static TextMeshProUGUI CreateText(string name, Transform parent, string content, float size,
@@ -95,11 +104,11 @@ public static class MenuUI
         text.fontSize = size;
         text.color = color;
         text.alignment = TextAlignmentOptions.Center;
-        text.raycastTarget = false;   // que no tapi els clics als botons
+        text.raycastTarget = false;   // que no tapi els clics
         return text;
     }
 
-    // Deixa un botó seleccionat perquè el menú també es pugui fer servir amb les fletxes i Enter.
+    // Botó seleccionat perquè el menú funcioni amb les fletxes i Enter.
     public static void Select(GameObject button)
     {
         if (EventSystem.current != null)

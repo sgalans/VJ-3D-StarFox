@@ -5,8 +5,7 @@ using UnityEngine.InputSystem;
 using UnityEngine.SceneManagement;
 using UnityEngine.UI;
 
-// Porta l'estat de la partida: si som al menú principal, si s'està jugant, si està en
-// pausa, si la nau s'acaba de destruir, si és game over o si s'ha guanyat. També guarda les vides i fa les transicions (fos a negre).
+// Controla la partida: l'estat, les vides, els checkpoints i els fosos a negre.
 public class GameManager : MonoBehaviour
 {
     public enum GameState { Menu, Playing, Paused, Dying, GameOver, Victory }
@@ -14,82 +13,70 @@ public class GameManager : MonoBehaviour
     [Header("Partida")]
     public int lives = 3;
 
-    // Metres del raïl on hi ha cada checkpoint. En perdre una vida es reapareix
-    // a l'últim per on ha passat la nau. Són els mateixos punts que les tecles 0–3.
-    public float[] checkpoints = { 0f, 2110f, 4521f, 5661f };
+    // Metres del raïl de cada checkpoint. També són els punts de les tecles 0-3.
+    public float[] checkpoints = { 0f, 1575f, 3175f, 5661f };
 
     [Header("Referències")]
     public RailMover railMover;
-    public GameObject ship;              // el PlayerShip
-    public GameObject shipExplosion;     // partícules de quan la nau és destruïda
+    public GameObject ship;
+    public GameObject shipExplosion;
     public PlayerHealth playerHealth;
     public LevelSpawner levelSpawner;
-    public Image fadeImage;              // imatge negra que tapa tota la pantalla
+    public Image fadeImage;              // imatge negra per als fosos
     public GameObject gameOverPanel;
     public GameObject reticle;
 
     [Header("Temps")]
-    public float deathDelay = 1f;        // segons entre que la nau es destrueix i el fos
-    public float fadeTime = 1f;          // durada de cada fos
-    public float victoryDelay = 3f;      // segons entre derrotar el boss i el panell de victòria
+    public float deathDelay = 1f;        // espera entre l'explosió i el fos
+    public float fadeTime = 1f;
+    public float victoryDelay = 3f;      // espera entre la mort del boss i el panell
 
-    // El GameManager la posa a true abans de recarregar l'escena amb "Play again", perquè
-    // la partida nova comenci directament sense passar pel menú. És static perquè
-    // sobreviu a la recàrrega de l'escena, com RailMover.restartFromBeginning.
+    // Amb "Play again" es recarrega l'escena sense passar pel menú.
+    // És static perquè no es perdi en recarregar l'escena.
     public static bool skipMenu = false;
 
     GameState state = GameState.Playing;
-    MainMenu mainMenu;                   // null si la partida ha començat sense menú
+    MainMenu mainMenu;
     PauseMenu pauseMenu;
-    bool startingGame = false;           // perquè dos clics a Play no comencin la partida dues vegades
-    GameObject victoryPanel;             // còpia del panell de game over amb un altre títol
-    bool restarting = false;             // perquè dos clics seguits no recarreguin l'escena dues vegades
-    float checkpointDistance = 0f;       // l'últim checkpoint per on ha passat la nau
-    CheckpointBanner checkpointBanner;   // el cartell que avisa que hem passat un checkpoint
+    bool startingGame = false;
+    GameObject victoryPanel;
+    bool restarting = false;
+    float checkpointDistance = 0f;       // últim checkpoint per on hem passat
+    CheckpointBanner checkpointBanner;
 
     void Start()
     {
-        // Si no l'hem arrossegat a l'Inspector, el busquem a l'escena.
         if (levelSpawner == null)
             levelSpawner = FindAnyObjectByType<LevelSpawner>();
 
-        // El primer de tot, perquè la resta ja pugui fer sonar efectes i música.
         AudioManager.Create();
-
-        // El cel i les parets que amaguen els trams del nivell que encara han de venir.
         SkyWalls.Create();
 
-        // El cartell va al Canvas del fos, just per sota de la imatge negra.
+        // El cartell de checkpoint, el HUD i la pausa van al Canvas del fos, per sota de la imatge negra.
         Transform fadeTransform = fadeImage.transform;
         checkpointBanner = CheckpointBanner.Create(fadeTransform.parent, fadeTransform.GetSiblingIndex());
 
-        // El HUD també, per sota del fos. Les bombes les porta PlayerShooting, que és a la nau.
         PlayerShooting shooting = ship.GetComponentInChildren<PlayerShooting>(true);
         HUD.Create(fadeTransform.parent, fadeTransform.GetSiblingIndex(), this, playerHealth, shooting);
 
-        // El panell de game over apareix a poc a poc i amb el títol creixent. Ho posem abans
-        // de copiar-lo, i així el de victòria també ho té. El títol n'és el primer fill.
+        // Es posa abans de copiar el panell, així el de victòria també apareix a poc a poc.
         PanelFade panelFade = gameOverPanel.AddComponent<PanelFade>();
         panelFade.title = gameOverPanel.transform.GetChild(0);
 
         gameOverPanel.SetActive(false);
         victoryPanel = CreateVictoryPanel();
 
-        // Els botons "Play again" són a l'escena i no els crea MenuUI: els posem els sons aquí.
         MenuUI.AddSounds(gameOverPanel.GetComponentInChildren<Button>(true));
         MenuUI.AddSounds(victoryPanel.GetComponentInChildren<Button>(true));
 
-        // Botó "Main menu" sota el "Play again" de cada panell. Es crea després de copiar
-        // el panell de victòria perquè les funcions afegides per codi a un botó no es copien.
+        // El botó "Main menu" es crea després de copiar el panell, perquè els
+        // listeners afegits per codi no es copien.
         Button buttonTemplate = gameOverPanel.GetComponentInChildren<Button>(true);
         MenuUI.CreateButton(buttonTemplate, gameOverPanel.transform, "Main menu", new Vector2(0f, -140f), ReturnToMenu);
         MenuUI.CreateButton(buttonTemplate, victoryPanel.transform, "Main menu", new Vector2(0f, -140f), ReturnToMenu);
 
-        // El menú de pausa també, amagat fins que es prem Esc.
         pauseMenu = PauseMenu.Create(fadeTransform.parent, fadeTransform.GetSiblingIndex(), this, buttonTemplate);
 
-        // En obrir el joc surt el menú principal, amb la seva música. Amb "Play again" ens
-        // el saltem i ja sona la música del nivell.
         if (!skipMenu)
         {
             OpenMenu(fadeTransform, buttonTemplate);
@@ -101,14 +88,12 @@ public class GameManager : MonoBehaviour
         }
         skipMenu = false;
 
-        // En començar la partida, la pantalla passa de negre a visible.
         StartCoroutine(Fade(1f, 0f));
     }
 
     void Update()
     {
-        // Esc posa la partida en pausa, i si ja ho està, la torna a engegar. Si hi ha el
-        // panell de Settings obert, primer torna als botons de la pausa.
+        // Esc: pausa o continuar. Si els Settings són oberts, primer els tanca.
         Keyboard keyboard = Keyboard.current;
         if (keyboard != null && keyboard.escapeKey.wasPressedThisFrame)
         {
@@ -128,8 +113,7 @@ public class GameManager : MonoBehaviour
 
         DebugJumpKeys();
 
-        // Quan la nau passa per un checkpoint, aquest passa a ser el lloc on reapareixerà.
-        // Només anem endavant: un checkpoint que ja hem passat no el perdem.
+        // Mirem si hem passat un checkpoint nou.
         float distance = railMover.GetDistance();
         for (int i = 0; i < checkpoints.Length; i++)
         {
@@ -142,8 +126,7 @@ public class GameManager : MonoBehaviour
         }
     }
 
-    // Mentre el menú és obert el raïl està aturat i la nau no es pot moure ni disparar.
-    // La partida comença quan es prem Play (StartGame).
+    // Amb el menú obert el raïl està aturat i la nau no es pot controlar.
     void OpenMenu(Transform fadeTransform, Button buttonTemplate)
     {
         state = GameState.Menu;
@@ -156,7 +139,7 @@ public class GameManager : MonoBehaviour
                                    buttonTemplate, ship.transform);
     }
 
-    // El botó Play del menú principal la crida.
+    // Botó Play del menú principal.
     public void StartGame()
     {
         if (state != GameState.Menu || startingGame)
@@ -169,14 +152,11 @@ public class GameManager : MonoBehaviour
 
     IEnumerator StartGameSequence()
     {
-        // La música del menú baixa mentre puja la del nivell, durant el fos.
         AudioManager.PlayMusic(Music.Level);
 
-        // Amb la pantalla en negre traiem el menú i tornem la càmera al seu lloc.
         yield return StartCoroutine(Fade(fadeImage.color.a, 1f));
         mainMenu.Close();
-        // Mentre la pantalla torna a ser visible fem servir l'estat Dying, com en reaparèixer,
-        // perquè el HUD ja surti però no es pugui morir ni saltar de checkpoint.
+        // Dying mentre dura el fos, perquè no es pugui morir ni saltar de checkpoint.
         state = GameState.Dying;
         reticle.SetActive(true);
         Cursor.visible = false;
@@ -187,7 +167,7 @@ public class GameManager : MonoBehaviour
         state = GameState.Playing;
     }
 
-    // Activa o desactiva els scripts que llegeixen el teclat i el ratolí de la nau.
+    // Activa o desactiva els scripts de control de la nau.
     void SetPlayerControls(bool active)
     {
         PlayerShip shipControl = ship.GetComponentInChildren<PlayerShip>(true);
@@ -203,21 +183,18 @@ public class GameManager : MonoBehaviour
             barrelRoll.enabled = active;
     }
 
-    // Atura el temps del joc: tot el que es mou amb Time.deltaTime (raïl, enemics, trets)
-    // i les esperes de les corrutines queden quiets fins que es torna a 1.
-    // Els scripts de la nau no llegeixen el teclat ni el ratolí mentre timeScale és 0.
+    // Amb timeScale a 0 s'atura tot el que fa servir Time.deltaTime.
     void Pause()
     {
         state = GameState.Paused;
         Time.timeScale = 0f;
         pauseMenu.Show();
         AudioManager.Play(Sfx.UiPause);
-        AudioManager.SetPaused(true);   // la música baixa
+        AudioManager.SetPaused(true);
         reticle.SetActive(false);
         Cursor.visible = true;
     }
 
-    // El botó Resume del menú de pausa, i també Esc, la criden.
     public void Resume()
     {
         if (state != GameState.Paused)
@@ -231,8 +208,7 @@ public class GameManager : MonoBehaviour
         state = GameState.Playing;
     }
 
-    // El botó Main menu del menú de pausa i dels panells de game over i de victòria la crida:
-    // torna a carregar l'escena, i com que skipMenu queda a false, surt el menú principal.
+    // Botó "Main menu" de la pausa, del game over i de la victòria.
     public void ReturnToMenu()
     {
         if (restarting)
@@ -256,10 +232,7 @@ public class GameManager : MonoBehaviour
         SceneManager.LoadScene(SceneManager.GetActiveScene().name);
     }
 
-    // Tecles de depuració: 0, 1, 2 i 3 porten la nau al checkpoint corresponent
-    // (0 = inici del nivell, 3 = just abans del boss). Funcionen amb els números de
-    // dalt del teclat i amb els del teclat numèric. ResetToDistance ja s'encarrega
-    // de no fer res si hi ha un fos en marxa, si és game over o si s'ha guanyat.
+    // Tecles de depuració 0-3, també les del teclat numèric.
     void DebugJumpKeys()
     {
         Keyboard keyboard = Keyboard.current;
@@ -279,10 +252,9 @@ public class GameManager : MonoBehaviour
         }
     }
 
-    // PlayerHealth la crida quan l'escut arriba a 0.
+    // La crida PlayerHealth quan l'escut arriba a 0.
     public void PlayerDestroyed()
     {
-        // Si ja estem morint o és game over, no fem res (evita morir dues vegades).
         if (state != GameState.Playing)
             return;
 
@@ -290,21 +262,18 @@ public class GameManager : MonoBehaviour
         StartCoroutine(DeathSequence());
     }
 
-    // Corrutina: es pot aturar amb yield i continuar més tard sense bloquejar el joc.
     IEnumerator DeathSequence()
     {
-        // La nau esclata i el raïl s'atura.
         Instantiate(shipExplosion, ship.transform.position, Quaternion.identity);
         ship.SetActive(false);
         AudioManager.Play(Sfx.PlayerExplosion);
-        ship.GetComponent<PlayerShooting>().ResetWeapons();   // en morir es perden les millores
+        ship.GetComponent<PlayerShooting>().ResetWeapons();   // es perd el laser upgrade
         railMover.moving = false;
         lives--;
 
         yield return new WaitForSeconds(deathDelay);
 
-        // Si mentre la nau esclatava el boss ha mort (per exemple, per una bomba que
-        // ja volava), la partida està guanyada: no reapareixem ni fem game over.
+        // Pot ser que una bomba hagi matat el boss mentre la nau esclatava.
         if (state == GameState.Victory)
             yield break;
 
@@ -321,11 +290,9 @@ public class GameManager : MonoBehaviour
         }
     }
 
-    // Porta la partida a un punt del raïl amb un fos a negre, i el nivell es torna
-    // a crear a partir d'allà. La fan servir les tecles de depuració 0–3 (DebugJumpKeys).
+    // Salta a un punt del raïl amb un fos. La fan servir les tecles 0-3.
     public void ResetToDistance(float distance)
     {
-        // Si ja hi ha un fos en marxa (una mort o un altre salt) o és game over, no fem res.
         if (state != GameState.Playing)
             return;
 
@@ -334,8 +301,6 @@ public class GameManager : MonoBehaviour
 
     IEnumerator ResetSequence(float distance)
     {
-        // Mentre dura el fos fem servir l'estat Dying, perquè la nau no pugui
-        // morir ni es pugui començar un altre salt alhora.
         state = GameState.Dying;
         railMover.moving = false;
 
@@ -345,9 +310,7 @@ public class GameManager : MonoBehaviour
         state = GameState.Playing;
     }
 
-    // Deixa la partida com si la nau acabés d'arribar a aquest punt del raïl: la nau
-    // al centre i amb l'escut ple, sense trets pel mig i amb el nivell tornat a crear
-    // d'aquí endavant. Es fa amb la pantalla en negre perquè no es vegi el canvi.
+    // Posa la nau en aquest punt amb l'escut ple i torna a crear el nivell des d'aquí.
     void ResetLevel(float distance)
     {
         railMover.SetDistance(distance);
@@ -358,15 +321,13 @@ public class GameManager : MonoBehaviour
         ship.SetActive(true);
         playerHealth.ResetShield();
 
-        // Si hem mort durant el combat final, torna la música del nivell. Quan la nau
-        // torni a arribar al boss, ell mateix posarà la seva.
+        // Si hem mort al boss, torna la música del nivell.
         AudioManager.PlayMusic(Music.Level);
 
         ClearProjectiles();
         levelSpawner.SpawnFrom(distance);
 
-        // Si hem saltat enrere, el checkpoint també torna enrere: és l'últim que hi ha
-        // abans d'on som. Si hem saltat endavant, Update ja l'avançarà.
+        // El checkpoint passa a ser l'últim que hi ha abans d'aquest punt.
         checkpointDistance = 0f;
         for (int i = 0; i < checkpoints.Length; i++)
         {
@@ -375,15 +336,13 @@ public class GameManager : MonoBehaviour
         }
     }
 
-    // Esborra tots els trets que encara volen, els nostres i els dels enemics,
-    // perquè en reaparèixer no ens toqui un tret que venia d'abans.
-    // També els ítems que no hem recollit, perquè els enemics els tornaran a deixar.
+    // Esborra els trets i els ítems que quedaven, perquè no ens toquin en reaparèixer.
     void ClearProjectiles()
     {
-        DestroyAll(FindObjectsByType<Laser>(FindObjectsSortMode.None));
-        DestroyAll(FindObjectsByType<Bomb>(FindObjectsSortMode.None));
-        DestroyAll(FindObjectsByType<EnemyProjectile>(FindObjectsSortMode.None));
-        DestroyAll(FindObjectsByType<Pickup>(FindObjectsSortMode.None));
+        DestroyAll(FindObjectsByType<Laser>());
+        DestroyAll(FindObjectsByType<Bomb>());
+        DestroyAll(FindObjectsByType<EnemyProjectile>());
+        DestroyAll(FindObjectsByType<Pickup>());
     }
 
     void DestroyAll(MonoBehaviour[] objects)
@@ -398,13 +357,11 @@ public class GameManager : MonoBehaviour
         gameOverPanel.SetActive(true);
         AudioManager.PlayMusic(Music.GameOver);
 
-        // Amaguem la retícula i tornem a mostrar el cursor per poder clicar el botó.
         reticle.SetActive(false);
         Cursor.visible = true;
     }
 
-    // El Boss la crida quan comença a morir. A partir d'aquí la nau ja no pot perdre
-    // vides, i quan el boss ha acabat de desaparèixer surt el panell de victòria.
+    // La crida el Boss quan comença a morir.
     public void Victory()
     {
         if (state == GameState.Victory || state == GameState.GameOver)
@@ -412,7 +369,7 @@ public class GameManager : MonoBehaviour
 
         state = GameState.Victory;
         ClearProjectiles();
-        AudioManager.StopMusic();   // la música del boss s'apaga mentre explota
+        AudioManager.StopMusic();
         StartCoroutine(VictorySequence());
     }
 
@@ -423,8 +380,7 @@ public class GameManager : MonoBehaviour
         victoryPanel.SetActive(true);
         AudioManager.PlayMusic(Music.Victory);
 
-        // Com al game over: fora retícula i cursor visible per poder clicar el botó.
-        // També traiem les armes, perquè el clic al botó no dispari un làser.
+        // Traiem les armes perquè el clic al botó no dispari.
         reticle.SetActive(false);
         Cursor.visible = true;
         PlayerShooting shooting = ship.GetComponentInChildren<PlayerShooting>(true);
@@ -432,22 +388,19 @@ public class GameManager : MonoBehaviour
             shooting.enabled = false;
     }
 
-    // El panell de victòria és una còpia del de game over, amb el mateix fons i el mateix
-    // botó "Play again" (que ja crida RestartGame), però amb un altre títol. Així no cal
-    // tocar l'escena i els dos panells sempre tenen el mateix estil.
+    // El panell de victòria és una còpia del de game over amb un altre títol.
     GameObject CreateVictoryPanel()
     {
         GameObject panel = Instantiate(gameOverPanel, gameOverPanel.transform.parent);
         panel.name = "VictoryPanel";
 
-        // Busquem el text del títol i el canviem. El del botó el deixem igual.
         TextMeshProUGUI[] texts = panel.GetComponentsInChildren<TextMeshProUGUI>(true);
         for (int i = 0; i < texts.Length; i++)
         {
             if (texts[i].text == "GAME OVER")
             {
                 texts[i].text = "VICTORY";
-                texts[i].color = new Color(1f, 0.85f, 0.3f);   // daurat, com el cartell de checkpoint
+                texts[i].color = new Color(1f, 0.85f, 0.3f);   // daurat
             }
         }
 
@@ -455,7 +408,7 @@ public class GameManager : MonoBehaviour
         return panel;
     }
 
-    // La crida el botó "Play again" dels panells de game over i de victòria (OnClick a l'Inspector).
+    // Botó "Play again" (OnClick a l'Inspector).
     public void RestartGame()
     {
         if (restarting)
@@ -470,16 +423,12 @@ public class GameManager : MonoBehaviour
     {
         yield return StartCoroutine(Fade(0f, 1f));
 
-        // Tornar a carregar l'escena ho deixa tot com al principi. La nau també torna
-        // als 0 m, encara que el RailMover tingui un startDistance per fer proves,
-        // i no tornem a passar pel menú principal.
         RailMover.restartFromBeginning = true;
         skipMenu = true;
         SceneManager.LoadScene(SceneManager.GetActiveScene().name);
     }
 
-    // Canvia la transparència de la imatge negra de "from" a "to" en fadeTime segons.
-    // SmoothStep fa que comenci i acabi a poc a poc, més suau que un canvi lineal.
+    // Canvia la transparència de la imatge negra. SmoothStep fa que comenci i acabi suau.
     IEnumerator Fade(float from, float to)
     {
         float time = 0f;
@@ -487,7 +436,7 @@ public class GameManager : MonoBehaviour
         {
             time += Time.deltaTime;
             SetFadeAlpha(Mathf.SmoothStep(from, to, time / fadeTime));
-            yield return null;   // esperem al fotograma següent
+            yield return null;
         }
         SetFadeAlpha(to);
     }

@@ -1,17 +1,15 @@
 using UnityEngine;
 
-// Un tret enemic: avança en línia recta i, si toca la nau del jugador, li treu escut.
-// Com el làser, a cada fotograma llancem un raig que cobreix el tros recorregut
-// perquè no travessi la nau sense detectar-la.
-// Si la nau està fent un barrel roll, el tret hi rebota i ja no fa mal.
+// Tret enemic. Com el làser, fa servir un raig per no travessar la nau.
+// Si la nau fa un barrel roll, el tret rebota.
 public class EnemyProjectile : MonoBehaviour
 {
-    public float speed = 150f;     // igual de ràpid que el làser de la nau
+    public float speed = 150f;
     public float lifetime = 4f;
     public int damage = 10;
-    public GameObject hitEffect;      // espurnes en tocar la nau o qualsevol cosa sòlida
-    public GameObject bounceEffect;   // espurnes en rebotar al barrel roll
-    public float bounceSpeed = 200f;  // quan rebota surt més ràpid, perquè es vegi el cop
+    public GameObject hitEffect;
+    public GameObject bounceEffect;
+    public float bounceSpeed = 200f;
 
     bool bounced = false;
 
@@ -24,8 +22,7 @@ public class EnemyProjectile : MonoBehaviour
     {
         float step = speed * Time.deltaTime;
 
-        // Aquí sí que tenim en compte els triggers (Collide), perquè la hitbox
-        // de la nau del jugador és un trigger.
+        // Aquí sí que comptem els triggers, perquè la hitbox de la nau ho és.
         RaycastHit hit;
         if (Physics.Raycast(transform.position, transform.forward, out hit, step, Physics.DefaultRaycastLayers, QueryTriggerInteraction.Collide))
         {
@@ -36,13 +33,12 @@ public class EnemyProjectile : MonoBehaviour
         transform.position += transform.forward * step;
     }
 
-    // Retorna true si el tret s'ha destruït o ha canviat de direcció.
+    // Retorna true si el tret s'ha destruït o ha rebotat.
     bool Hit(RaycastHit hit)
     {
         PlayerHealth player = hit.collider.GetComponentInParent<PlayerHealth>();
         if (player != null)
         {
-            // Un tret que ja ha rebotat no pot tornar a tocar la nau.
             if (bounced)
                 return false;
 
@@ -58,8 +54,7 @@ public class EnemyProjectile : MonoBehaviour
             return true;
         }
 
-        // Els altres triggers (per exemple, objectes recollibles) no l'aturen,
-        // però sí qualsevol cosa sòlida com un edifici.
+        // Els altres triggers no l'aturen, però sí qualsevol cosa sòlida.
         if (!hit.collider.isTrigger)
         {
             Explode(hit);
@@ -75,8 +70,7 @@ public class EnemyProjectile : MonoBehaviour
         Destroy(gameObject);
     }
 
-    // El tret surt cap endavant i amunt, una mica a l'atzar cap a un costat, perquè
-    // no tots rebotin igual.
+    // Rebota amunt i una mica a l'atzar cap a un costat.
     void Bounce(Transform ship)
     {
         bounced = true;

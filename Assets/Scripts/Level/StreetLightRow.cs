@@ -1,26 +1,24 @@
 using UnityEngine;
 
-// Fanals a les dues voreres de la carretera de la ciutat, un cada spacing metres de raïl,
-// amb el braç cap a la carretera. Es creen en començar la partida, com els edificis
-// de BuildingRow, i així també segueixen les corbes.
+// Falans a les dues voreres de la cituat, amb el braç cap a la carretera.
 public class StreetLightRow : MonoBehaviour
 {
     public RailPath railPath;
-    public GameObject prefab;            // el fanal, amb el braç cap a l'eix X negatiu del model
+    public GameObject prefab;            // amb el braç cap a -X
 
     [Header("Tros del raïl")]
-    public float fromDistance = 0f;      // on comencen (metres de raïl)
-    public float toDistance = 1565f;     // on acaben
-    public float spacing = 30f;          // distància entre fanals d'un mateix costat
+    public float fromDistance = 0f;      // metres de raïl
+    public float toDistance = 1565f;
+    public float spacing = 30f;
 
     [Header("Posició")]
-    public float sideDistance = 10.5f;   // distància al raïl, sobre la vorera
-    public float groundHeight = -9.83f;  // alçada de la vorera (la de RoadStrip)
-    public float scale = 2.5f;           // els models fan uns 3 m; així fan uns 7 m
+    public float sideDistance = 10.5f;
+    public float groundHeight = -9.83f;
+    public float scale = 2.5f;
 
     [Header("Xoc")]
-    public int damage = 10;              // mal si la nau toca el pal (0 = no fa res)
-    public float postWidth = 0.4f;       // gruix de la capsa del pal
+    public int damage = 10;              // 0 no fa mal
+    public float postWidth = 0.4f;
 
     void Start()
     {
@@ -32,20 +30,19 @@ public class StreetLightRow : MonoBehaviour
         float end = Mathf.Min(toDistance, railPath.GetTotalLength());
         for (float d = fromDistance; d <= end; d += spacing)
         {
-            CreateLight(d, 1f);    // costat dret
-            CreateLight(d, -1f);   // costat esquerre
+            CreateLight(d, 1f);
+            CreateLight(d, -1f);
         }
     }
 
-    // Crea un fanal a la distància d del raïl, a la dreta (side = 1) o a l'esquerra (side = -1).
+    // side = 1 dreta, side = -1 esquerra
     void CreateLight(float d, float side)
     {
         Quaternion railRotation = railPath.GetRotation(d);
         Vector3 position = railPath.GetPosition(d) + railRotation * Vector3.right * side * sideDistance;
         position.y = groundHeight;
 
-        // El braç del model va cap a -X. A la dreta del raïl ja mira cap a la carretera,
-        // i a l'esquerra el girem mitja volta.
+        // A l'esquerra el girem mitja volta perquè el braç miri a la carretera.
         Vector3 forward = railRotation * Vector3.forward;
         forward.y = 0f;
         Quaternion rotation = Quaternion.LookRotation(forward) * Quaternion.Euler(0f, side > 0f ? 0f : 180f, 0f);
@@ -53,12 +50,11 @@ public class StreetLightRow : MonoBehaviour
         GameObject streetLight = Instantiate(prefab, position, rotation, transform);
         streetLight.transform.localScale = Vector3.one * scale;
 
-        // Els models porten llums de veritat (Spot Light), però amb un centenar de fanals
-        // costarien massa. Ens quedem només amb el vidre que brilla.
+        // Treiem les llums de veritat perquè amb tants fanals costarien massa.
         foreach (Light lamp in streetLight.GetComponentsInChildren<Light>())
             Destroy(lamp);
 
-        // Només el pal fa mal: el braç queda per sobre de la carretera i seria injust.
+        // Només el pal fa mal.
         if (damage > 0)
         {
             Bounds bounds = GetBounds(streetLight);
@@ -70,7 +66,6 @@ public class StreetLightRow : MonoBehaviour
         }
     }
 
-    // Capsa que tanca tots els models d'un objecte (en coordenades del món).
     Bounds GetBounds(GameObject target)
     {
         Renderer[] renderers = target.GetComponentsInChildren<Renderer>();

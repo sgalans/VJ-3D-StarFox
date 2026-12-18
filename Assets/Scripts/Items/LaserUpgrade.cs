@@ -1,6 +1,6 @@
 using UnityEngine;
 
-// Laser upgrade: un cristall blau que puja un nivell el làser de la nau.
+// Laser upgrade: puja un nivell el làser.
 public class LaserUpgrade : Pickup
 {
     protected override void Apply(GameObject ship)

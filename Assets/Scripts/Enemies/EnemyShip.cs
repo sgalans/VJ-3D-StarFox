@@ -1,21 +1,20 @@
 using UnityEngine;
 
-// Nau enemiga que ve de cara: espera quieta fins que el jugador s'apropa,
-// llavors s'encara cap a ell, avança en línia recta i li dispara.
-// La vida la porta el component Target i el mal per xoc el DamageOnContact.
+// Enemic que ve de cara: espera fins que el jugador s'acosta, s'encara cap a ell,
+// avança recte i dispara.
 public class EnemyShip : MonoBehaviour
 {
     enum State { Waiting, Attacking }
 
-    public float activationDistance = 120f;  // a quina distància del jugador es posa en marxa
+    public float activationDistance = 120f;
     public float speed = 20f;
     public float attackTime = 6f;            // segons atacant abans de desaparèixer
 
     [Header("Trets")]
     public GameObject projectilePrefab;
     public Transform firePoint;
-    public float fireRate = 1.2f;            // segons entre tret i tret
-    public float minShootDistance = 15f;     // massa a prop ja no dispara, seria injust
+    public float fireRate = 1.2f;
+    public float minShootDistance = 15f;     // massa a prop ja no dispara
 
     State state = State.Waiting;
     Transform player;
@@ -23,8 +22,7 @@ public class EnemyShip : MonoBehaviour
 
     void Start()
     {
-        // Un prefab no pot tenir referències a objectes de l'escena,
-        // per això busquem la nau del jugador per la seva etiqueta.
+        // Un prefab no pot tenir referències de l'escena, per això fem servir l'etiqueta.
         GameObject playerObject = GameObject.FindWithTag("Player");
         if (playerObject != null)
             player = playerObject.transform;
@@ -56,14 +54,11 @@ public class EnemyShip : MonoBehaviour
     {
         state = State.Attacking;
 
-        // Ens encarem cap al jugador una sola vegada i després anem rectes,
-        // així el jugador pot esquivar la nau movent-se.
+        // S'encara una sola vegada i després va recte, així es pot esquivar.
         transform.rotation = Quaternion.LookRotation(player.position - transform.position);
 
-        // El primer tret arriba una mica més tard perquè el jugador la vegi venir.
         nextFireTime = Time.time + fireRate * 0.5f;
 
-        // Quan ja ha passat de llarg no la necessitem més.
         Destroy(gameObject, attackTime);
     }
 
@@ -80,21 +75,18 @@ public class EnemyShip : MonoBehaviour
 
     bool CanShoot()
     {
-        // Si el jugador ha mort i està amagat, no disparem.
         if (!player.gameObject.activeInHierarchy)
             return false;
 
         Vector3 toPlayer = player.position - transform.position;
 
-        // Només disparem si el jugador és al davant (no un cop l'hem passat)
-        // i encara és prou lluny.
+        // Només disparem si el jugador és davant i prou lluny.
         bool inFront = Vector3.Dot(toPlayer, transform.forward) > 0f;
         return inFront && toPlayer.magnitude > minShootDistance;
     }
 
     void Shoot()
     {
-        // El tret surt apuntant on és el jugador en aquest moment.
         Quaternion aim = Quaternion.LookRotation(player.position - firePoint.position);
         Instantiate(projectilePrefab, firePoint.position, aim);
         AudioManager.Play(Sfx.EnemyShot);

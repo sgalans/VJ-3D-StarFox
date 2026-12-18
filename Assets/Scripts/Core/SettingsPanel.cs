@@ -3,29 +3,25 @@ using UnityEngine;
 using UnityEngine.Events;
 using UnityEngine.UI;
 
-// Panell de Settings: volum general, de la música i dels efectes, i pantalla completa.
-// Cada fila té el nom, un botó "<", el valor i un botó ">". Fem servir botons i no
-// barres lliscants perquè són còpies del mateix botó que la resta dels menús, i així
-// es veuen igual i també es poden fer servir amb les fletxes i Enter.
-// El fan servir el menú principal i el de pausa, cadascun amb la seva còpia.
+// Panell de Settings: volums i pantalla completa.
+// Cada fila té botons < i > com els dels menús, i així també funcionen amb les fletxes.
+// El fan servir el menú principal i la pausa.
 public class SettingsPanel : MonoBehaviour
 {
-    // Valors que té cada volum la primera vegada que s'obre el joc, de 0 a 1. Després es fan
-    // servir els que el jugador ha triat, guardats amb PlayerPrefs. Són constants i no camps
-    // de l'Inspector perquè el panell es crea per codi i l'AudioManager els necessita abans.
+    // Volums inicials, de 0 a 1. Després es fan servir els guardats amb PlayerPrefs.
     public const float DefaultMasterVolume = 0.5f;
     public const float DefaultMusicVolume = 0.3f;
     public const float DefaultEffectsVolume = 0.5f;
 
-    const float volumeStep = 0.1f;       // cada clic puja o baixa un 10 %
+    const float volumeStep = 0.1f;       // 10 % per clic
 
-    TextMeshProUGUI[] volumeTexts = new TextMeshProUGUI[3];   // un per a cada VolumeType
+    TextMeshProUGUI[] volumeTexts = new TextMeshProUGUI[3];
     TextMeshProUGUI fullscreenText;
-    GameObject firstButton;              // el que queda seleccionat en obrir el panell
+    GameObject firstButton;              // seleccionat en obrir el panell
     bool fullscreen;
-    GameObject lowerButton;              // l'últim botó "<" creat
+    GameObject lowerButton;
 
-    // "onBack" és la funció que es crida amb el botó Back, que torna al menú d'on venim.
+    // onBack es crida amb el botó Back.
     public static SettingsPanel Create(Transform parent, Button buttonTemplate, UnityAction onBack)
     {
         GameObject root = MenuUI.CreateGroup("Settings", parent);
@@ -41,7 +37,7 @@ public class SettingsPanel : MonoBehaviour
         MenuUI.CreateText("Heading", transform, "SETTINGS", 48f, MenuUI.Gold,
                           new Vector2(0f, 200f), new Vector2(800f, 70f)).fontStyle = FontStyles.Bold;
 
-        // Les funcions dels botons no poden rebre paràmetres, per això n'hi ha una per botó.
+        // Les funcions dels botons no reben paràmetres, per això n'hi ha una per botó.
         firstButton = CreateRow(buttonTemplate, "Master", 110f, LowerMaster, RaiseMaster, 0);
         CreateRow(buttonTemplate, "Music", 30f, LowerMusic, RaiseMusic, 1);
         CreateRow(buttonTemplate, "Effects", -50f, LowerEffects, RaiseEffects, 2);
@@ -50,7 +46,6 @@ public class SettingsPanel : MonoBehaviour
         MenuUI.CreateButton(buttonTemplate, transform, "Back", new Vector2(0f, -230f), onBack);
     }
 
-    // Una fila de volum. Guardem el text del valor per poder-lo canviar després.
     GameObject CreateRow(Button template, string label, float y, UnityAction lower, UnityAction raise, int index)
     {
         volumeTexts[index] = CreateRowText(template, label, y, lower, raise);
@@ -71,7 +66,6 @@ public class SettingsPanel : MonoBehaviour
                                  new Vector2(160f, y), new Vector2(130f, 50f));
     }
 
-    // Els botons "<" i ">" són com els altres, però quadrats.
     GameObject CreateSmallButton(Button template, string label, Vector2 position, UnityAction action)
     {
         GameObject button = MenuUI.CreateButton(template, transform, label, position, action);
@@ -97,7 +91,6 @@ public class SettingsPanel : MonoBehaviour
         return gameObject.activeSelf;
     }
 
-    // Escriu els valors actuals: els volums en percentatge.
     void Refresh()
     {
         for (int i = 0; i < volumeTexts.Length; i++)
@@ -125,8 +118,8 @@ public class SettingsPanel : MonoBehaviour
     void LowerEffects() { ChangeVolume(VolumeType.Effects, -volumeStep); }
     void RaiseEffects() { ChangeVolume(VolumeType.Effects, volumeStep); }
 
-    // Screen.fullScreen no canvia fins al fotograma següent, per això guardem
-    // el valor nosaltres. A l'editor no fa res, només a la build.
+    // Screen.fullScreen no canvia fins al fotograma següent, per això el guardem.
+    // A l'editor no fa res.
     void ToggleFullscreen()
     {
         fullscreen = !fullscreen;

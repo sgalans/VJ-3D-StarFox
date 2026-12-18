@@ -1,7 +1,6 @@
 using UnityEngine;
 
-// Tots els efectes de so del joc. El nom de cada un és el nom del fitxer que s'ha de
-// posar a Assets/Resources/Audio/SFX (sense l'extensió), i es diu a la taula de sota.
+// Efectes de so. Cada un té el seu fitxer a Assets/Resources/Audio/SFX.
 public enum Sfx
 {
     UiHover, UiClick, UiPause,
@@ -12,28 +11,24 @@ public enum Sfx
     BossWeakPointAppear, BossWeakPointDestroyed, BossMaceRaise, BossMaceSwing, BossExplosion
 }
 
-// Els tres volums que es poden canviar des del panell de Settings.
+// Volums del panell de Settings.
 public enum VolumeType { Master, Music, Effects }
 
-// Les músiques. Van a Assets/Resources/Audio/Music.
+// Músiques, a Assets/Resources/Audio/Music.
 public enum Music { None, Menu, Level, Boss, Victory, GameOver }
 
-// Fa sonar els efectes i la música. No és a l'escena: el crea el GameManager en començar,
-// com el HUD, i els sons es carreguen de Resources la primera vegada que es fan servir.
-// Així, per posar un so només cal deixar el fitxer amb el nom correcte a la carpeta.
-// Si un fitxer no hi és, aquell so simplement no sona (i surt un avís a la consola).
-//
-// Des de qualsevol script: AudioManager.Play(Sfx.LaserShot) o AudioManager.PlayMusic(Music.Boss).
+// Fa sonar els efectes i la música. El crea el GameManager en començar.
+// Els sons es carreguen de Resources el primer cop que es fan servir.
+// Ús: AudioManager.Play(Sfx.LaserShot) o AudioManager.PlayMusic(Music.Boss).
 public class AudioManager : MonoBehaviour
 {
-    // Com ha de sonar cada efecte.
     class SoundInfo
     {
         public Sfx sound;
         public string file;
-        public float volume;          // 0 a 1
-        public float cooldown;        // segons mínims entre dues vegades el mateix so
-        public float pitchVariation;  // to a l'atzar, perquè un so repetit no sembli sempre igual
+        public float volume;
+        public float cooldown;        // segons mínims entre dos cops el mateix so
+        public float pitchVariation;  // canvi de to a l'atzar
 
         public SoundInfo(Sfx sound, string file, float volume, float cooldown, float pitchVariation)
         {
@@ -45,8 +40,7 @@ public class AudioManager : MonoBehaviour
         }
     }
 
-    // El cooldown evita que, per exemple, deu enemics que moren alhora per una bomba
-    // facin deu explosions una sobre l'altra i el so salti.
+    // El cooldown evita que molts sons iguals alhora es solapin.
     static readonly SoundInfo[] sounds =
     {
         //            so                           fitxer                       volum  cooldown  to
@@ -76,8 +70,7 @@ public class AudioManager : MonoBehaviour
         new SoundInfo(Sfx.BossExplosion,          "boss_explosion",            1f,    1f,       0f),
     };
 
-    // Fitxer de cada música, en el mateix ordre que l'enum Music. Victory i GameOver
-    // sonen una sola vegada; les altres es repeteixen.
+    // En el mateix ordre que l'enum Music.
     static readonly string[] musicFiles = { "", "music_menu", "music_level", "music_boss", "music_victory", "music_game_over" };
 
     const string sfxFolder = "Audio/SFX/";
@@ -85,32 +78,30 @@ public class AudioManager : MonoBehaviour
     const int voices = 16;               // efectes que poden sonar alhora
 
     [Header("Volum")]
-    // Els valors inicials són a SettingsPanel, i a l'Awake es canvien pels que s'han guardat.
     [Range(0f, 1f)] public float masterVolume = SettingsPanel.DefaultMasterVolume;
     [Range(0f, 1f)] public float musicVolume = SettingsPanel.DefaultMusicVolume;
     [Range(0f, 1f)] public float sfxVolume = SettingsPanel.DefaultEffectsVolume;
-    public float pausedMusicVolume = 0.35f;   // la música baixa a aquesta part en pausa
-    public float musicFadeTime = 1f;          // segons que triga a canviar de música
+    public float pausedMusicVolume = 0.35f;   // volum de la música en pausa
+    public float musicFadeTime = 1f;
 
     static AudioManager instance;
 
-    SoundInfo[] infoBySound;             // la taula, ordenada com l'enum Sfx
+    SoundInfo[] infoBySound;
     AudioClip[] sfxClips;
     bool[] sfxLoaded;                    // per no tornar a buscar un fitxer que no hi és
-    float[] lastPlayed;                  // moment en què ha sonat cada efecte per última vegada
+    float[] lastPlayed;
 
     AudioSource[] sfxSources;
-    int nextSource = 0;                  // les fonts es fan servir per torns
+    int nextSource = 0;
 
-    // Dues fonts per a la música, perquè en canviar de cançó una baixi mentre l'altra puja.
+    // Dues fonts per a la música, perquè una baixi mentre l'altra puja.
     AudioSource[] musicSources = new AudioSource[2];
     int currentMusicSource = 0;
     Music currentMusic = Music.None;
-    float[] musicFades = new float[2];   // on és el fos de cada font, de 0 (silenci) a 1
+    float[] musicFades = new float[2];   // 0 silenci, 1 volum normal
     bool paused = false;
 
-    // La crida el GameManager en començar la partida. Es torna a crear a cada recàrrega de
-    // l'escena, i així la música torna a començar amb la partida.
+    // Es torna a crear a cada recàrrega de l'escena.
     public static AudioManager Create()
     {
         if (instance != null)
@@ -123,8 +114,7 @@ public class AudioManager : MonoBehaviour
 
     void Awake()
     {
-        // Els volums que el jugador ha triat a Settings. PlayerPrefs els guarda a l'ordinador,
-        // i així es mantenen en tornar a obrir el joc. Si no n'hi ha cap, queden els inicials.
+        // Volums guardats amb PlayerPrefs. Si no n'hi ha, queden els inicials.
         masterVolume = PlayerPrefs.GetFloat("MasterVolume", masterVolume);
         musicVolume = PlayerPrefs.GetFloat("MusicVolume", musicVolume);
         sfxVolume = PlayerPrefs.GetFloat("EffectsVolume", sfxVolume);
@@ -152,7 +142,7 @@ public class AudioManager : MonoBehaviour
     {
         AudioSource source = gameObject.AddComponent<AudioSource>();
         source.playOnAwake = false;
-        source.spatialBlend = 0f;   // so 2D: la càmera sempre va darrere la nau
+        source.spatialBlend = 0f;   // so 2D
         return source;
     }
 
@@ -175,7 +165,7 @@ public class AudioManager : MonoBehaviour
         int index = (int)sound;
         SoundInfo info = infoBySound[index];
 
-        // Temps sense escalar, perquè els sons del menú de pausa (timeScale 0) també sonin.
+        // Temps sense escalar perquè també soni en pausa.
         if (Time.unscaledTime < lastPlayed[index] + info.cooldown)
             return;
 
@@ -185,7 +175,7 @@ public class AudioManager : MonoBehaviour
 
         lastPlayed[index] = Time.unscaledTime;
 
-        // Cada efecte en una font diferent, perquè canviar el to d'un no afecti els que sonen.
+        // Cada efecte en una font diferent, perquè el canvi de to no afecti els altres.
         AudioSource source = sfxSources[nextSource];
         nextSource = (nextSource + 1) % sfxSources.Length;
 
@@ -224,14 +214,13 @@ public class AudioManager : MonoBehaviour
         }
     }
 
-    // El panell de Settings la crida. El volum de la música es torna a calcular a cada
-    // fotograma (Update), i el dels efectes en fer sonar el següent.
+    // La crida el panell de Settings.
     public static void SetVolume(VolumeType type, float volume)
     {
         if (instance == null)
             return;
 
-        // Arrodonim a dècimes perquè sumar 0,1 moltes vegades no deixi valors com 0,30000001.
+        // Arrodonim a dècimes per evitar valors com 0,30000001.
         volume = Mathf.Clamp01(Mathf.Round(volume * 10f) / 10f);
 
         switch (type)
@@ -260,14 +249,13 @@ public class AudioManager : MonoBehaviour
             instance.ChangeMusic(music);
     }
 
-    // Baixa la música a poc a poc fins que no se sent.
     public static void StopMusic()
     {
         if (instance != null)
             instance.ChangeMusic(Music.None);
     }
 
-    // El GameManager la crida en posar i treure la pausa: la música baixa però no s'atura.
+    // En pausa la música baixa però no s'atura.
     public static void SetPaused(bool value)
     {
         if (instance != null)
@@ -276,13 +264,12 @@ public class AudioManager : MonoBehaviour
 
     void ChangeMusic(Music music)
     {
-        // Si ja sona aquesta cançó, no la tornem a començar.
         if (music == currentMusic)
             return;
 
         currentMusic = music;
         if (music == Music.None)
-            return;   // Update farà baixar la que sonava fins que s'aturi
+            return;
 
         string path = musicFolder + musicFiles[(int)music];
         AudioClip clip = Resources.Load<AudioClip>(path);
@@ -293,8 +280,7 @@ public class AudioManager : MonoBehaviour
             return;
         }
 
-        // La cançó nova va a l'altra font i comença en silenci. Update fa que pugi mentre
-        // la vella baixa.
+        // La nova va a l'altra font i comença en silenci.
         currentMusicSource = 1 - currentMusicSource;
         AudioSource source = musicSources[currentMusicSource];
         source.clip = clip;
@@ -306,8 +292,7 @@ public class AudioManager : MonoBehaviour
 
     void Update()
     {
-        // Es fa aquí i no amb una corrutina perquè el volum també ha de canviar quan es posa
-        // o es treu la pausa. Temps sense escalar perquè també funcioni en pausa.
+        // Temps sense escalar perquè també funcioni en pausa.
         float step = Time.unscaledDeltaTime / musicFadeTime;
 
         float volume = musicVolume * masterVolume;
@@ -320,7 +305,6 @@ public class AudioManager : MonoBehaviour
             if (!source.isPlaying)
                 continue;
 
-            // La cançó actual puja fins al seu volum, i l'altra baixa fins que s'atura.
             bool current = i == currentMusicSource && currentMusic != Music.None;
             musicFades[i] = Mathf.MoveTowards(musicFades[i], current ? 1f : 0f, step);
             source.volume = volume * musicFades[i];
