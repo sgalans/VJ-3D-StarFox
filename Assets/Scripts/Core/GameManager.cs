@@ -16,7 +16,7 @@ public class GameManager : MonoBehaviour
 
     // Metres del raïl on hi ha cada checkpoint. En perdre una vida es reapareix
     // a l'últim per on ha passat la nau. Són els mateixos punts que les tecles 0–3.
-    public float[] checkpoints = { 0f, 2110f, 4521f, 5661f };
+    public float[] checkpoints = { 0f, 1575f, 3175f, 5661f };
 
     [Header("Referències")]
     public RailMover railMover;
