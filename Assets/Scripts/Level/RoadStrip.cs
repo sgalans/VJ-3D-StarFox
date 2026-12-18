@@ -7,6 +7,8 @@ using UnityEngine;
 //
 // Com les parets de cel (SkyWalls), es fa amb malles que segueixen el raïl: cada step
 // metres es posa un tall, i així la carretera també gira a les corbes.
+//
+// Amb les voreres i les línies apagades serveix també per al camí de terra del bosc.
 public class RoadStrip : MonoBehaviour
 {
     public RailPath railPath;
@@ -19,6 +21,10 @@ public class RoadStrip : MonoBehaviour
     [Header("Amplades (des del centre del raïl)")]
     public float roadHalfWidth = 8f;     // mitja amplada de l'asfalt
     public float sidewalkWidth = 40f;    // amplada de cada vorera, que arriba fins a sota dels edificis
+
+    [Header("Parts")]
+    public bool drawSidewalks = true;    // apagat, només hi ha el camí del mig (el camí de terra del bosc)
+    public bool drawLines = true;        // apagat, no hi ha línies pintades
 
     [Header("Línies")]
     public float lineWidth = 0.3f;
@@ -52,20 +58,29 @@ public class RoadStrip : MonoBehaviour
         // L'asfalt queda un pèl per sobre del terra perquè no parpellegin l'un amb l'altre.
         float roadY = groundHeight + 0.02f;
         float sidewalkY = roadY + sidewalkHeight;
-        float lineY = roadY + 0.01f;
 
         CreatePart("Asfalt", roadMaterial,
                    Strip(fromDistance, end, -roadHalfWidth, roadHalfWidth, roadY, roadTile));
 
         // Voreres: la part de dalt i el costat que dona a l'asfalt (el bordillo).
-        CreatePart("Vorera esquerra", sidewalkMaterial, Combine(
-            Strip(fromDistance, end, -roadHalfWidth - sidewalkWidth, -roadHalfWidth, sidewalkY, sidewalkTile),
-            Curb(fromDistance, end, -roadHalfWidth, roadY, sidewalkY, 1f)));
-        CreatePart("Vorera dreta", sidewalkMaterial, Combine(
-            Strip(fromDistance, end, roadHalfWidth, roadHalfWidth + sidewalkWidth, sidewalkY, sidewalkTile),
-            Curb(fromDistance, end, roadHalfWidth, roadY, sidewalkY, -1f)));
+        if (drawSidewalks)
+        {
+            CreatePart("Vorera esquerra", sidewalkMaterial, Combine(
+                Strip(fromDistance, end, -roadHalfWidth - sidewalkWidth, -roadHalfWidth, sidewalkY, sidewalkTile),
+                Curb(fromDistance, end, -roadHalfWidth, roadY, sidewalkY, 1f)));
+            CreatePart("Vorera dreta", sidewalkMaterial, Combine(
+                Strip(fromDistance, end, roadHalfWidth, roadHalfWidth + sidewalkWidth, sidewalkY, sidewalkTile),
+                Curb(fromDistance, end, roadHalfWidth, roadY, sidewalkY, -1f)));
+        }
 
-        // Línies: una contínua a cada vora i la discontínua del mig.
+        if (drawLines)
+            CreateLines(end, roadY);
+    }
+
+    // Línies: una contínua a cada vora i la discontínua del mig.
+    void CreateLines(float end, float roadY)
+    {
+        float lineY = roadY + 0.01f;
         float edge = roadHalfWidth - edgeLineInset;
         List<Mesh> lines = new List<Mesh>();
         lines.Add(Strip(fromDistance, end, -edge - lineWidth, -edge, lineY, 1f));
