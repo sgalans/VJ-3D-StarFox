@@ -12,6 +12,9 @@ public enum Sfx
     BossWeakPointAppear, BossWeakPointDestroyed, BossMaceRaise, BossMaceSwing, BossExplosion
 }
 
+// Els tres volums que es poden canviar des del panell de Settings.
+public enum VolumeType { Master, Music, Effects }
+
 // Les músiques. Van a Assets/Resources/Audio/Music.
 public enum Music { None, Menu, Level, Boss, Victory, GameOver }
 
@@ -82,9 +85,10 @@ public class AudioManager : MonoBehaviour
     const int voices = 16;               // efectes que poden sonar alhora
 
     [Header("Volum")]
-    [Range(0f, 1f)] public float masterVolume = 1f;
-    [Range(0f, 1f)] public float musicVolume = 0.6f;
-    [Range(0f, 1f)] public float sfxVolume = 0.8f;
+    // Els valors inicials són a SettingsPanel, i a l'Awake es canvien pels que s'han guardat.
+    [Range(0f, 1f)] public float masterVolume = SettingsPanel.DefaultMasterVolume;
+    [Range(0f, 1f)] public float musicVolume = SettingsPanel.DefaultMusicVolume;
+    [Range(0f, 1f)] public float sfxVolume = SettingsPanel.DefaultEffectsVolume;
     public float pausedMusicVolume = 0.35f;   // la música baixa a aquesta part en pausa
     public float musicFadeTime = 1f;          // segons que triga a canviar de música
 
@@ -119,6 +123,12 @@ public class AudioManager : MonoBehaviour
 
     void Awake()
     {
+        // Els volums que el jugador ha triat a Settings. PlayerPrefs els guarda a l'ordinador,
+        // i així es mantenen en tornar a obrir el joc. Si no n'hi ha cap, queden els inicials.
+        masterVolume = PlayerPrefs.GetFloat("MasterVolume", masterVolume);
+        musicVolume = PlayerPrefs.GetFloat("MusicVolume", musicVolume);
+        sfxVolume = PlayerPrefs.GetFloat("EffectsVolume", sfxVolume);
+
         int count = System.Enum.GetValues(typeof(Sfx)).Length;
         infoBySound = new SoundInfo[count];
         for (int i = 0; i < sounds.Length; i++)
@@ -197,6 +207,49 @@ public class AudioManager : MonoBehaviour
                 Debug.LogWarning("Falta el so " + path + " (a Assets/Resources)");
         }
         return sfxClips[index];
+    }
+
+    // ---------- Volum ----------
+
+    public static float GetVolume(VolumeType type)
+    {
+        if (instance == null)
+            return 0f;
+
+        switch (type)
+        {
+            case VolumeType.Master: return instance.masterVolume;
+            case VolumeType.Music: return instance.musicVolume;
+            default: return instance.sfxVolume;
+        }
+    }
+
+    // El panell de Settings la crida. El volum de la música es torna a calcular a cada
+    // fotograma (Update), i el dels efectes en fer sonar el següent.
+    public static void SetVolume(VolumeType type, float volume)
+    {
+        if (instance == null)
+            return;
+
+        // Arrodonim a dècimes perquè sumar 0,1 moltes vegades no deixi valors com 0,30000001.
+        volume = Mathf.Clamp01(Mathf.Round(volume * 10f) / 10f);
+
+        switch (type)
+        {
+            case VolumeType.Master:
+                instance.masterVolume = volume;
+                PlayerPrefs.SetFloat("MasterVolume", volume);
+                break;
+            case VolumeType.Music:
+                instance.musicVolume = volume;
+                PlayerPrefs.SetFloat("MusicVolume", volume);
+                break;
+            default:
+                instance.sfxVolume = volume;
+                PlayerPrefs.SetFloat("EffectsVolume", volume);
+                break;
+        }
+        PlayerPrefs.Save();
     }
 
     // ---------- Música ----------
