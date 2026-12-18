@@ -15,7 +15,7 @@ public enum Sfx
 // Els tres volums que es poden canviar des del panell de Settings.
 public enum VolumeType { Master, Music, Effects }
 
-// Les músiques. Van a Assets/Resources/Audio/Music.
+// Les músiques. Que van a Assets/Resources/Audio/Music.
 public enum Music { None, Menu, Level, Boss, Victory, GameOver }
 
 // Fa sonar els efectes i la música. No és a l'escena: el crea el GameManager en començar,
@@ -77,7 +77,7 @@ public class AudioManager : MonoBehaviour
     };
 
     // Fitxer de cada música, en el mateix ordre que l'enum Music. Victory i GameOver
-    // sonen una sola vegada; les altres es repeteixen.
+    // sonen una sola vegada, les altres es repeteixen.
     static readonly string[] musicFiles = { "", "music_menu", "music_level", "music_boss", "music_victory", "music_game_over" };
 
     const string sfxFolder = "Audio/SFX/";
