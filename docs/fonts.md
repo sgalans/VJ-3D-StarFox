@@ -16,6 +16,8 @@ Tots els recursos externs que fa servir el projecte. Aquesta llista va a la bibl
 | Edificis de la vila: "City Voxel Pack", de PoèMe (només els edificis, amb les finestres i les portes). Els materials s'han passat del shader Standard a l'URP | `Assets/CityVoxelPack/` | https://assetstore.unity.com/packages/3d/environments/urban/city-voxel-pack-136141 | Standard Unity Asset Store EULA: es pot fer servir dins del joc, però no redistribuir els models per separat |
 | Fanals de la ciutat: model "Street_Light_A_07" del paquet "Street Lights Pack 01", de Sat Productions. Els materials s'han passat del shader Standard a l'URP | `Assets/Sat Productions/` | https://assetstore.unity.com/packages/3d/props/exterior/street-lights-pack-01-309482 | Standard Unity Asset Store EULA: es pot fer servir dins del joc, però no redistribuir els models per separat |
 | Parets, columnes, arc i rajoles de l'interior del castell: "Dungeon Modular Pack" (només les peces que es fan servir, sense el shader que portava) | `Assets/DungeonModularPack/` | https://assetstore.unity.com/packages/3d/environments/dungeons/dungeon-modular-pack-295430 | Standard Unity Asset Store EULA: es pot fer servir dins del joc, però no redistribuir els models per separat |
+| Barril i caixa de fusta (obstacles destructibles): models "barrel" i "box_003" del paquet "Fantasy Lowpoly Pack (Demo)" (models i textura, el material s'ha refet per a l'URP) | `Assets/Fantasy Lowpoly Pack (Demo)/` | https://assetstore.unity.com/packages/3d/environments/fantasy/fantasy-lowpoly-pack-demo-301518 | Standard Unity Asset Store EULA: es pot fer servir dins del joc, però no redistribuir els models per separat |
+| Llibres de les llibreries: models "Book1" a "Book4" del paquet "Books Essentials", de Daniel Riches (només aquests quatre prefabs i el model) | `Assets/DanielRiches/BooksEssentials/` | https://assetstore.unity.com/packages/3d/props/books-essentials-362582 | Standard Unity Asset Store EULA: es pot fer servir dins del joc, però no redistribuir els models per separat |
 
 Quan s'afegeixi un asset nou, s'hi ha d'afegir una fila.
 
@@ -26,9 +28,14 @@ Quan s'afegeixi un asset nou, s'hi ha d'afegir una fila.
 | Mag volador amb escombra (enemic que ve de cara) | `Assets/Models/EnemyFlyingMage/EnemyFlyingMage.fbx` | Modelat per nosaltres amb Blender i exportat a FBX |
 | Segon mag volador (enemic que fa ziga-zaga) | `Assets/Models/EnemyZigZagMage/EnemyZigZagMage.fbx` | Modelat per nosaltres amb Blender i exportat a FBX |
 | Mag dret amb vareta (torreta) | `Assets/Models/EnemyStandingMage/EnemyStandingMage.fbx` | Modelat per nosaltres amb Blender i exportat a FBX |
-| Barril de fusta (obstacle destructible) | `Assets/Models/TargetBarrel/Barrel.fbx` | Modelat per nosaltres amb Blender i exportat a FBX |
-| Caixa de fusta (obstacle destructible) | `Assets/Models/TargetBox/Box.fbx` | Modelat per nosaltres amb Blender i exportat a FBX |
+| Boss final | `Assets/Models/Boss/boss.fbx` | Modelat per nosaltres amb Blender i exportat a FBX |
+| Imatge de la retícula | `Assets/Textures/Reticle.png` | Generada per nosaltres amb un script (blanca amb vora negra, el color el posa Unity) |
 | Estendards i finestrals del castell | `Assets/Prefabs/CastleBanner.prefab`, `CastleWindow.prefab` | Fets a Unity amb cubs i materials de color pla |
+| Ponts del bosc | `Assets/Prefabs/Bridge.prefab` | Fets a Unity amb cubs i les llanternes del pont final |
+| Anells | `Assets/Prefabs/Ring.prefab` | Fets a Unity amb cilindres |
+| Escales que giren | `Assets/Prefabs/MovingStairs.prefab` | Fetes a Unity amb cubs |
+| Llibreria (obstacle i decoració de la biblioteca) | `Assets/Prefabs/Bookshelf.prefab` | Moble fet a Unity amb cubs i materials de color pla, amb els llibres de "Books Essentials" |
+| Cartells de la ciutat | `Assets/Prefabs/BillboardAvoid.prefab`, `BillboardDontGetHit.prefab`, `BillboardWanted.prefab` | Estructura feta a Unity amb un cilindre, un cub i un Quad. Les tres imatges (`Assets/Models/Billboard/*.png`) les hem dissenyat nosaltres amb Canva |
 
 ## Documentació consultada
 
@@ -42,3 +49,4 @@ Quan s'afegeixi un asset nou, s'hi ha d'afegir una fila.
 - Visual Studio Code amb l'extensió Unity
 - Git i GitHub
 - Blender: modelatge dels models 3D propis
+- Canva (https://www.canva.com): disseny de les imatges dels cartells
